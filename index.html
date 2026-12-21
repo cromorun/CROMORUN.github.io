@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-/* Layout: one-column phone app. A big live distance readout sits on top, run controls below it, then totals and history. */
+/* Layout: one-column phone app. Live readout on top, then run controls, splits, totals, goals, weekly chart, history. */
 :root{
   /* Cores da marca: fundo azul-marinho do logo, ciano, verde-limão, laranja e rosa. Tema escuro único. */
   --bg:#0B1C2B; --surface:#112638; --fg:#F2F7FB; --muted:#93A9BB; --line:#203A50;
@@ -21,6 +21,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{
   background:var(--bg); color:var(--fg); font:15px/1.5 var(--body);
@@ -56,13 +57,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px 12
 .route polyline{fill:none;stroke:var(--hot);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .route circle{fill:var(--accent)}
 .route text{fill:var(--muted);font:13px var(--body)}
+.splits{list-style:none;margin:0;padding:0;max-height:116px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}
+.splits li{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 10px;background:var(--bg);border-radius:8px}
+.splits li b{font-weight:700}
 .controls{display:flex;gap:10px}
 .btn{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 16px var(--body);padding:14px 12px;border-radius:12px;cursor:pointer}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 .btn.small{flex:none;font-size:14px;padding:10px 14px}
-.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,.link:focus-visible,.del:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .msg{margin:0;font-size:13px;color:var(--muted)}
 .msg.err{color:var(--bad)}
+.check{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--fg)}
+.check input{width:auto;accent-color:var(--accent)}
 
 h2{font:700 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 .totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -70,6 +76,20 @@ h2{font:700 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color
 .tot b{font:700 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
 .tot small{color:var(--muted);font-size:12px}
 @media (max-width:380px){.totals{grid-template-columns:repeat(2,1fr)}}
+
+.goal{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.goalhead{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.goalhead span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.bar{height:10px;border-radius:5px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cool),var(--accent));border-radius:5px;transition:width .3s}
+.goalset{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font:11px var(--body)}
+.chart .val{fill:var(--fg);font-weight:700}
+.chart .base{stroke:var(--line);stroke-width:1}
+.chart .bar-today{fill:var(--accent)}
+.chart .bar-day{fill:var(--cool)}
 
 .music{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .music p{margin:0;min-width:0;flex:1 1 180px}
@@ -84,6 +104,8 @@ ul.list li:first-child{border-top:0}
 .li-main{min-width:0}
 .li-main b{font:700 20px/1.2 var(--display);font-variant-numeric:tabular-nums}
 .li-main div{color:var(--muted);font-size:13px}
+.actions{display:flex;align-items:center;flex:none}
+.link{border:0;background:transparent;color:var(--cool);font:600 13px var(--body);cursor:pointer;padding:8px}
 .del{border:0;background:transparent;color:var(--muted);font:500 13px var(--body);cursor:pointer;padding:8px}
 .empty{color:var(--muted);margin:0}
 
@@ -93,6 +115,8 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
 input,select{font:16px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;width:100%}
 form .full{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.row .btn{flex:1 1 140px;font-size:14px;padding:12px 10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -124,8 +148,11 @@ form .full{grid-column:1/-1}
       <div class="stat"><b id="pace">--:--</b><small id="paceLabel">Ritmo /km</small></div>
     </div>
     <svg class="route" id="route" viewBox="0 0 300 150" role="img" aria-label="Traçado do percurso"><text x="150" y="80" text-anchor="middle">O traçado aparece aqui</text></svg>
+    <ol class="splits" id="splits" aria-label="Parciais por quilômetro" hidden></ol>
+    <label class="check"><input type="checkbox" id="voice"> Aviso por voz a cada km</label>
     <div class="controls" id="controls"></div>
-    <p class="msg" id="msg">Toque em Iniciar e permita o acesso à localização. Mantenha a tela do app aberta durante o percurso.</p>
+    <button type="button" class="btn" id="shareLast" hidden>Compartilhar este percurso</button>
+    <p class="msg" id="msg">Toque em Iniciar e permita o acesso à localização. Mantenha a tela do app ligada durante o percurso.</p>
   </section>
 
   <section aria-label="Totais">
@@ -136,6 +163,28 @@ form .full{grid-column:1/-1}
       <div class="tot"><b id="tMonth">0,0</b><small>Mês (km)</small></div>
       <div class="tot"><b id="tAll">0,0</b><small>Total (km)</small></div>
     </div>
+  </section>
+
+  <section aria-label="Metas">
+    <h2>Metas</h2>
+    <div class="goal">
+      <div class="goalhead"><span>Semana</span><span id="gwText"></span></div>
+      <div class="bar"><i id="gwBar"></i></div>
+    </div>
+    <div class="goal">
+      <div class="goalhead"><span>Mês</span><span id="gmText"></span></div>
+      <div class="bar"><i id="gmBar"></i></div>
+    </div>
+    <div class="goalset">
+      <label>Meta da semana (km)<input id="gwIn" inputmode="decimal" autocomplete="off"></label>
+      <label>Meta do mês (km)<input id="gmIn" inputmode="decimal" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <section aria-label="Últimos 7 dias">
+    <h2>Últimos 7 dias</h2>
+    <svg class="chart" id="chart" viewBox="0 0 320 150" role="img" aria-label="Quilômetros por dia nos últimos 7 dias"></svg>
+    <p class="msg" id="chartEmpty">Sem percursos nos últimos 7 dias.</p>
   </section>
 
   <section class="panel" aria-label="Spotify">
@@ -163,20 +212,42 @@ form .full{grid-column:1/-1}
     </form>
   </details>
 
+  <details>
+    <summary>Exportar e backup</summary>
+    <div class="row">
+      <button type="button" class="btn" id="expCsv">Exportar planilha (CSV)</button>
+      <button type="button" class="btn" id="expJson">Salvar backup</button>
+      <button type="button" class="btn" id="impBtn">Restaurar backup</button>
+    </div>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <p class="msg" id="dataMsg">O backup guarda seus percursos e metas em um arquivo. Para trocar de celular, salve o backup e restaure no outro.</p>
+  </details>
+
   <footer class="msg">Seus dados ficam só neste aparelho. <a href="privacy.html" style="color:inherit">Política de privacidade</a></footer>
 </div>
 
 <script>
 (function(){
   "use strict";
-  var KEY = "cromorun.v1";
+  var KEY = "cromorun.v1", SKEY = "cromorun.settings.v1";
   var ACT = {run:"Corrida", walk:"Caminhada", bike:"Bicicleta"};
   var $ = function(id){ return document.getElementById(id); };
 
   /* ---------- storage ---------- */
   var trips = [];
   try { trips = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) { trips = []; }
+  if (!Array.isArray(trips)) trips = [];
+  var settings = {voice:false, goalWeek:20, goalMonth:80};
+  try {
+    var sv = JSON.parse(localStorage.getItem(SKEY));
+    if (sv) {
+      if (typeof sv.voice === "boolean") settings.voice = sv.voice;
+      if (sv.goalWeek > 0) settings.goalWeek = sv.goalWeek;
+      if (sv.goalMonth > 0) settings.goalMonth = sv.goalMonth;
+    }
+  } catch(e) {}
   function persist(){ try { localStorage.setItem(KEY, JSON.stringify(trips)); } catch(e) {} }
+  function saveSettings(){ try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch(e) {} }
 
   /* ---------- helpers ---------- */
   function pad(n){ return n < 10 ? "0" + n : "" + n; }
@@ -189,8 +260,9 @@ form .full{grid-column:1/-1}
   function paceOrSpeed(km, sec, act){
     if (km < 0.02 || sec < 5) return "--:--";
     if (act === "bike") return fmtKm(km / (sec/3600), 1);
-    var p = sec / km;
-    return Math.floor(p/60) + ":" + pad(Math.round(p%60) % 60);
+    var p = sec / km, m = Math.floor(p/60), s = Math.round(p%60);
+    if (s === 60) { m += 1; s = 0; }
+    return m + ":" + pad(s);
   }
   function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
   function parseYmd(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
@@ -200,14 +272,59 @@ form .full{grid-column:1/-1}
     var x = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)*Math.sin(dLon/2);
     return 2*R*Math.asin(Math.sqrt(x));
   }
+  function download(name, blob){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function speak(text){
+    try {
+      if (!("speechSynthesis" in window)) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "pt-BR";
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch(e) {}
+  }
+  function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
+  function spokenDuration(sec){
+    var m = Math.floor(sec/60), s = sec % 60, out = [];
+    if (m > 0) out.push(plural(m, "minuto", "minutos"));
+    if (s > 0 || m === 0) out.push(plural(s, "segundo", "segundos"));
+    return out.join(" e ");
+  }
 
   /* ---------- run state ---------- */
   var act = "run";
-  var run = {state:"idle", meters:0, last:null, points:[], startTs:0, acc:0, segStart:0, watch:null, timer:null, wake:null};
+  var run = {state:"idle", meters:0, last:null, points:[], startTs:0, acc:0, segStart:0, watch:null, timer:null, wake:null, splits:[], splitMark:0};
+  var lastTripId = null;
   function elapsed(){ return run.acc + (run.state === "running" ? (Date.now() - run.segStart)/1000 : 0); }
 
   function setGps(kind, text){ $("gpsDot").className = "dot " + kind; $("gpsText").textContent = text; }
   function setMsg(text, isErr){ var m = $("msg"); m.textContent = text; m.className = "msg" + (isErr ? " err" : ""); }
+
+  function checkSplits(){
+    while (run.meters >= (run.splits.length + 1) * 1000) {
+      var now = elapsed(), n = run.splits.length + 1, t = Math.max(1, Math.round(now - run.splitMark));
+      run.splits.push(t); run.splitMark = now;
+      if (settings.voice) {
+        if (act === "bike") speak("Quilômetro " + n + ". Velocidade de " + fmtKm(3600/t, 1) + " quilômetros por hora.");
+        else speak("Quilômetro " + n + ". Ritmo de " + spokenDuration(t) + ".");
+      }
+    }
+    renderSplits();
+  }
+  function renderSplits(){
+    var ol = $("splits"); ol.textContent = "";
+    ol.hidden = run.splits.length === 0;
+    for (var i = run.splits.length - 1; i >= 0; i--) {
+      var li = document.createElement("li");
+      var a = document.createElement("span"); a.textContent = "Km " + (i + 1);
+      var b = document.createElement("b"); b.textContent = act === "bike" ? fmtKm(3600/run.splits[i], 1) + " km/h" : fmtTime(run.splits[i]);
+      li.appendChild(a); li.appendChild(b); ol.appendChild(li);
+    }
+  }
 
   function onPos(p){
     if (run.state !== "running") return;
@@ -221,6 +338,7 @@ form .full{grid-column:1/-1}
       if (d < 3) return;
       if (dt > 0 && d/dt > 25) return;
       run.meters += d;
+      checkSplits();
     }
     run.last = pt;
     run.points.push(pt);
@@ -261,11 +379,12 @@ form .full{grid-column:1/-1}
   }
 
   function start(){
-    run.meters = 0; run.last = null; run.points = []; run.acc = 0;
+    run.meters = 0; run.last = null; run.points = []; run.acc = 0; run.splits = []; run.splitMark = 0;
+    lastTripId = null; $("shareLast").hidden = true;
     run.startTs = Date.now(); run.segStart = Date.now(); run.state = "running";
     if (!startWatch()) { run.state = "idle"; }
     else setMsg("Percurso em andamento. Mantenha este app aberto e a tela ligada.", false);
-    drawRoute(); renderControls(); renderLive();
+    drawRoute(); renderSplits(); renderControls(); renderLive();
   }
   function pause(){
     run.acc = elapsed(); run.state = "paused"; run.last = null;
@@ -278,6 +397,15 @@ form .full{grid-column:1/-1}
     startWatch(); setMsg("Percurso em andamento.", false);
     renderControls(); renderLive();
   }
+  function simplify(pts){
+    var out = [], step = Math.max(1, Math.ceil(pts.length / 150)), i;
+    for (i = 0; i < pts.length; i += step) out.push([Math.round(pts[i].lat*1e5)/1e5, Math.round(pts[i].lon*1e5)/1e5]);
+    if (pts.length) {
+      var l = pts[pts.length-1], lp = out[out.length-1], ll = [Math.round(l.lat*1e5)/1e5, Math.round(l.lon*1e5)/1e5];
+      if (!lp || lp[0] !== ll[0] || lp[1] !== ll[1]) out.push(ll);
+    }
+    return out;
+  }
   function finish(){
     var sec = elapsed(), km = run.meters/1000;
     stopWatch(); run.state = "idle";
@@ -285,12 +413,13 @@ form .full{grid-column:1/-1}
     if (km < 0.01 || sec < 10) {
       setMsg("Percurso muito curto, não foi salvo.", false);
     } else {
-      trips.push({id: Date.now().toString(36), ts: run.startTs, km: Math.round(km*1000)/1000, sec: Math.round(sec), act: act});
-      persist();
+      var trip = {id: Date.now().toString(36), ts: run.startTs, km: Math.round(km*1000)/1000, sec: Math.round(sec), act: act, splits: run.splits.slice(), route: simplify(run.points)};
+      trips.push(trip); persist(); lastTripId = trip.id;
+      $("shareLast").hidden = false;
       setMsg("Salvo: " + fmtKm(km, 2) + " km em " + fmtTime(sec) + ".", false);
     }
-    run.meters = 0; run.acc = 0; run.points = []; run.last = null;
-    drawRoute(); renderControls(); renderLive(); renderStats();
+    run.meters = 0; run.acc = 0; run.points = []; run.last = null; run.splits = []; run.splitMark = 0;
+    drawRoute(); renderSplits(); renderControls(); renderLive(); renderStats();
   }
 
   /* ---------- rendering ---------- */
@@ -326,19 +455,18 @@ form .full{grid-column:1/-1}
     var w = Math.max((maxLon-minLon)*kx, 1e-6), h = Math.max(maxLat-minLat, 1e-6);
     var pad = 14, scale = Math.min((300-2*pad)/w, (150-2*pad)/h);
     var ox = (300 - w*scale)/2, oy = (150 - h*scale)/2;
-    var step = Math.max(1, Math.floor(pts.length/300)), out = [], last = null;
+    var step = Math.max(1, Math.floor(pts.length/300)), out = [];
     for (var i = 0; i < pts.length; i += step) {
       var p = pts[i];
-      last = [ox + (p.lon-minLon)*kx*scale, oy + (maxLat-p.lat)*scale];
-      out.push(last[0].toFixed(1) + "," + last[1].toFixed(1));
+      out.push((ox + (p.lon-minLon)*kx*scale).toFixed(1) + "," + (oy + (maxLat-p.lat)*scale).toFixed(1));
     }
     var e = pts[pts.length-1], ex = ox + (e.lon-minLon)*kx*scale, ey = oy + (maxLat-e.lat)*scale;
     svg.innerHTML = '<polyline points="' + out.join(" ") + '"/><circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5"/>';
   }
-  function renderStats(){
-    var now = new Date(), today = ymd(now);
-    var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay()+6)%7));
-    var t = 0, w = 0, m = 0, a = 0;
+
+  function mondayOf(now){ return new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay()+6)%7)); }
+  function sums(){
+    var now = new Date(), today = ymd(now), mon = mondayOf(now), t = 0, w = 0, m = 0, a = 0;
     trips.forEach(function(r){
       var d = new Date(r.ts);
       a += r.km;
@@ -346,8 +474,39 @@ form .full{grid-column:1/-1}
       if (d >= mon) w += r.km;
       if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) m += r.km;
     });
-    $("tToday").textContent = fmtKm(t,1); $("tWeek").textContent = fmtKm(w,1);
-    $("tMonth").textContent = fmtKm(m,1); $("tAll").textContent = fmtKm(a,1);
+    return {t:t, w:w, m:m, a:a};
+  }
+  function renderGoals(km, goal, textEl, barEl){
+    var pct = goal > 0 ? Math.min(100, km/goal*100) : 0;
+    barEl.style.width = pct.toFixed(1) + "%";
+    textEl.textContent = fmtKm(km, 1) + " de " + fmtKm(goal, goal % 1 ? 1 : 0) + " km" + (km >= goal ? " · meta batida" : "");
+  }
+  function renderChart(){
+    var svg = $("chart"), days = [], map = {}, now = new Date(), i;
+    for (i = 6; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var o = {letter:["D","S","T","Q","Q","S","S"][d.getDay()], km:0, today:i === 0};
+      days.push(o); map[ymd(d)] = o;
+    }
+    trips.forEach(function(r){ var o = map[ymd(new Date(r.ts))]; if (o) o.km += r.km; });
+    var max = 0; days.forEach(function(x){ if (x.km > max) max = x.km; });
+    var W = 320, H = 150, top = 22, bottom = 24, left = 10, right = 10, ch = H - top - bottom, slot = (W-left-right)/7, bw = Math.min(28, slot*0.62);
+    var out = '<line class="base" x1="' + left + '" y1="' + (top+ch) + '" x2="' + (W-right) + '" y2="' + (top+ch) + '"/>';
+    days.forEach(function(x, idx){
+      var cx = left + slot*idx + slot/2, h = max > 0 ? Math.max(x.km > 0 ? 3 : 0, x.km/max*ch) : 0, y = top + ch - h;
+      if (h > 0) out += '<rect class="' + (x.today ? "bar-today" : "bar-day") + '" x="' + (cx-bw/2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4"/><text class="val" text-anchor="middle" x="' + cx.toFixed(1) + '" y="' + (y-5).toFixed(1) + '">' + fmtKm(x.km, 1) + '</text>';
+      out += '<text text-anchor="middle" x="' + cx.toFixed(1) + '" y="' + (H-8) + '">' + x.letter + '</text>';
+    });
+    svg.innerHTML = out;
+    $("chartEmpty").hidden = max > 0;
+  }
+  function renderStats(){
+    var s = sums();
+    $("tToday").textContent = fmtKm(s.t,1); $("tWeek").textContent = fmtKm(s.w,1);
+    $("tMonth").textContent = fmtKm(s.m,1); $("tAll").textContent = fmtKm(s.a,1);
+    renderGoals(s.w, settings.goalWeek, $("gwText"), $("gwBar"));
+    renderGoals(s.m, settings.goalMonth, $("gmText"), $("gmBar"));
+    renderChart();
     renderHistory();
   }
   var pendingDel = null;
@@ -362,8 +521,14 @@ form .full{grid-column:1/-1}
       var d = document.createElement("div");
       var date = new Date(r.ts).toLocaleDateString("pt-BR", {weekday:"short", day:"numeric", month:"short"});
       var sp = r.act === "bike" ? paceOrSpeed(r.km, r.sec, r.act) + " km/h" : paceOrSpeed(r.km, r.sec, r.act) + " /km";
-      d.textContent = (ACT[r.act] || "Atividade") + " · " + date + " · " + fmtTime(r.sec) + " · " + sp;
+      var txt = (ACT[r.act] || "Atividade") + " · " + date + " · " + fmtTime(r.sec) + " · " + sp;
+      if (r.act !== "bike" && r.splits && r.splits.length) txt += " · melhor km " + fmtTime(Math.min.apply(null, r.splits));
+      d.textContent = txt;
       main.appendChild(b); main.appendChild(d);
+      var box = document.createElement("div"); box.className = "actions";
+      var sh = document.createElement("button");
+      sh.type = "button"; sh.className = "link"; sh.textContent = "Compartilhar";
+      sh.addEventListener("click", function(){ shareTrip(r); });
       var del = document.createElement("button");
       del.type = "button"; del.className = "del";
       del.textContent = pendingDel === r.id ? "Confirmar" : "Excluir";
@@ -376,13 +541,148 @@ form .full{grid-column:1/-1}
           setTimeout(function(){ if (pendingDel === r.id) { pendingDel = null; renderHistory(); } }, 3000);
         }
       });
-      li.appendChild(main); li.appendChild(del); ul.appendChild(li);
+      box.appendChild(sh); box.appendChild(del);
+      li.appendChild(main); li.appendChild(box); ul.appendChild(li);
     });
   }
   function renderMusic(){
     var q = act === "bike" ? "playlist para pedalar" : act === "walk" ? "playlist para caminhar" : "playlist de corrida";
     $("musicLink").href = "https://open.spotify.com/search/" + encodeURIComponent(q) + "/playlists";
     $("musicText").textContent = "Abra uma playlist de " + (act === "bike" ? "pedal" : act === "walk" ? "caminhada" : "corrida") + " no Spotify e volte para iniciar.";
+  }
+
+  /* ---------- compartilhar como imagem ---------- */
+  var emblemImg = new Image();
+  emblemImg.src = "emblem.png";
+  function drawShare(r){
+    var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    var x = c.getContext("2d");
+    var FONT = "'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif", MUTED = "#93A9BB", WHITE = "#F2F7FB";
+    x.fillStyle = "#0B1C2B"; x.fillRect(0, 0, W, H);
+    var g = x.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, "#1FB8F2"); g.addColorStop(0.35, "#A6F20D"); g.addColorStop(0.7, "#FF6A1F"); g.addColorStop(1, "#FF2E94");
+    x.fillStyle = g; x.fillRect(0, 0, W, 14);
+    if (emblemImg.complete && emblemImg.naturalWidth) {
+      var iw = 360, ih = iw * emblemImg.naturalHeight / emblemImg.naturalWidth;
+      x.drawImage(emblemImg, (W-iw)/2, 60, iw, ih);
+    }
+    x.textBaseline = "alphabetic"; x.textAlign = "left";
+    x.font = "italic 800 64px " + FONT;
+    var a = "CROMO ", b = "RUN", wa = x.measureText(a).width, wb = x.measureText(b).width, sx = (W - wa - wb)/2;
+    x.fillStyle = WHITE; x.fillText(a, sx, 372);
+    x.fillStyle = "#A6F20D"; x.fillText(b, sx + wa, 372);
+    x.textAlign = "center"; x.fillStyle = MUTED; x.font = "500 32px " + FONT;
+    var date = new Date(r.ts).toLocaleDateString("pt-BR", {day:"numeric", month:"long", year:"numeric"});
+    x.fillText((ACT[r.act] || "Atividade").toUpperCase() + "  ·  " + date.toUpperCase(), W/2, 436);
+    // traçado
+    var bx = 120, by = 480, bw = 840, bh = 380;
+    if (r.route && r.route.length > 1) {
+      var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+      r.route.forEach(function(p){ minLat = Math.min(minLat,p[0]); maxLat = Math.max(maxLat,p[0]); minLon = Math.min(minLon,p[1]); maxLon = Math.max(maxLon,p[1]); });
+      var kx = Math.cos(((minLat+maxLat)/2) * Math.PI/180);
+      var w = Math.max((maxLon-minLon)*kx, 1e-6), h = Math.max(maxLat-minLat, 1e-6);
+      var sc = Math.min(bw/w, bh/h), ox = bx + (bw - w*sc)/2, oy = by + (bh - h*sc)/2;
+      x.strokeStyle = "#FF6A1F"; x.lineWidth = 10; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath();
+      var ex = 0, ey = 0;
+      r.route.forEach(function(p, i){
+        ex = ox + (p[1]-minLon)*kx*sc; ey = oy + (maxLat-p[0])*sc;
+        if (i === 0) x.moveTo(ex, ey); else x.lineTo(ex, ey);
+      });
+      x.stroke();
+      x.fillStyle = "#A6F20D"; x.beginPath(); x.arc(ex, ey, 16, 0, Math.PI*2); x.fill();
+    } else {
+      x.fillStyle = MUTED; x.font = "500 34px " + FONT; x.fillText("Percurso cadastrado manualmente", W/2, by + bh/2);
+    }
+    // números
+    x.fillStyle = WHITE; x.font = "italic 800 210px " + FONT; x.fillText(fmtKm(r.km, 2), W/2, 1085);
+    x.fillStyle = MUTED; x.font = "500 34px " + FONT;
+    if ("letterSpacing" in x) x.letterSpacing = "8px";
+    x.fillText("QUILÔMETROS", W/2, 1142);
+    if ("letterSpacing" in x) x.letterSpacing = "0px";
+    x.fillStyle = WHITE; x.font = "800 72px " + FONT;
+    x.fillText(fmtTime(r.sec), 300, 1250);
+    x.fillText(paceOrSpeed(r.km, r.sec, r.act), 780, 1250);
+    x.fillStyle = MUTED; x.font = "500 28px " + FONT;
+    x.fillText("TEMPO", 300, 1292);
+    x.fillText(r.act === "bike" ? "KM/H" : "RITMO /KM", 780, 1292);
+    x.font = "500 26px " + FONT; x.fillText("cromorun.github.io", W/2, 1332);
+    return c;
+  }
+  function shareTrip(r){
+    function go(){
+      drawShare(r).toBlob(function(blob){
+        if (!blob) return;
+        var f = null;
+        try { f = new File([blob], "cromo-run.png", {type:"image/png"}); } catch(e) {}
+        if (f && navigator.canShare && navigator.canShare({files:[f]})) {
+          navigator.share({files:[f], title:"Cromo Run", text:fmtKm(r.km, 2) + " km com o Cromo Run"}).catch(function(){});
+        } else {
+          download("cromo-run.png", blob);
+        }
+      }, "image/png");
+    }
+    if (emblemImg.complete) go(); else emblemImg.onload = go;
+  }
+
+  /* ---------- exportar e backup ---------- */
+  function dataMsg(t, err){ var m = $("dataMsg"); m.textContent = t; m.className = "msg" + (err ? " err" : ""); }
+  function exportCsv(){
+    if (!trips.length) { dataMsg("Ainda não há percursos para exportar.", true); return; }
+    var rows = ["data;atividade;km;duracao_segundos;ritmo_min_km;velocidade_kmh"];
+    trips.slice().sort(function(a,b){ return a.ts - b.ts; }).forEach(function(r){
+      var pace = r.km > 0 ? (r.sec/60/r.km) : 0, speed = r.sec > 0 ? r.km/(r.sec/3600) : 0;
+      rows.push([new Date(r.ts).toISOString(), ACT[r.act] || "", r.km.toFixed(3).replace(".", ","), r.sec, pace.toFixed(2).replace(".", ","), speed.toFixed(1).replace(".", ",")].join(";"));
+    });
+    download("cromo-run-historico.csv", new Blob(["\ufeff" + rows.join("\r\n")], {type:"text/csv;charset=utf-8"}));
+    dataMsg("Planilha exportada.", false);
+  }
+  function exportJson(){
+    var data = {app:"cromo-run", version:2, exportedAt:new Date().toISOString(), trips:trips, settings:settings};
+    download("cromo-run-backup.json", new Blob([JSON.stringify(data)], {type:"application/json"}));
+    dataMsg("Backup salvo.", false);
+  }
+  function cleanTrip(r){
+    if (!r || typeof r.id !== "string" || !isFinite(r.ts) || !(r.km > 0) || !isFinite(r.sec) || !ACT[r.act]) return null;
+    var t = {id: r.id.slice(0, 40), ts: +r.ts, km: +r.km, sec: Math.round(+r.sec), act: r.act};
+    if (Array.isArray(r.splits)) t.splits = r.splits.slice(0, 300).filter(function(n){ return isFinite(n) && n > 0; }).map(Number);
+    if (Array.isArray(r.route)) t.route = r.route.slice(0, 300).filter(function(p){ return Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]); }).map(function(p){ return [+p[0], +p[1]]; });
+    return t;
+  }
+  function importJson(file){
+    var rd = new FileReader();
+    rd.onload = function(){
+      try {
+        var data = JSON.parse(rd.result);
+        if (!data || data.app !== "cromo-run" || !Array.isArray(data.trips)) throw new Error("formato");
+        var have = {}; trips.forEach(function(r){ have[r.id] = true; });
+        var added = 0;
+        data.trips.forEach(function(r){ var t = cleanTrip(r); if (t && !have[t.id]) { trips.push(t); have[t.id] = true; added++; } });
+        if (data.settings) {
+          if (data.settings.goalWeek > 0) settings.goalWeek = +data.settings.goalWeek;
+          if (data.settings.goalMonth > 0) settings.goalMonth = +data.settings.goalMonth;
+          saveSettings(); syncGoalInputs();
+        }
+        persist(); renderStats();
+        dataMsg(added + (added === 1 ? " percurso restaurado." : " percursos restaurados."), false);
+      } catch(e) {
+        dataMsg("Esse arquivo não é um backup do Cromo Run.", true);
+      }
+    };
+    rd.readAsText(file);
+  }
+
+  /* ---------- metas ---------- */
+  function syncGoalInputs(){
+    $("gwIn").value = String(settings.goalWeek).replace(".", ",");
+    $("gmIn").value = String(settings.goalMonth).replace(".", ",");
+  }
+  function bindGoal(id, key){
+    var el = $(id);
+    el.addEventListener("change", function(){
+      var v = parseFloat(el.value.replace(",", "."));
+      if (v > 0 && v <= 100000) { settings[key] = v; saveSettings(); }
+      syncGoalInputs(); renderStats();
+    });
   }
 
   /* ---------- events ---------- */
@@ -397,6 +697,27 @@ form .full{grid-column:1/-1}
   document.addEventListener("visibilitychange", function(){
     if (document.visibilityState === "visible" && run.state === "running") { requestWake(); renderLive(); }
   });
+
+  var voiceBox = $("voice");
+  voiceBox.checked = settings.voice;
+  if (!("speechSynthesis" in window)) { voiceBox.disabled = true; voiceBox.checked = false; voiceBox.parentNode.appendChild(document.createTextNode(" (indisponível neste navegador)")); }
+  voiceBox.addEventListener("change", function(){
+    settings.voice = voiceBox.checked; saveSettings();
+    if (voiceBox.checked) speak("Aviso por voz ativado.");
+  });
+  $("shareLast").addEventListener("click", function(){
+    var r = trips.filter(function(x){ return x.id === lastTripId; })[0];
+    if (r) shareTrip(r);
+  });
+  $("expCsv").addEventListener("click", exportCsv);
+  $("expJson").addEventListener("click", exportJson);
+  $("impBtn").addEventListener("click", function(){ $("impFile").click(); });
+  $("impFile").addEventListener("change", function(){
+    var f = $("impFile").files && $("impFile").files[0];
+    if (f) importJson(f);
+    $("impFile").value = "";
+  });
+  bindGoal("gwIn", "goalWeek"); bindGoal("gmIn", "goalMonth"); syncGoalInputs();
 
   $("mDate").value = ymd(new Date());
   $("manual").addEventListener("submit", function(ev){
