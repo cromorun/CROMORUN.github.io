@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SceoHGxHuCAVzUWQDMaLRBK6tgL8FsUkN2ceA4DcSSw=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Apl+k2GdiHPQhdfpNYCf85O4T1lSZeIkK6XgihvyhTE=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B+P3Fbu/8FIWlx7bPM8Fivy1cA0WL8gEbF+n7NIEzf8=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Apl+k2GdiHPQhdfpNYCf85O4T1lSZeIkK6XgihvyhTE=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -602,6 +602,7 @@ body.active #route{height:96px}
   function paceOrSpeed(km, sec, act){
     if (km < 0.02 || sec < 5) return "--:--";
     if (act === "bike") return fmtKm(km / (sec/3600), 1);
+    if (sec / km > 1800) return "--:--"; /* mais lento que 30 min/km: ainda não dá para medir */
     return fmtPaceSec(sec / km);
   }
   function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
@@ -660,7 +661,7 @@ body.active #route{height:96px}
   var VMAX = {run:12, walk:6.5, bike:25};
   var run = {state:"idle", meters:0, last:null, points:[], startTs:0, acc:0, segStart:0, watch:null, timer:null, wake:null, wakePending:false,
     splits:[], splitMark:0, cd:0, cdTimer:null, refM:0, refT:0, phaseKey:"", samples:[], paceSpokenAt:-100,
-    lastE:0, lastCb:0, rejects:0, hiddenAt:0, hiddenSec:0, brk:false, draftAt:0};
+    lastE:0, lastCb:0, rejects:0, cand:[], goodAt:[], hiddenAt:0, hiddenSec:0, brk:false, draftAt:0};
   var lastTripId = null, finishArmed = 0, finishTimer = null;
   function mono(){ try { return performance.now(); } catch(e) { return Date.now(); } }
   function elapsed(){ return run.acc + (run.state === "running" ? (mono() - run.segStart)/1000 : 0); }
@@ -692,7 +693,7 @@ body.active #route{height:96px}
     if (!isActive() || run.meters < 10) return;
     try {
       localStorage.setItem(DKEY, JSON.stringify({v:1, act:act, startTs:run.startTs, sec:Math.round(elapsed()), meters:Math.round(run.meters), splits:run.splits.slice(0, 300), savedAt:Date.now(),
-        points:run.points.slice(-4000).map(function(p){ var q = [Math.round(p.lat*1e5)/1e5, Math.round(p.lon*1e5)/1e5]; if (p.brk) q.push(1); return q; })}));
+        points:run.points.slice(-4000).map(function(p){ var q = [Math.round(p.lat*1e5)/1e5, Math.round(p.lon*1e5)/1e5, p.brk ? 1 : 0]; if (isFinite(p.t)) { q.push(p.t); if (typeof p.alt === "number" && isFinite(p.alt)) q.push(Math.round(p.alt)); } return q; })}));
     } catch(e) {}
   }
   function clearDraft(){ try { localStorage.removeItem(DKEY); } catch(e) {} }
@@ -749,11 +750,17 @@ body.active #route{height:96px}
   function startPoint(pt, forceBreak){
     run.last = pt; run.lastE = elapsed();
     if (!run.points.length) run.splitMark = run.lastE;
-    var q = {lat:pt.lat, lon:pt.lon, t:pt.t};
+    var q = {lat:pt.lat, lon:pt.lon, t:pt.t, alt:pt.alt};
     if (run.brk || forceBreak) { q.brk = true; run.brk = false; }
     run.points.push(q);
     scheduleRoute(); renderLive();
   }
+  /* Filtro do GPS.
+     Parado, o GPS "passeia" alguns metros em volta de você. Para isso não virar distância:
+     - o último ponto aceito é uma âncora; um ponto novo só conta se ficar a mais de R metros dela,
+       com R = 1,5 x a precisão informada (mínimo 6 m);
+     - e só depois de 2 leituras seguidas fora desse raio (um salto isolado não conta);
+     - se o celular informa a velocidade e ela é menor que 0,6 m/s, a leitura é tratada como parado. */
   function onPos(p){
     var st = run.state;
     if (st !== "running" && st !== "auto" && st !== "count") return;
@@ -767,35 +774,58 @@ body.active #route{height:96px}
     var nowMs = Date.now();
     if (p.timestamp && nowMs - p.timestamp > 15000) return;
     if (!isFinite(c.latitude) || !isFinite(c.longitude)) return;
-    var pt = {lat:c.latitude, lon:c.longitude, t:p.timestamp || nowMs, acc:acc};
+    var spd = (typeof c.speed === "number" && isFinite(c.speed) && c.speed >= 0) ? c.speed : null;
+    var alt = (typeof c.altitude === "number" && isFinite(c.altitude)) ? c.altitude : null;
+    var pt = {lat:c.latitude, lon:c.longitude, t:p.timestamp || nowMs, acc:acc, alt:alt, spd:spd};
+    var m = mono();
+    run.goodAt.push(m);
+    while (run.goodAt.length && m - run.goodAt[0] > 60000) run.goodAt.shift();
     if (!run.last) {
-      if (acc > 20) return;
       if (st === "auto") resumeFromAuto();
+      run.cand = [];
       startPoint(pt);
       return;
     }
     var d = haversine(run.last, pt), dt = (pt.t - run.last.t)/1000;
     if (!(dt > 0)) return;
-    if (st === "auto") {
-      if (d < 8) return;
-      resumeFromAuto();
-    }
-    var thr = Math.max(4, 0.75 * Math.max(run.last.acc || 0, acc));
-    if (d < thr) return;
-    if (typeof c.speed === "number" && c.speed >= 0 && c.speed < 0.3 && d < thr * 2) return;
+    var R = Math.max(6, 1.5 * Math.max(acc, run.last.acc || 0));
+    run.lastR = R;
+    var moved = d >= R;
+    if (moved && spd !== null && spd < 0.6 && d < 3 * R) moved = false;
+    if (spd !== null && spd >= 1 && st === "running") run.refT = elapsed();
+    if (!moved) { run.cand = []; return; }
     if (d/dt > (VMAX[act] || 12)) {
+      run.cand = [];
       run.rejects++;
       if (run.rejects >= 3) { run.rejects = 0; startPoint(pt, true); }
       return;
     }
     run.rejects = 0;
+    /* as leituras de confirmação precisam se afastar da âncora, não ficar indo e voltando */
+    var lc = run.cand[run.cand.length - 1];
+    if (lc && d < lc.dA - 2) run.cand = [];
+    pt.dA = d;
+    run.cand.push(pt);
+    if (run.cand.length >= 2 && st === "running") run.refT = elapsed();
+    if (run.cand.length < (spd === null ? 3 : 2)) return;
+    run.cand = [];
+    if (st === "auto") resumeFromAuto();
+    acceptPoint(pt);
+  }
+  function acceptPoint(pt){
+    var d = haversine(run.last, pt);
     var e1 = elapsed(), m0 = run.meters;
     run.meters += d;
     addSplits(m0, run.meters, run.lastE, e1);
-    run.lastE = e1;
+    run.lastE = e1; run.refT = e1;
     run.last = pt;
-    run.points.push({lat:pt.lat, lon:pt.lon, t:pt.t});
+    run.points.push({lat:pt.lat, lon:pt.lon, t:pt.t, alt:pt.alt});
     renderSplits(); scheduleRoute(); renderLive();
+  }
+  /* ao pausar ou finalizar, o trecho que ainda esperava confirmação entra na conta */
+  function flushCand(){
+    if (run.state === "running" && run.last && run.cand.length) acceptPoint(run.cand[run.cand.length - 1]);
+    run.cand = [];
   }
   function onErr(e){
     if (e && e.code === 1) {
@@ -858,17 +888,25 @@ body.active #route{height:96px}
     if (run.state === "running") { autoPauseCheck(e); }
     if (run.state === "running") { intervalCheck(e); paceCheck(e); }
   }
+  /* Pausa automática: só pausa quando o GPS está mandando leituras boas e nenhuma mostra movimento
+     por um tempo. Se o sinal some (túnel, árvores), o relógio continua, para o ritmo não sair falso. */
   function autoPauseCheck(e){
     if (!settings.autoPause || !run.last) return;
-    if (run.meters - run.refM >= 5) { run.refM = run.meters; run.refT = e; return; }
-    if (e - run.refT >= 8) {
-      run.acc = e; run.state = "auto";
-      setGps("", "Pausa automática");
-      setMsg(runMsg(), false);
-      if (settings.voice) speak("Pausa automática.");
-      buzzPattern([120]);
-      renderControls(); renderLive();
-    }
+    var m = mono(), g = run.goodAt, n = g.length;
+    var gap = n >= 2 ? Math.min(10, (g[n-1] - g[Math.max(0, n-6)]) / 1000 / Math.max(1, Math.min(5, n-1))) : 10;
+    /* tempo para alguém andando devagar (1 m/s) sair do raio do filtro e ser confirmado */
+    var W = Math.max(12, 1.5 * (run.lastR || 6) + 4 * gap);
+    if (e - run.refT < W) return;
+    var fresh = 0;
+    for (var i = n - 1; i >= 0 && m - g[i] <= W * 1000; i--) fresh++;
+    if (fresh < 3 || m - g[n-1] > 5000) return;
+    run.acc = Math.max(run.lastE, run.refT); run.state = "auto";
+    run.cand = [];
+    setGps("", "Pausa automática");
+    setMsg(runMsg(), false);
+    if (settings.voice) speak("Pausa automática.");
+    buzzPattern([120]);
+    renderControls(); renderLive();
   }
   var PLAN = [[60,90,8],[90,120,6],[120,120,5],[180,120,5],[300,120,4],[480,120,3],[600,120,3],[900,120,2],[1500,0,1]];
   function planIv(){
@@ -932,7 +970,7 @@ body.active #route{height:96px}
   }
   function beginRun(){
     run.startTs = Date.now(); run.segStart = mono(); run.acc = 0; run.state = "running";
-    run.refM = 0; run.refT = 0; run.lastE = 0;
+    run.refM = 0; run.refT = 0; run.lastE = 0; run.cand = []; run.goodAt = [];
     setMsg(runMsg(), false);
     if (settings.voice && settings.countdown) speak("Já!");
     buzz();
@@ -976,7 +1014,8 @@ body.active #route{height:96px}
     renderControls(); renderLive();
   }
   function pause(){
-    run.acc = elapsed(); run.state = "paused"; run.last = null; run.brk = true;
+    flushCand();
+    run.acc = elapsed(); run.state = "paused"; run.last = null; run.brk = true; run.cand = [];
     stopWatch(); setGps("", "Em pausa");
     setMsg(runMsg(), false);
     buzzPattern([120]);
@@ -985,7 +1024,7 @@ body.active #route{height:96px}
   }
   function resume(){
     run.segStart = mono(); run.state = "running";
-    run.refM = run.meters; run.refT = elapsed();
+    run.refM = run.meters; run.refT = elapsed(); run.lastE = run.refT; run.cand = []; run.goodAt = [];
     startWatch(); setMsg(runMsg(), false);
     buzzPattern([80, 60, 80]);
     renderControls(); renderLive();
@@ -1014,7 +1053,7 @@ body.active #route{height:96px}
     for (var k = 0; k < n; k++) if (keep[k]) out.push(pts[k]);
     return out;
   }
-  function simplify(pts){
+  function simplify(pts, t0){
     if (!pts.length) return [];
     var kx = Math.cos(pts[0].lat*Math.PI/180), segs = [], cur = [];
     pts.forEach(function(p){ if (p.brk && cur.length) { segs.push(cur); cur = []; } cur.push(p); });
@@ -1024,8 +1063,12 @@ body.active #route{height:96px}
       out = [];
       segs.forEach(function(sg, si){
         dpKeep(sg, tol, kx).forEach(function(p, k){
-          var q = [Math.round(p.lat*1e5)/1e5, Math.round(p.lon*1e5)/1e5];
-          if (si > 0 && k === 0) q.push(1);
+          /* [lat, lon, quebra (0/1), segundos desde o início, altitude] */
+          var q = [Math.round(p.lat*1e5)/1e5, Math.round(p.lon*1e5)/1e5, si > 0 && k === 0 ? 1 : 0];
+          if (t0 && isFinite(p.t) && p.t >= t0) {
+            q.push(Math.round((p.t - t0)/1000));
+            if (typeof p.alt === "number" && isFinite(p.alt)) q.push(Math.round(p.alt));
+          }
           out.push(q);
         });
       });
@@ -1044,7 +1087,7 @@ body.active #route{height:96px}
     var recBefore = records();
     var sid = o.act === "bike" ? null : activeShoeId(), prevShoeKm = sid ? shoeKm(sid) : 0;
     var trip = {id: Date.now().toString(36) + Math.floor(Math.random()*1296).toString(36), ts: o.startTs, km: Math.round(km*1000)/1000, sec: Math.round(sec), act: o.act,
-      splits: o.splits.slice(), route: simplify(o.points), shoe: sid, cal: kcalFor(o.act, km, sec, settings.weight), note: ""};
+      splits: o.splits.slice(), route: simplify(o.points, o.startTs), shoe: sid, cal: kcalFor(o.act, km, sec, settings.weight), note: ""};
     if (!trip.cal) delete trip.cal;
     trips.push(trip);
     var fresh0 = [];
@@ -1071,6 +1114,7 @@ body.active #route{height:96px}
     return {saved:true, trip:trip, msg:msg, ok:ok, badges:badges};
   }
   function finish(){
+    flushCand();
     var sec = elapsed(), km = run.meters/1000, hid = run.hiddenSec;
     stopWatch(); run.state = "idle"; lastFinishAt = mono();
     setGps("", "Pronto para iniciar");
@@ -1137,7 +1181,7 @@ body.active #route{height:96px}
   }
   function recoverDraft(){
     var d = readDraft(); if (!d) { hideDraftBox(); return; }
-    var pts = (d.points || []).filter(function(p){ return Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]); }).map(function(p){ var q = {lat:+p[0], lon:+p[1]}; if (p[2]) q.brk = true; return q; });
+    var pts = (d.points || []).filter(function(p){ return Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]); }).map(function(p){ var q = {lat:+p[0], lon:+p[1]}; if (p[2]) q.brk = true; if (isFinite(p[3]) && p[3] > 1e12) { q.t = +p[3]; if (isFinite(p[4])) q.alt = +p[4]; } return q; });
     var res = commitTrip({km:d.meters/1000, sec:d.sec, act:d.act, startTs:d.startTs, splits:(d.splits || []).filter(function(n){ return isFinite(n) && n > 0; }), points:pts});
     if (res.saved && res.ok) { clearDraft(); hideDraftBox(); lastTripId = res.trip.id; setMsg("Atividade recuperada. " + res.msg, false); renderStats(); }
     else if (res.saved) { trips = trips.filter(function(x){ return x.id !== res.trip.id; }); setMsg("Não foi possível salvar no celular. A atividade continua guardada como rascunho. Libere espaço e tente de novo.", true); }
@@ -1694,20 +1738,25 @@ body.active #route{height:96px}
 
   /* ---------- GPX ---------- */
   function xmlEsc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function gpxHasTime(r){ return !!(r.route && r.route.length && r.route.every(function(p){ return p.length > 3; })); }
   function gpxFor(r){
     var pts = r.route, cum = [0], i;
     for (i = 1; i < pts.length; i++) cum.push(cum[i-1] + haversine({lat:pts[i-1][0], lon:pts[i-1][1]}, {lat:pts[i][0], lon:pts[i][1]}));
     var total = cum[cum.length-1] || 1;
     var type = r.act === "bike" ? "biking" : r.act === "walk" ? "walking" : "running";
     var name = xmlEsc((ACT[r.act] || "Atividade") + " " + ymd(new Date(r.ts)));
+    /* com os horários gravados de cada ponto (versão 22 em diante) usa a hora real; antes disso, estima pela distância */
+    var real = gpxHasTime(r);
     var body = pts.map(function(p, k){
-      return (k > 0 && p[2] ? '</trkseg><trkseg>' : '') + '<trkpt lat="' + p[0] + '" lon="' + p[1] + '"><time>' + new Date(r.ts + (cum[k]/total) * r.sec * 1000).toISOString() + '</time></trkpt>';
+      var t = real ? r.ts + p[3]*1000 : r.ts + (cum[k]/total) * r.sec * 1000;
+      var ele = real && p.length > 4 ? '<ele>' + p[4] + '</ele>' : '';
+      return (k > 0 && p[2] ? '</trkseg><trkseg>' : '') + '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + ele + '<time>' + new Date(t).toISOString() + '</time></trkpt>';
     }).join("");
     return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Cromo Run" xmlns="http://www.topografix.com/GPX/1/1"><metadata><time>' + new Date(r.ts).toISOString() + '</time></metadata><trk><name>' + name + '</name><type>' + type + '</type><trkseg>' + body + '</trkseg></trk></gpx>';
   }
   function exportGpx(r){
     download("cromo-run-" + ymd(new Date(r.ts)) + ".gpx", new Blob([gpxFor(r)], {type:"application/gpx+xml"}));
-    dataMsg("GPX salvo. O traçado é simplificado e os horários dos pontos são aproximados.", false);
+    dataMsg(gpxHasTime(r) ? "GPX salvo, com os horários reais do percurso." : "GPX salvo. Esta atividade é de uma versão antiga, então os horários dos pontos são aproximados.", false);
   }
 
   /* ---------- compartilhar como imagem ---------- */
@@ -1863,7 +1912,11 @@ body.active #route{height:96px}
     var t = {id: r.id.slice(0, 40), ts: +r.ts, km: +r.km, sec: Math.round(+r.sec), act: r.act};
     function num(n){ return typeof n === "number" && isFinite(n); }
     if (Array.isArray(r.splits)) t.splits = r.splits.slice(0, 300).filter(function(n){ return num(n) && n > 0 && n < 86400; }).map(Number);
-    if (Array.isArray(r.route)) t.route = r.route.slice(0, 400).filter(function(p){ return Array.isArray(p) && num(p[0]) && num(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180; }).map(function(p){ return p[2] ? [+p[0], +p[1], 1] : [+p[0], +p[1]]; });
+    if (Array.isArray(r.route)) t.route = r.route.slice(0, 400).filter(function(p){ return Array.isArray(p) && num(p[0]) && num(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180; }).map(function(p){
+      var q = [+p[0], +p[1], p[2] ? 1 : 0];
+      if (num(p[3]) && p[3] >= 0 && p[3] <= 1209600) { q.push(Math.round(p[3])); if (num(p[4]) && Math.abs(p[4]) < 10000) q.push(Math.round(p[4])); }
+      return q;
+    });
     if (typeof r.shoe === "string") t.shoe = r.shoe.slice(0, 40);
     if (num(r.cal) && r.cal > 0 && r.cal < 20000) t.cal = Math.round(+r.cal);
     if (typeof r.note === "string") t.note = r.note.slice(0, 200);
