@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LkqNgadkMfE+xmNPZ3odn4cX8X+nHq4Pho7PrLsBKPc=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-EzbTT99LetblaaIyAbS8NL/XAUQJzjbX8Zn3NM4VaKU=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gCA81+KJrYwrazOkVXOYyUQKFHx1JLXBBHwtXHxhN5Y=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-EzbTT99LetblaaIyAbS8NL/XAUQJzjbX8Zn3NM4VaKU=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1332,6 +1332,219 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       storageWarn = "Alguns registros antigos estavam com defeito e foram ignorados.";
     }
   })();
+  /* atividades no IndexedDB (banco "cromorun": lojas "trips" e "meta"); ajustes e rascunho continuam no localStorage.
+     Na 1ª abertura copia o cromorun.v1 para o banco, confere tudo e só então marca como migrado; a cópia antiga só é apagada
+     depois do próximo salvamento no banco. Se o banco não abrir (aba anônima, Safari antigo, bloqueado), segue no localStorage como antes. */
+  var IDB_FLAG = "cromorun.idb.v1", LSW = "cromorun.lsw.v1", REV = "cromorun.rev.v1";
+  var st = {mode:"ls", db:null, ready:false, waits:[], lsCopy:false, lsMerged:false, lsLost:false, lsRaw:null, rev:null, pend:0, wseq:0};
+  var commitBusy = 0;
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+  function storeReady(fn){ if (st.ready) fn(); else st.waits.push(fn); }
+  function storeDone(){
+    st.ready = true;
+    var w = st.waits; st.waits = [];
+    w.forEach(function(f){ try { f(); } catch(e) { setTimeout(function(){ throw e; }, 0); } });
+  }
+  function idbTripsSorted(list){ return list.sort(function(a, b){ return a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }); }
+  /* lê e valida todas as atividades do banco */
+  function idbLoadAll(db, cb){
+    try {
+      var rq = db.transaction(["trips"], "readonly").objectStore("trips").getAll();
+      rq.onsuccess = function(){
+        var out = [], bad = 0;
+        (rq.result || []).forEach(function(r){ var t = cleanTrip(r); if (t && t.id === r.id) out.push(t); else bad++; });
+        cb(idbTripsSorted(out), bad);
+      };
+      rq.onerror = function(){ cb(null, 0); };
+    } catch(e) { cb(null, 0); }
+  }
+  (function storeInit(){
+    var lsTrips = trips.slice(), lsHad = (st.lsRaw = lsGet(KEY)) !== null, flag = lsGet(IDB_FLAG) === "1", idb = null, done = false, timer = null, req = null;
+    function fallback(db){
+      if (db) { try { db.close(); } catch(e) {} }
+      st.mode = "ls"; st.db = null;
+      if (flag && !lsHad) st.lsLost = true; /* o histórico está no banco, que não abriu agora: o que for salvo aqui é juntado depois */
+      storeDone();
+    }
+    function useIdb(db, list, bad){
+      /* atividades salvas antes do banco terminar de abrir (raro) não se perdem da tela */
+      var have = Object.create(null); list.forEach(function(t){ have[t.id] = true; });
+      trips.forEach(function(t){ if (lsTrips.indexOf(t) < 0 && !have[t.id]) list.push(t); });
+      trips = list;
+      if (bad) storageWarn = "Alguns registros antigos estavam com defeito e foram ignorados.";
+      st.mode = "idb"; st.db = db; st.rev = lsGet(REV);
+      db.onversionchange = function(){ try { db.close(); } catch(e) {} if (st.db === db) st.db = null; };
+      storeDone();
+    }
+    function migrate(db){
+      /* uma transação: confere se outra aba já migrou; senão limpa o banco e grava tudo do localStorage */
+      var skip = false, tx;
+      try {
+        tx = db.transaction(["trips", "meta"], "readwrite");
+        var meta = tx.objectStore("meta"), os = tx.objectStore("trips"), g = meta.get("migrated");
+        g.onsuccess = function(){
+          if (g.result === "done") { skip = true; return; }
+          os.clear();
+          lsTrips.forEach(function(t){ os.put(t); });
+          meta.put("copied", "migrated");
+        };
+        tx.oncomplete = function(){ if (skip) loadMigrated(db); else verify(db); };
+        tx.onabort = function(){ fallback(db); };
+      } catch(e) { fallback(db); }
+    }
+    function verify(db){
+      /* lê de volta e compara quantidade, ids e conteúdo antes de marcar como migrado */
+      try {
+        var rq = db.transaction(["trips"], "readonly").objectStore("trips").getAll();
+        rq.onsuccess = function(){
+          var got = rq.result || [], want = Object.create(null), ok = got.length === lsTrips.length;
+          lsTrips.forEach(function(t){ want[t.id] = JSON.stringify(t); });
+          for (var i = 0; ok && i < got.length; i++) if (want[got[i].id] !== JSON.stringify(got[i])) ok = false;
+          if (!ok) { fallback(db); return; }
+          try {
+            var tx = db.transaction(["meta"], "readwrite");
+            tx.objectStore("meta").put("done", "migrated");
+            tx.oncomplete = function(){
+              try { localStorage.setItem(IDB_FLAG, "1"); } catch(e) {}
+              st.lsCopy = lsHad; st.lsMerged = true;
+              useIdb(db, lsTrips.slice(), 0);
+            };
+            tx.onabort = function(){ fallback(db); };
+          } catch(e) { fallback(db); }
+        };
+        rq.onerror = function(){ fallback(db); };
+      } catch(e) { fallback(db); }
+    }
+    function loadMigrated(db){
+      idbLoadAll(db, function(list, bad){
+        if (!list) { fallback(db); return; }
+        if (!lsHad) { useIdb(db, list, bad); return; }
+        /* ainda há atividades no localStorage: a cópia da migração (já está no banco) ou o que foi salvo numa abertura sem o banco.
+           Junta sem perder nada: com a marca LSW, a versão do localStorage vale para o mesmo id; sem ela, só entram as que faltam. */
+        var lsw = lsGet(LSW) === "1", byId = Object.create(null), put = [];
+        list.forEach(function(t, i){ byId[t.id] = i; });
+        lsTrips.forEach(function(t){
+          var i = byId[t.id];
+          if (i === undefined) put.push(t);
+          else if (lsw && JSON.stringify(list[i]) !== JSON.stringify(t)) put.push(t);
+        });
+        function merged(){
+          put.forEach(function(t){ var i = byId[t.id]; if (i === undefined) list.push(t); else list[i] = t; });
+          return idbTripsSorted(list);
+        }
+        st.lsCopy = true;
+        if (!put.length) { st.lsMerged = true; useIdb(db, list, bad); return; }
+        try {
+          var tx = db.transaction(["trips"], "readwrite"), os = tx.objectStore("trips");
+          put.forEach(function(t){ os.put(t); });
+          tx.oncomplete = function(){ st.lsMerged = true; useIdb(db, merged(), bad); };
+          tx.onabort = function(){ st.lsMerged = false; useIdb(db, merged(), bad); }; /* a cópia do localStorage fica até dar certo */
+        } catch(e) { st.lsMerged = false; useIdb(db, merged(), bad); }
+      });
+    }
+    try { idb = window.indexedDB; } catch(e) {}
+    if (!idb) { fallback(); return; }
+    timer = setTimeout(function(){ if (!done) { done = true; fallback(); } }, 8000);
+    try { req = idb.open("cromorun", 1); } catch(e) { done = true; clearTimeout(timer); fallback(); return; }
+    req.onupgradeneeded = function(){
+      var db = req.result;
+      if (!db.objectStoreNames.contains("trips")) db.createObjectStore("trips", {keyPath:"id"});
+      if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
+    };
+    req.onerror = function(ev){ try { ev.preventDefault(); } catch(e) {} if (done) return; done = true; clearTimeout(timer); fallback(); };
+    req.onsuccess = function(){
+      var db = req.result;
+      if (done) { try { db.close(); } catch(e) {} return; }
+      done = true; clearTimeout(timer);
+      try {
+        var g = db.transaction(["meta"], "readonly").objectStore("meta").get("migrated");
+        g.onsuccess = function(){ if (g.result === "done") loadMigrated(db); else migrate(db); };
+        g.onerror = function(){ fallback(db); };
+      } catch(e) { fallback(db); }
+    };
+  })();
+  /* abre o banco de novo se outra aba pediu para fechar (apagar tudo, versão nova) */
+  function idbDb(cb){
+    if (st.db) { cb(st.db); return; }
+    try {
+      var rq = indexedDB.open("cromorun", 1);
+      rq.onupgradeneeded = function(){ var db = rq.result; if (!db.objectStoreNames.contains("trips")) db.createObjectStore("trips", {keyPath:"id"}); if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta"); };
+      rq.onsuccess = function(){ var db = rq.result; db.onversionchange = function(){ try { db.close(); } catch(e) {} if (st.db === db) st.db = null; }; st.db = db; cb(db); };
+      rq.onerror = function(ev){ try { ev.preventDefault(); } catch(e) {} cb(null); };
+      rq.onblocked = function(){ cb(null); cb = function(){}; };
+    } catch(e) { cb(null); }
+  }
+  /* grava só o que mudou: put das atividades novas/alteradas e delete das excluídas, numa transação */
+  function idbWrite(puts, dels, cb, retried){
+    idbDb(function(db){
+      if (!db) { cb(false); return; }
+      var tx = null, fin = false;
+      function end(ok){ if (!fin) { fin = true; cb(ok); } }
+      try {
+        tx = db.transaction(["trips"], "readwrite");
+        tx.oncomplete = function(){ end(true); };
+        tx.onabort = function(){ end(false); };
+        var os = tx.objectStore("trips");
+        (puts || []).forEach(function(t){ os.put(t); });
+        (dels || []).forEach(function(id){ os.delete(id); });
+      } catch(e) {
+        if (!tx && !retried && e && e.name === "InvalidStateError") { st.db = null; idbWrite(puts, dels, cb, true); return; }
+        try { if (tx) tx.abort(); } catch(e2) {}
+        end(false);
+      }
+    });
+  }
+  /* salva atividades: no localStorage reescreve a lista (cb na hora, como antes); no banco, cb quando a transação termina */
+  function saveTrips(puts, dels, cb){
+    if (!st.ready) { storeReady(function(){ saveTrips(puts, dels, cb); }); return; }
+    if (st.mode !== "idb") { cb(persist()); return; }
+    st.pend++; st.wseq++;
+    idbWrite(puts, dels, function(ok){
+      st.pend--;
+      if (ok) {
+        st.rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        try { localStorage.setItem(REV, st.rev); } catch(e) {}
+        /* a cópia antiga do localStorage sai depois do primeiro salvamento que deu certo no banco */
+        /* só se ninguém mexeu nela desde a abertura (uma aba antiga ainda aberta pode ter salvo ali; aí fica para juntar na próxima abertura) */
+        if (st.lsCopy && st.lsMerged && lsGet(KEY) === st.lsRaw) { try { localStorage.removeItem(KEY); localStorage.removeItem(LSW); } catch(e) {} st.lsCopy = false; st.lsRaw = null; }
+        afterPersist();
+      }
+      cb(ok);
+    });
+  }
+  function saveTripsP(puts, dels){ return new Promise(function(res){ saveTrips(puts, dels, res); }); }
+  /* outra aba salvou no banco: recarrega a lista ao voltar para esta aba */
+  function storeSync(){
+    if (st.mode !== "idb" || !st.ready || st.pend || commitBusy || document.visibilityState !== "visible") return;
+    var r = lsGet(REV), seq = st.wseq;
+    if (r === st.rev) return;
+    idbDb(function(db){
+      if (!db) return;
+      idbLoadAll(db, function(list){
+        if (!list || st.pend || commitBusy || seq !== st.wseq) return;
+        st.rev = r; trips = list;
+        thumbCache = Object.create(null);
+        if (sheetTrip) closeSheet();
+        if (lastTripId && !tripById(lastTripId)) { lastTripId = null; $("resBox").hidden = true; $("shareLast").hidden = true; $("noteBox").hidden = true; }
+        renderStats(); storeCheck();
+      });
+    });
+  }
+  document.addEventListener("visibilitychange", storeSync);
+  /* apagar tudo: limpa as lojas (vale mesmo se a exclusão do banco ficar esperando outra aba) e exclui o banco */
+  function idbWipe(cb){
+    var fin = false;
+    function end(){ if (!fin) { fin = true; cb(); } }
+    setTimeout(end, 3000);
+    function del(){ try { var rq = indexedDB.deleteDatabase("cromorun"); rq.onsuccess = end; rq.onerror = function(ev){ try { ev.preventDefault(); } catch(e) {} end(); }; } catch(e) { end(); } }
+    var db = st.db; st.db = null;
+    if (!db) { del(); return; }
+    try {
+      var tx = db.transaction(["trips", "meta"], "readwrite");
+      tx.objectStore("trips").clear(); tx.objectStore("meta").clear();
+      tx.oncomplete = tx.onabort = function(){ try { db.close(); } catch(e) {} del(); };
+    } catch(e) { try { db.close(); } catch(e2) {} del(); }
+  }
   /* precisa vir antes da leitura dos ajustes: cleanPl usa esta lista */
   var MUSIC_HOSTS = ["open.spotify.com", "music.youtube.com", "www.youtube.com", "youtube.com", "youtu.be", "www.deezer.com", "deezer.com", "link.deezer.com", "music.apple.com", "soundcloud.com", "on.soundcloud.com", "tidal.com", "listen.tidal.com", "music.amazon.com", "music.amazon.com.br", "spotify.link", "m.youtube.com"];
   var settings = {voice:false, countdown:true, autoPause:false, targetPace:0,
@@ -1389,7 +1602,13 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     }
   }
   try { applySettings(JSON.parse(localStorage.getItem(SKEY)), false); } catch(e) {}
-  function persist(){ try { localStorage.setItem(KEY, JSON.stringify(trips)); } catch(e) { return false; } afterPersist(); return true; }
+  /* caminho do localStorage (sem banco): reescreve a lista toda. Se o histórico já estava no banco, marca para juntar depois */
+  function persist(){
+    if (st.mode === "idb") return false;
+    try { localStorage.setItem(KEY, JSON.stringify(trips)); } catch(e) { return false; }
+    if (st.lsLost || lsGet(IDB_FLAG) === "1") { try { localStorage.setItem(LSW, "1"); } catch(e) {} }
+    afterPersist(); return true;
+  }
   var SPACE_FULL = "O espaço do Cromo Run neste aparelho está cheio. Salve um backup e apague atividades antigas, ou remova os mapas das mais antigas (em Perfil > \"Exportar e backup\").";
   /* depois de salvar: apaga a cópia com defeito antiga (7 dias) e pede ao navegador para não limpar os dados */
   var askedPersist = false;
@@ -1402,12 +1621,19 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     return n;
   }
   function oldRouted(){ var lim = Date.now() - 730*86400000; return trips.filter(function(t){ return t.ts < lim && Array.isArray(t.route) && t.route.length; }); }
+  /* com o banco, o limite é a cota do navegador (navigator.storage.estimate); avisa a partir de 85% */
+  function quotaPct(cb){
+    try { navigator.storage.estimate().then(function(e){ cb(e && e.quota ? (e.usage || 0) / e.quota : 0); }, function(){ cb(0); }); } catch(e) { cb(0); }
+  }
   function storeCheck(){
+    if (!$("storeWarn")) return;
+    if (st.mode === "idb") quotaPct(storeShow); else storeShow(lsCromo() / LS_LIMIT);
+  }
+  function storeShow(pct){
     var w = $("storeWarn"), mb = $("mapsBtn"); if (!w) return;
-    var pct = lsCromo() / LS_LIMIT;
     if (pct >= 0.85) { w.textContent = "O espaço do Cromo Run neste aparelho está quase cheio (" + Math.min(100, Math.round(pct * 100)) + "%). Salve um backup e apague atividades antigas, ou remova os mapas das mais antigas."; w.hidden = false; }
     else w.hidden = true;
-    if (mb) mb.hidden = !oldRouted().length;
+    if (mb) mb.hidden = !oldRouted().length || (st.mode === "idb" && pct < 0.85); /* com o banco os mapas ficam, salvo se a cota apertar */
   }
   var storeTimer = null;
   function afterPersist(){
@@ -1896,15 +2122,26 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       if (n > 1) runCountdown(n - 1); else beginRun();
     }, 1000);
   }
-  var lastFinishAt = -99999;
+  var lastFinishAt = -99999, startPrev = "";
   function locSeen(){ try { return localStorage.getItem("cromorun.loc.v1") === "1"; } catch(e) { return true; } }
   function inApp(){ try { return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); } catch(e) { return false; } }
   function start(){
     if (mono() - lastFinishAt < 900) return;
     if (!locSeen()) { $("locBox").hidden = false; try { window.scrollTo(0, 0); $("locHead").focus(); } catch(e) {} return; }
-    var dr = readDraft(), prevMsg = "";
+    if (recovering || commitBusy) return; /* atividade anterior ainda sendo gravada */
+    var dr = readDraft(), prevMsg = startPrev; startPrev = "";
     if (dr && draftRecent(dr) && !$("draftBox").hidden) { showDraftBox(); setMsg("Antes de começar: continue, salve ou descarte a atividade anterior no aviso acima.", true); try { $("draftCont").focus(); window.scrollTo(0, 0); } catch(e) {} return; }
-    if (dr) { var pr = recoverDraft(); if (pr && pr.saved && !pr.ok) return; if (pr && pr.saved) prevMsg = "Atividade anterior (" + fmtKm(pr.trip.km, 2) + " km) salva no Histórico. "; }
+    if (dr) {
+      var pr, rsync = true;
+      recoverDraft(function(r){
+        pr = r;
+        /* com o banco a gravação termina depois: começa a nova atividade quando a anterior estiver salva */
+        if (!rsync && !(r && r.saved && !r.ok)) { if (r && r.saved) startPrev = "Atividade anterior (" + fmtKm(r.trip.km, 2) + " km) salva no Histórico. "; start(); }
+      });
+      rsync = false;
+      if (pr === undefined) return;
+      if (pr && pr.saved && !pr.ok) return; if (pr && pr.saved) prevMsg = "Atividade anterior (" + fmtKm(pr.trip.km, 2) + " km) salva no Histórico. ";
+    }
     resetRun(); clearDraft(); hideDraftBox();
     lastTripId = null; $("shareLast").hidden = true; $("noteBox").hidden = true; if ($("resBox")) $("resBox").hidden = true;
     $("ivInfo").hidden = true; $("paceHint").hidden = true;
@@ -1993,10 +2230,11 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   }
   function shoeKm(id){ var s = 0; trips.forEach(function(r){ if (r.shoe === id && r.act !== "bike") s += r.km; }); return s; }
 
-  /* grava a atividade; usado ao finalizar e ao recuperar um rascunho */
-  function commitTrip(o){
+  /* grava a atividade; usado ao finalizar e ao recuperar um rascunho. cb(res): na hora no localStorage, ao fim da transação no banco */
+  function commitTrip(o, cb){
     var km = o.km, sec = o.sec;
-    if (km < 0.01 || sec < 10) return {saved:false, msg:"Atividade muito curta (menos de 10 m ou 10 s). Não foi salva."};
+    if (km < 0.01 || sec < 10) { cb({saved:false, msg:"Atividade muito curta (menos de 10 m ou 10 s). Não foi salva."}); return; }
+    if (!st.ready) { storeReady(function(){ commitTrip(o, cb); }); return; }
     var before = achievements().filter(function(a){ return a.done; }).map(function(a){ return a.id; });
     var recBefore = records(), chBefore = chalDoneNow();
     var sid = o.act === "bike" ? null : activeShoeId(), prevShoeKm = sid ? shoeKm(sid) : 0;
@@ -2005,8 +2243,10 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     if (!trip.cal) delete trip.cal;
     trips.push(trip);
     var fresh0 = [];
-    var ok = persist();
-    if (!ok) {
+    commitBusy++;
+    saveTrips([trip], [], function(ok){
+    commitBusy--;
+    if (!ok && st.mode !== "idb") {
       /* sem espaço: o rascunho desta mesma atividade ocupa lugar; tira ele e tenta de novo, e só o devolve se ainda falhar */
       var draftRaw = null;
       try { draftRaw = localStorage.getItem(DKEY); if (draftRaw !== null) localStorage.removeItem(DKEY); } catch(e) {}
@@ -2038,8 +2278,11 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       trips = trips.filter(function(x){ return x !== trip; });
       msg = "Atenção: o espaço do Cromo Run neste aparelho está cheio e a atividade não foi salva no histórico. Ela ficou guardada como rascunho: em Perfil, salve um backup e apague atividades antigas (ou remova os mapas das mais antigas) e depois toque em \"Salvar atividade\" no aviso.";
     }
-    return {saved:true, trip:trip, msg:msg, ok:ok, badges:badges};
+    cb({saved:true, trip:trip, msg:msg, ok:ok, badges:badges});
+    });
   }
+  /* o rascunho já virou atividade (o app fechou entre salvar e limpar o rascunho) */
+  function draftTrip(d){ for (var i = 0; d && i < trips.length; i++) if (trips[i].ts === d.startTs && trips[i].act === d.act) return trips[i]; return null; }
   function finish(){
     flushCand();
     saveDraft(); /* rascunho atualizado, caso o celular esteja sem espaço para salvar no histórico */
@@ -2047,7 +2290,8 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     stopWatch(); run.state = "idle"; lastFinishAt = mono();
     setGps("", "Pronto para iniciar");
     $("ivInfo").hidden = true; $("paceHint").hidden = true;
-    var res = commitTrip({km:km, sec:sec, act:act, startTs:run.startTs, splits:run.splits, points:run.points});
+    var sync = true;
+    commitTrip({km:km, sec:sec, act:act, startTs:run.startTs, splits:run.splits, points:run.points}, function(res){
     if (res.saved && res.ok) clearDraft();
     if (!res.saved) clearDraft();
     if (res.saved && !res.ok) {
@@ -2063,9 +2307,15 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     } else {
       setMsg(res.msg, false);
     }
+    if (!sync) { renderStats(); finishFocus(); } /* banco: o resultado chega depois da transação */
+    });
+    sync = false;
     resetRun();
     drawRoute(); renderSplits(); renderControls(); renderLive(); renderStats();
-    /* o botão Finalizar some: o foco vai para o resultado (ou para Iniciar), não para o começo da página */
+    finishFocus();
+  }
+  /* o botão Finalizar some: o foco vai para o resultado (ou para Iniciar), não para o começo da página */
+  function finishFocus(){
     try { var rb = $("resBox"); if (rb && !rb.hidden) $("resHead").focus({preventScroll:true}); else { var mb = document.querySelector('#controls [data-role="main"]'); if (mb) mb.focus({preventScroll:true}); } } catch(e) {}
   }
   function showResult(res){
@@ -2138,17 +2388,26 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     saveDraft();
     drawRoute(); renderSplits(); renderControls(); renderLive();
   }
-  function recoverDraft(){
-    var d = readDraft(); if (!d) { hideDraftBox(); return; }
+  var recovering = false;
+  function recoverDraft(cb){
+    cb = typeof cb === "function" ? cb : function(){};
+    if (recovering || commitBusy) return;
+    if (!st.ready) { recovering = true; storeReady(function(){ recovering = false; recoverDraft(cb); }); return; }
+    var d = readDraft(); if (!d) { hideDraftBox(); cb(null); return; }
+    var same = draftTrip(d);
+    if (same) { clearDraft(); hideDraftBox(); setMsg("Esta atividade já estava salva no Histórico.", false); cb({saved:true, ok:true, trip:same, msg:""}); return; }
     var pts = draftPoints(d);
-    var res = commitTrip({km:d.meters/1000, sec:d.sec, act:d.act, startTs:d.startTs, splits:(d.splits || []).filter(function(n){ return isFinite(n) && n > 0; }), points:pts});
+    recovering = true;
+    commitTrip({km:d.meters/1000, sec:d.sec, act:d.act, startTs:d.startTs, splits:(d.splits || []).filter(function(n){ return isFinite(n) && n > 0; }), points:pts}, function(res){
+    recovering = false;
     if (res.saved && res.ok) {
       clearDraft(); hideDraftBox(); lastTripId = res.trip.id; setMsg("Atividade recuperada. " + res.msg, false); renderStats();
       $("shareLast").hidden = false; $("noteIn").value = ""; $("noteBox").hidden = false; showResult(res);
     }
     else if (res.saved) { trips = trips.filter(function(x){ return x.id !== res.trip.id; }); setMsg("Não foi possível salvar no celular. A atividade continua guardada como rascunho. " + SPACE_FULL, true); }
     else { clearDraft(); hideDraftBox(); setMsg(res.msg, false); }
-    return res;
+    cb(res);
+    });
   }
 
   /* ---------- rendering ---------- */
@@ -2785,11 +3044,11 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   /* histórico */
   var pendingDel = null, pendingAt = 0, editingNote = null, histLimit = 30;
   function histMsg(t, err){ var m = $("histMsg"); if (!m) return; m.textContent = t || ""; m.hidden = !t; m.className = "msg" + (err ? " err" : ""); }
-  function setNote(id, text){
+  function setNote(id, text, cb){
     var found = null, old;
     for (var i = 0; i < trips.length; i++) if (trips[i].id === id) { found = trips[i]; old = found.note; found.note = text.trim().slice(0, 200); }
-    if (found && !persist()) { found.note = old; return false; }
-    return !!found;
+    if (!found) { cb(false); return; }
+    saveTrips([found], [], function(ok){ if (!ok) found.note = old; cb(ok); });
   }
   /* lista ordenada guardada para o "Mostrar mais" acrescentar só as próximas linhas; miniaturas do mapa em cache por id */
   var histSorted = [], thumbCache = Object.create(null);
@@ -2858,8 +3117,10 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
         inp.setAttribute("aria-label", "Nota da atividade");
         var save = document.createElement("button"); save.type = "button"; save.className = "btn small"; save.textContent = "Salvar";
         save.addEventListener("click", function(){
-          if (!setNote(r.id, inp.value)) { histMsg("Não foi possível salvar a nota. " + SPACE_FULL, true); return; }
+          setNote(r.id, inp.value, function(ok){
+          if (!ok) { histMsg("Não foi possível salvar a nota. " + SPACE_FULL, true); return; }
           editingNote = null; histMsg("Nota salva."); renderHistory();
+          });
         });
         inp.addEventListener("keydown", function(ev){ if (ev.key === "Enter") { ev.preventDefault(); save.click(); } });
         row.appendChild(inp); row.appendChild(save); li.appendChild(row);
@@ -2901,25 +3162,34 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     if (r.act === "bike") r.shoe = null;
     if (r.splits && r.splits.length && !r.sa) r.sa = old.act;
     delete thumbCache[r.id];
-    var ok = persist();
-    if (!ok) { ["act","cal","shoe","sa"].forEach(function(k){ if (old[k] === undefined) delete r[k]; else r[k] = old[k]; }); histMsg("Não foi possível salvar no celular. " + SPACE_FULL, true); }
+    var out = true, sync = true;
+    saveTrips([r], [], function(ok){
+    if (sync) out = ok;
+    if (!ok) { delete thumbCache[r.id]; ["act","cal","shoe","sa"].forEach(function(k){ if (old[k] === undefined) delete r[k]; else r[k] = old[k]; }); histMsg("Não foi possível salvar no celular. " + SPACE_FULL, true); }
     else histMsg("Tipo alterado para " + ACT[r.act] + ".");
     renderStats();
-    return ok;
+    if (!sync && !ok && sheetTrip === r.id) { fillSheet(r); focusIn(".sh-it.type"); } /* banco: desfaz também na folha aberta */
+    });
+    sync = false;
+    return out;
   }
   function histDelete(r){
     var keep = trips;
     trips = trips.filter(function(x){ return x.id !== r.id; });
     pendingDel = null; delete thumbCache[r.id];
-    var ok = persist();
-    if (!ok) { trips = keep; histMsg("Não foi possível salvar no celular. " + SPACE_FULL, true); }
+    var out = true, sync = true;
+    saveTrips([], [r.id], function(ok){
+    if (sync) out = ok;
+    if (!ok) { trips = sync ? keep : (tripById(r.id) ? trips : trips.concat([r])); histMsg("Não foi possível salvar no celular. " + SPACE_FULL, true); }
     else {
       histMsg("Atividade excluída.");
       if (r.id === lastTripId) { lastTripId = null; $("resBox").hidden = true; $("shareLast").hidden = true; $("noteBox").hidden = true; if (run.state === "idle") setMsg("Atividade excluída.", false); }
       if (shareState.r === r) closeShare();
     }
     renderStats();
-    return ok;
+    });
+    sync = false;
+    return out;
   }
   function moreBtn(id){
     if (!id) return null;
@@ -3667,9 +3937,9 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   }
   function importJson(file){
     if (isActive()) { dataMsg("Finalize a atividade em andamento antes de restaurar um backup.", true); return; }
-    if (file && file.size > 10000000) { dataMsg("Arquivo grande demais para ser um backup.", true); return; }
+    if (file && file.size > (st.mode === "idb" ? 200000000 : 10000000)) { dataMsg("Arquivo grande demais para ser um backup.", true); return; }
     var rd = new FileReader();
-    rd.onload = function(){
+    rd.onload = function(){ storeReady(function(){
       if (isActive()) { dataMsg("Finalize a atividade em andamento antes de restaurar um backup.", true); return; }
       var data;
       try { data = JSON.parse(rd.result); } catch(e) { data = null; }
@@ -3680,13 +3950,50 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       if (s) map = applySettings(s, true) || map;
       var have = Object.create(null); trips.forEach(function(r){ have[r.id] = true; });
       var added = 0, skipped = 0, dup = 0, fresh = [], lite = 0, left = 0;
-      data.trips.slice(0, 5000).forEach(function(r){
+      data.trips.slice(0, st.mode === "idb" ? 50000 : 5000).forEach(function(r){
         var t = cleanTrip(r);
         if (!t) { skipped++; return; }
         if (have[t.id]) { dup++; return; }
         if (t.shoe && map[t.shoe]) t.shoe = map[t.shoe];
         fresh.push(t); have[t.id] = true;
       });
+      function restored(added, lite, left){
+        syncInputs(); renderMusic(); try { seasonApply(); } catch(e) {}
+        if (s && run.state === "idle") setAct(settings.lastAct);
+        renderStats();
+        dataMsg(added + (added === 1 ? " atividade restaurada." : " atividades restauradas.") +
+          (lite ? " " + lite + " sem o mapa, para caber no espaço do app." : "") +
+          (left ? " " + left + (left === 1 ? " mais antiga ficou de fora" : " mais antigas ficaram de fora") + " porque o espaço do Cromo Run neste aparelho acabou." : "") +
+          (dup ? " " + dup + (dup === 1 ? " já estava no app." : " já estavam no app.") : "") +
+          (skipped ? " " + skipped + (skipped === 1 ? " ignorada por erro no arquivo." : " ignoradas por erro no arquivo.") : ""), false);
+      }
+      if (st.mode === "idb") {
+        /* banco: grava só as atividades novas numa transação; o limite é a cota do navegador */
+        idbBudget(function(budget){
+          var lite = 0, take = fresh.length;
+          fresh.sort(function(a, b){ return b.ts - a.ts; });
+          if (JSON.stringify(fresh).length > budget) {
+            var hadRoute = fresh.map(function(t){ return !!t.route; });
+            take = fitBudget(fresh, budget).take;
+            for (var li = 0; li < take; li++) if (hadRoute[li] && !fresh[li].route) lite++;
+          }
+          var add = fresh.slice(0, take), ids = Object.create(null);
+          add.forEach(function(t){ ids[t.id] = true; });
+          trips = trips.concat(add);
+          saveTrips(add, [], function(ok){
+            if ((!take && fresh.length) || !ok || (s && !saveSettings())) {
+              trips = trips.filter(function(t){ return !ids[t.id]; });
+              settings = JSON.parse(oldSettings); saveSettings();
+              syncInputs(); renderMusic(); renderStats();
+              dataMsg("Não foi possível salvar no celular. " + SPACE_FULL + " Nada foi alterado.", true);
+              if (ok && add.length) saveTrips([], add.map(function(t){ return t.id; }), function(){});
+              return;
+            }
+            restored(take, lite, fresh.length - take);
+          });
+        });
+        return;
+      }
       /* não cabe com ~1 MB de folga: entram as mais novas com mapa e as mais antigas sem o mapa (como no Strava) */
       var budget = 5100000 - 1000000 - lsUsed() - JSON.stringify(oldTrips).length, freshLen = JSON.stringify(fresh).length;
       if (freshLen > budget) {
@@ -3703,15 +4010,8 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
         dataMsg("Não foi possível salvar no celular. " + SPACE_FULL + " Nada foi alterado.", true);
         return;
       }
-      syncInputs(); renderMusic(); try { seasonApply(); } catch(e) {}
-      if (s && run.state === "idle") setAct(settings.lastAct);
-      renderStats();
-      dataMsg(added + (added === 1 ? " atividade restaurada." : " atividades restauradas.") +
-        (lite ? " " + lite + " sem o mapa, para caber no espaço do app." : "") +
-        (left ? " " + left + (left === 1 ? " mais antiga ficou de fora" : " mais antigas ficaram de fora") + " porque o espaço do Cromo Run neste aparelho acabou." : "") +
-        (dup ? " " + dup + (dup === 1 ? " já estava no app." : " já estavam no app.") : "") +
-        (skipped ? " " + skipped + (skipped === 1 ? " ignorada por erro no arquivo." : " ignoradas por erro no arquivo.") : ""), false);
-    };
+      restored(added, lite, left);
+    }); };
     rd.onerror = function(){ dataMsg("Não foi possível ler o arquivo.", true); };
     rd.readAsText(file);
   }
@@ -4201,7 +4501,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     }
     try {
       if (stvStop) stvMsg("Importação cancelada. Nada foi salvo.", false);
-      else stvFinish(out, other, err, fatal || bigMsg, over);
+      else await stvFinish(out, other, err, fatal || bigMsg, over);
     } finally {
       stvBusy = false; stvStop = false; stvGone = true;
       document.removeEventListener("visibilitychange", stvVis);
@@ -4232,7 +4532,12 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     }
     return {take:take, lite:lite};
   }
-  function stvFinish(list, other, err, fatal, over){
+  /* espaço livre para atividades novas no banco (em caracteres de JSON, com folga): 85% da cota menos o que já está em uso */
+  function idbBudget(cb){
+    try { navigator.storage.estimate().then(function(e){ cb(e && e.quota ? Math.max(0, (e.quota * 0.85 - (e.usage || 0)) / 2) : Infinity); }, function(){ cb(Infinity); }); } catch(e) { cb(Infinity); }
+  }
+  async function stvFinish(list, other, err, fatal, over){
+    if (!st.ready) await new Promise(storeReady);
     if (isActive()) { stvMsg("Finalize a atividade em andamento antes de trazer arquivos.", true); return; }
     var have = Object.create(null), dup = 0, fresh = [];
     trips.forEach(function(r){ have[r.id] = true; });
@@ -4246,15 +4551,26 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     fresh.sort(function(a, b){ return b.ts - a.ts; });
     /* deixa ~1 MB livre para as próximas atividades gravadas no app; quando falta espaço, as mais antigas
        entram sem o mapa (só data, distância, tempo e parciais) em vez de ficarem de fora */
-    var budget = 5100000 - 1000000 - lsUsed() - JSON.stringify(trips).length;
+    var idbOn = st.mode === "idb";
+    var budget = idbOn ? await new Promise(idbBudget) : 5100000 - 1000000 - lsUsed() - JSON.stringify(trips).length;
     var fb = fitBudget(fresh, budget), take = fb.take, lite = fb.lite;
     var old = trips.slice(), ok = false;
-    while (take > 0) {
+    /* banco: uma transação com todas as novas (com mapa); se falhar, tenta com menos e, por fim, não grava nada */
+    for (var tries = 0; idbOn && take > 0 && tries < 3; tries++) {
+      var add = fresh.slice(0, take), ids = Object.create(null);
+      add.forEach(function(t){ ids[t.id] = true; });
+      trips = trips.concat(add);
+      if (await saveTripsP(add, [])) { ok = true; break; }
+      trips = trips.filter(function(t){ return !ids[t.id]; });
+      take = Math.floor(take * 0.5);
+    }
+    if (idbOn && !ok) take = 0;
+    while (!idbOn && take > 0) {
       trips = old.concat(fresh.slice(0, take));
       if (persist()) { ok = true; break; }
       take = Math.floor(take * 0.8);
     }
-    if (!ok) { trips = old; take = 0; if (fresh.length) persist(); }
+    if (!ok && !idbOn) { trips = old; take = 0; if (fresh.length) persist(); }
     var left = fresh.length - take;
     renderStats();
     function pl(n, one, many){ return n + " " + (n === 1 ? one : many); }
@@ -4400,9 +4716,11 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   });
   $("noteSave").addEventListener("click", function(){
     if (!lastTripId) return;
-    if (!setNote(lastTripId, $("noteIn").value)) { setMsg("Não foi possível salvar a nota. " + SPACE_FULL, true); return; }
+    setNote(lastTripId, $("noteIn").value, function(ok){
+    if (!ok) { setMsg("Não foi possível salvar a nota. " + SPACE_FULL, true); return; }
     $("noteBox").hidden = true; renderHistory();
     setMsg("Nota salva.", false);
+    });
   });
   $("expCsv").addEventListener("click", exportCsv);
   $("expJson").addEventListener("click", exportJson);
@@ -4445,13 +4763,14 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     if (mono() - wipeArmed < 600) return; /* evita apagar com um toque duplo sem querer */
     try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("cromorun.") === 0) localStorage.removeItem(k); } } catch(e) {}
     try { sessionStorage.clear(); sessionStorage.setItem("cr.wiped", "1"); } catch(e) {}
-    location.reload();
+    b.disabled = true;
+    idbWipe(function(){ location.reload(); });
   });
   try { if (sessionStorage.getItem("cr.wiped") === "1") { sessionStorage.removeItem("cr.wiped"); $("wipedBox").hidden = false; } } catch(e) {}
   $("wipedOk").addEventListener("click", function(){ $("wipedBox").hidden = true;
   });
   /* aviso quando o espaço do app (localStorage, ~5 MB no Chrome) está quase cheio: mede direto as chaves do app */
-  storeCheck();
+  storeReady(storeCheck);
   /* remover mapas antigos: apaga só o percurso das atividades com mais de 2 anos (km, tempo e parciais ficam) */
   var mapsArmed = 0, mapsTimer = null;
   function mapsReset(){ mapsArmed = 0; clearTimeout(mapsTimer); var b = $("mapsBtn"); if (b) { b.textContent = "Remover mapas de atividades com mais de 2 anos"; b.className = "btn"; } }
@@ -4468,7 +4787,8 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     if (mono() - mapsArmed < 600) return;
     mapsReset();
     var saved = list.map(function(t){ var r = t.route; delete t.route; return r; });
-    if (!persist()) {
+    saveTrips(list, [], function(ok){
+    if (!ok) {
       list.forEach(function(t, i){ t.route = saved[i]; });
       dataMsg("Não foi possível salvar a mudança. Nada foi alterado.", true);
       return;
@@ -4476,8 +4796,9 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     thumbCache = Object.create(null);
     renderStats(); storeCheck();
     dataMsg("Mapas removidos de " + list.length + (list.length === 1 ? " atividade antiga." : " atividades antigas.") + " Distância, tempo e parciais continuam no Histórico.", false);
+    });
   });
-  requestPersist();
+  storeReady(requestPersist);
 
   $("mDate").value = ymd(new Date());
   $("manual").addEventListener("submit", function(ev){
@@ -4499,11 +4820,14 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     var d = parseYmd(ds); d.setHours(12, 0, 0, 0);
     if (ds === ymd(new Date())) d = new Date(Math.min(d.getTime(), Date.now() - 60000)); /* hoje antes do meio-dia: não fica no futuro (sequência, ordem) */
     var sec = Math.round(min*60);
-    trips.push({id: Date.now().toString(36), ts: d.getTime(), km: Math.round(km*1000)/1000, sec: sec, act: a, shoe: a === "bike" ? null : activeShoeId(), cal: kcalFor(a, km, sec, settings.weight), note: ""});
-    if (!persist()) { trips.pop(); msg.textContent = "Não foi possível salvar no celular. " + SPACE_FULL; msg.hidden = false; return; }
+    var nt = {id: Date.now().toString(36), ts: d.getTime(), km: Math.round(km*1000)/1000, sec: sec, act: a, shoe: a === "bike" ? null : activeShoeId(), cal: kcalFor(a, km, sec, settings.weight), note: ""};
+    trips.push(nt);
+    saveTrips([nt], [], function(ok){
+    if (!ok) { trips = trips.filter(function(x){ return x !== nt; }); msg.textContent = "Não foi possível salvar no celular. " + SPACE_FULL; msg.hidden = false; return; }
     renderStats();
     $("mKm").value = ""; $("mMin").value = "";
     msg.className = "msg full"; msg.textContent = "Atividade salva."; msg.hidden = false;
+    });
   });
   ["mKm", "mMin", "mDate", "mAct"].forEach(function(id){ $(id).addEventListener("input", function(){ $("mMsg").hidden = true; }); });
 
@@ -4537,8 +4861,8 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   $("resClose").addEventListener("click", function(){ $("resBox").hidden = true; });
   $("sumOk").addEventListener("click", function(){ try { localStorage.setItem("cromorun.sum.v1", ymd(mondayOf(new Date()))); } catch(e) {} $("sumBox").hidden = true; });
   $("mDate").max = ymd(new Date());
-  maybeWeekSummary();
-  $("draftSave").addEventListener("click", recoverDraft);
+  storeReady(maybeWeekSummary);
+  $("draftSave").addEventListener("click", function(){ recoverDraft(); });
   $("draftCont").addEventListener("click", continueDraft);
   /* descartar pede um segundo toque, porque não dá para desfazer */
   var dropArmed = 0, dropTimer = null;
@@ -5587,9 +5911,15 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   syncInputs();
   try { var qa = new URLSearchParams(location.search).get("act"); if (qa && Object.prototype.hasOwnProperty.call(ACT, qa)) act = qa; } catch(e) {}
   setAct(act);
-  renderControls(); renderLive(); renderStats(); renderMusic(); showDraftBox();
+  renderControls(); renderLive(); renderMusic();
   try { new MutationObserver(musicText).observe($("controls"), {childList:true}); } catch(e) {}
-  if (storageWarn) setMsg(storageWarn + " Uma cópia ficou guardada no aparelho.", true);
+  /* telas que dependem das atividades: depois de carregar (na hora no localStorage; com o banco, assim que ele responder) */
+  storeReady(function(){
+    var d = readDraft(); if (d && !isActive() && draftTrip(d)) clearDraft();
+    renderStats(); showDraftBox();
+    if (storageWarn) setMsg(storageWarn + " Uma cópia ficou guardada no aparelho.", true);
+    else if (st.lsLost) setMsg("Não foi possível abrir o histórico salvo neste aparelho agora. Feche o app e abra de novo. O que você registrar agora fica guardado e será juntado ao histórico depois.", true);
+  });
 })();
 </script>
 <script>
