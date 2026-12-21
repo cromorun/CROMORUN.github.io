@@ -327,7 +327,7 @@ body.active .weekdots{display:none}
   </header>
   <div class="stripe" aria-hidden="true"></div>
 
-  <section class="banner" id="obBox" hidden aria-label="Boas-vindas">
+  <section class="banner" id="obBox" hidden data-tab="run" aria-label="Boas-vindas">
     <h2>Boas-vindas ao Cromo Run</h2>
     <p>O que você quer fazer?</p>
     <div class="goalpick">
@@ -340,12 +340,12 @@ body.active .weekdots{display:none}
     <details><summary>Aviso de saúde</summary><p class="msg">O Cromo Run não substitui orientação médica. Se você tem alguma condição de saúde ou está sem se exercitar há muito tempo, converse com um profissional antes de começar. Pare e procure atendimento se sentir dor no peito, tontura ou falta de ar fora do normal.</p></details>
     <div class="row"><button type="button" class="btn" id="obOk">Decidir depois</button></div>
   </section>
-  <section class="banner" id="draftBox" hidden aria-label="Atividade não salva">
+  <section class="banner" id="draftBox" hidden data-tab="run" aria-label="Atividade não salva">
     <h2>Atividade não salva</h2>
     <p id="draftText"></p>
     <div class="row"><button type="button" class="btn primary" id="draftSave">Salvar atividade</button><button type="button" class="btn" id="draftDrop">Não salvar</button></div>
   </section>
-  <section class="banner" id="sumBox" hidden aria-label="Resumo da semana">
+  <section class="banner" id="sumBox" hidden data-tab="run" aria-label="Resumo da semana">
     <h2>Resumo da semana passada</h2>
     <p id="sumText"></p>
     <div class="row"><button type="button" class="btn" id="sumOk">Ok</button></div>
@@ -356,7 +356,7 @@ body.active .weekdots{display:none}
     <div class="row"><button type="button" class="btn primary" id="updGo">Atualizar</button></div>
   </section>
 
-  <section class="result" id="resBox" hidden aria-label="Resultado da atividade">
+  <section class="result" id="resBox" hidden data-tab="run" aria-label="Resultado da atividade">
     <p class="resk" id="resHead">Atividade salva</p>
     <div class="resbig"><b id="resKm">0,00</b><small>quilômetros</small></div>
     <div class="reschips">
@@ -386,7 +386,7 @@ body.active .weekdots{display:none}
     <div class="row"><button type="button" class="btn primary" id="shareGo">Compartilhar</button><button type="button" class="btn" id="shareClose">Fechar</button></div>
   </section>
 
-  <section class="banner" id="locBox" hidden aria-label="Permissão de localização">
+  <section class="banner" id="locBox" hidden data-tab="run" aria-label="Permissão de localização">
     <h2>Antes de começar</h2>
     <p>O Cromo Run vai pedir a sua localização. Ela é usada só enquanto a atividade está em andamento, para medir a distância e desenhar o percurso. Nada sai do seu celular.</p>
     <div class="row"><button type="button" class="btn primary" id="locOk">Continuar</button><button type="button" class="btn" id="locNo">Agora não</button></div>
