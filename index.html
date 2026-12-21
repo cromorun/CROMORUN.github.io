@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B+P3Fbu/8FIWlx7bPM8Fivy1cA0WL8gEbF+n7NIEzf8=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Apl+k2GdiHPQhdfpNYCf85O4T1lSZeIkK6XgihvyhTE=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ptIwdnrvKCASHbGCcAjB6M8jfja1bwkx34SJRtEZ44o=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Apl+k2GdiHPQhdfpNYCf85O4T1lSZeIkK6XgihvyhTE=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -459,6 +459,8 @@ body.active #route{height:96px}
   <section aria-label="Histórico" data-tab="hist">
     <h2>Histórico</h2>
     <ul class="list" id="history"></ul>
+    <button type="button" class="btn" id="histMore" hidden>Mostrar mais</button>
+    <p class="msg" id="histMsg" role="status" aria-live="polite" hidden></p>
     <p class="empty" id="historyEmpty">Nenhuma atividade ainda. A primeira aparece aqui quando você finalizar.</p>
   </section>
 
@@ -1092,7 +1094,7 @@ body.active #route{height:96px}
     trips.push(trip);
     var fresh0 = [];
     var ok = persist();
-    var planMsg = planAdvance(sec, o.act, km);
+    var planMsg = ok ? planAdvance(sec, o.act, km) : "";
     var msg = "Salvo: " + fmtKm(km, 2) + " km em " + fmtTime(sec) + (trip.cal ? " · cerca de " + trip.cal + " kcal (estimativa)" : "") + ".";
     var fresh = achievements().filter(function(a){ return a.done && before.indexOf(a.id) < 0; });
     var ctx = contextLine(trip); if (ctx) msg += " " + ctx;
@@ -1110,11 +1112,15 @@ body.active #route{height:96px}
     if (planMsg) msg += " " + planMsg;
     if (fresh.length) msg += (fresh.length === 1 ? " Nova conquista: " : " Novas conquistas: ") + fresh.map(function(a){ return a.name; }).join(" e ") + ".";
     if (sid && prevShoeKm < SHOE_LIMIT && shoeKm(sid) >= SHOE_LIMIT) msg += " O tênis " + shoeById(sid).name + " passou de " + SHOE_LIMIT + " km, vale trocar.";
-    if (!ok) msg += " Atenção: não foi possível salvar esta atividade no celular. Faça um backup agora em \"Exportar e backup\".";
+    if (!ok) {
+      trips = trips.filter(function(x){ return x !== trip; });
+      msg = "Atenção: o celular está sem espaço e a atividade não foi salva no histórico. Ela ficou guardada como rascunho: libere espaço e toque em \"Salvar atividade\" no aviso.";
+    }
     return {saved:true, trip:trip, msg:msg, ok:ok, badges:badges};
   }
   function finish(){
     flushCand();
+    saveDraft(); /* rascunho atualizado, caso o celular esteja sem espaço para salvar no histórico */
     var sec = elapsed(), km = run.meters/1000, hid = run.hiddenSec;
     stopWatch(); run.state = "idle"; lastFinishAt = mono();
     setGps("", "Pronto para iniciar");
@@ -1122,7 +1128,9 @@ body.active #route{height:96px}
     var res = commitTrip({km:km, sec:sec, act:act, startTs:run.startTs, splits:run.splits, points:run.points});
     if (res.saved && res.ok) clearDraft();
     if (!res.saved) clearDraft();
-    if (res.saved) {
+    if (res.saved && !res.ok) {
+      setMsg(res.msg, true); showDraftBox();
+    } else if (res.saved) {
       lastTripId = res.trip.id;
       var m = res.msg;
       if (hid > 5) m += " A tela ficou apagada por cerca de " + Math.round(hid) + " s. O percurso pode ter falhas.";
@@ -1641,7 +1649,8 @@ body.active #route{height:96px}
   }
 
   /* histórico */
-  var pendingDel = null, editingNote = null;
+  var pendingDel = null, pendingAt = 0, editingNote = null, histLimit = 30;
+  function histMsg(t, err){ var m = $("histMsg"); if (!m) return; m.textContent = t || ""; m.hidden = !t; m.className = "msg" + (err ? " err" : ""); }
   function setNote(id, text){
     var found = false;
     for (var i = 0; i < trips.length; i++) if (trips[i].id === id) { trips[i].note = text.trim().slice(0, 200); found = true; }
@@ -1652,7 +1661,9 @@ body.active #route{height:96px}
     var ul = $("history"); ul.textContent = "";
     var sorted = trips.slice().sort(function(a,b){ return b.ts - a.ts; });
     $("historyEmpty").hidden = sorted.length > 0;
-    sorted.slice(0, 50).forEach(function(r){
+    var more = $("histMore"), rest = sorted.length - histLimit;
+    if (more) { more.hidden = rest <= 0; more.textContent = "Mostrar mais (" + Math.max(0, rest) + (rest === 1 ? " atividade)" : " atividades)"); }
+    sorted.slice(0, histLimit).forEach(function(r){
       var li = document.createElement("li");
       if (r.route && r.route.length > 1) {
         li.className = "has-thumb";
@@ -1683,7 +1694,11 @@ body.active #route{height:96px}
       }
       link("Compartilhar", function(){ shareTrip(r); });
       if (r.route && r.route.length > 1) link("GPX", function(){ exportGpx(r); });
-      link("Mudar tipo", function(){ var ks = ["run","walk","bike"]; r.act = ks[(ks.indexOf(r.act)+1) % 3]; persist(); renderStats(); });
+      link("Mudar tipo", function(){
+        var ks = ["run","walk","bike"], old = r.act; r.act = ks[(ks.indexOf(r.act)+1) % 3];
+        if (!persist()) { r.act = old; histMsg("Não foi possível salvar no celular. Libere espaço e tente de novo.", true); } else histMsg("");
+        renderStats();
+      });
       link(r.note ? "Editar nota" : "Nota", function(){ editingNote = editingNote === r.id ? null : r.id; renderHistory(); });
       var del = document.createElement("button");
       del.type = "button"; del.className = "del";
@@ -1691,10 +1706,14 @@ body.active #route{height:96px}
       del.setAttribute("aria-label", (pendingDel === r.id ? "Confirmar exclusão" : "Excluir") + ": atividade de " + fmtKm(r.km, 2) + " km em " + shortDate(r.ts));
       del.addEventListener("click", function(){
         if (pendingDel === r.id) {
+          if (mono() - pendingAt < 600) return; /* evita excluir com um toque duplo sem querer */
+          var keep = trips;
           trips = trips.filter(function(x){ return x.id !== r.id; });
-          pendingDel = null; persist(); renderStats();
+          pendingDel = null;
+          if (!persist()) { trips = keep; histMsg("Não foi possível salvar no celular. Libere espaço e tente de novo.", true); } else histMsg("Atividade excluída.");
+          renderStats();
         } else {
-          pendingDel = r.id; renderHistory();
+          pendingDel = r.id; pendingAt = mono(); renderHistory();
           setTimeout(function(){ if (pendingDel === r.id) { pendingDel = null; renderHistory(); } }, 6000);
         }
       });
@@ -2100,7 +2119,7 @@ body.active #route{height:96px}
     var d = parseYmd(ds); d.setHours(12, 0, 0, 0);
     var sec = Math.round(min*60);
     trips.push({id: Date.now().toString(36), ts: d.getTime(), km: Math.round(km*1000)/1000, sec: sec, act: a, shoe: a === "bike" ? null : activeShoeId(), cal: kcalFor(a, km, sec, settings.weight), note: ""});
-    if (!persist()) { msg.textContent = "Não foi possível salvar no celular. Libere espaço e tente de novo."; msg.hidden = false; return; }
+    if (!persist()) { trips.pop(); msg.textContent = "Não foi possível salvar no celular. Libere espaço e tente de novo."; msg.hidden = false; return; }
     renderStats();
     $("mKm").value = ""; $("mMin").value = "";
   });
@@ -2108,6 +2127,7 @@ body.active #route{height:96px}
   try { if (localStorage.getItem("cromorun.onb.v1") !== "1") $("obBox").hidden = false; } catch(e) { $("obBox").hidden = false; }
   function obDone(){ try { localStorage.setItem("cromorun.onb.v1", "1"); } catch(e) {} $("obBox").hidden = true; }
   document.querySelectorAll("#tabbar button").forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-go")); }); });
+  $("histMore").addEventListener("click", function(){ histLimit += 30; renderHistory(); });
   $("obOk").addEventListener("click", obDone);
   $("obRun").addEventListener("click", function(){ setAct("run"); obDone(); });
   $("obWalk").addEventListener("click", function(){ setAct("walk"); obDone(); });
