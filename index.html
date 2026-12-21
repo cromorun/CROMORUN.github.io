@@ -215,17 +215,16 @@ form .full{grid-column:1/-1}
     <p class="msg" id="msg">Toque em Iniciar e permita o acesso à localização. Mantenha a tela do app ligada durante o percurso.</p>
   </section>
 
-  <section class="panel" aria-label="Spotify">
+  <section class="panel" aria-label="Música">
     <div class="music">
-      <p id="musicText">Pronto para correr? Abra uma playlist no Spotify e depois volte para iniciar.</p>
-      <a id="musicLink" href="https://open.spotify.com/search/playlist%20de%20corrida/playlists" target="_blank" rel="noopener noreferrer">Abrir Spotify</a>
+      <p id="musicText">Pronto para correr? Adicione suas playlists e volte para iniciar.</p>
     </div>
     <div class="chips" id="myLists"></div>
     <details class="addpl"><summary>Adicionar minha playlist</summary>
-      <p class="music-tip">No Spotify, toque nos três pontinhos da playlist, depois em Compartilhar e Copiar link. Cole aqui.</p>
+      <p class="music-tip">No seu app de música, abra a playlist, toque em Compartilhar e depois em Copiar link. Cole aqui. Funciona com Spotify, YouTube Music, Deezer, Apple Music, SoundCloud e Tidal.</p>
       <div class="row">
         <input id="plName" maxlength="30" placeholder="Nome (ex.: Treino pesado)" aria-label="Nome da playlist" autocomplete="off">
-        <input id="plUrl" inputmode="url" placeholder="Link do Spotify" aria-label="Link da playlist" autocomplete="off">
+        <input id="plUrl" inputmode="url" placeholder="Link da playlist" aria-label="Link da playlist" autocomplete="off">
         <button type="button" class="btn small" id="plAdd">Adicionar</button>
       </div>
       <p class="music-tip" id="plMsg" hidden></p>
@@ -355,11 +354,15 @@ form .full{grid-column:1/-1}
     }
   } catch(e) {}
   function persist(){ try { localStorage.setItem(KEY, JSON.stringify(trips)); } catch(e) {} }
+  var MUSIC_HOSTS = ["open.spotify.com", "music.youtube.com", "www.youtube.com", "youtube.com", "youtu.be", "www.deezer.com", "deezer.com", "link.deezer.com", "music.apple.com", "soundcloud.com", "on.soundcloud.com", "tidal.com", "listen.tidal.com", "music.amazon.com"];
   function cleanPl(p){
     if (!p || typeof p.name !== "string" || typeof p.url !== "string") return null;
-    var u = p.url.trim(), m = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|artist|show)\/([A-Za-z0-9]{10,30})/.exec(u);
-    if (!m) return null;
-    return {name:p.name.trim().slice(0, 30) || "Minha playlist", url:"https://open.spotify.com/" + m[1] + "/" + m[2]};
+    var u;
+    try { u = new URL(p.url.trim()); } catch(e) { return null; }
+    if (u.protocol !== "https:" || MUSIC_HOSTS.indexOf(u.hostname) < 0 || u.pathname.length < 3) return null;
+    var href = u.href;
+    if (href.length > 300) return null;
+    return {name:p.name.trim().slice(0, 30) || "Minha playlist", url:href};
   }
   function saveSettings(){ try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch(e) {} }
   function shoeById(id){ for (var i = 0; i < settings.shoes.length; i++) if (settings.shoes[i].id === id) return settings.shoes[i]; return null; }
@@ -624,7 +627,7 @@ form .full{grid-column:1/-1}
     if (!startWatch()) { run.state = "idle"; drawRoute(); renderSplits(); renderControls(); renderLive(); return; }
     drawRoute(); renderSplits();
     if (settings.countdown) {
-      setMsg("Preparando o GPS. Comece quando chegar em zero. Sua música já está tocando? Abra o Spotify e volte.", false);
+      setMsg("Preparando o GPS. Comece quando chegar em zero. Sua música já está tocando? Abra seu app de música e volte.", false);
       renderControls();
       runCountdown(3);
     } else {
@@ -967,8 +970,7 @@ form .full{grid-column:1/-1}
   function renderMusic(){
     var what = act === "bike" ? "pedal" : act === "walk" ? "caminhada" : "corrida";
     var q = act === "bike" ? "playlist para pedalar" : act === "walk" ? "playlist para caminhar" : "playlist de corrida";
-    $("musicLink").href = spUrl(q);
-    $("musicText").textContent = settings.playlists.length ? "Escolha uma das suas playlists e volte para iniciar." : "Adicione suas playlists de " + what + " abaixo ou abra o Spotify e volte para iniciar.";
+    $("musicText").textContent = settings.playlists.length ? "Escolha uma das suas playlists e volte para iniciar." : "Adicione abaixo suas playlists de " + what + ", do app de música que você usa.";
     var mine = $("myLists"); mine.textContent = "";
     settings.playlists.forEach(function(p, i){
       var wrap = document.createElement("span"); wrap.className = "mine";
@@ -1196,7 +1198,7 @@ form .full{grid-column:1/-1}
   $("plAdd").addEventListener("click", function(){
     var c = cleanPl({name:$("plName").value, url:$("plUrl").value}), m = $("plMsg");
     m.hidden = false;
-    if (!c) { m.textContent = "Link inválido. Use um link que começa com open.spotify.com/playlist/."; return; }
+    if (!c) { m.textContent = "Link inválido. Use o link de compartilhar do Spotify, YouTube Music, Deezer, Apple Music, SoundCloud ou Tidal."; return; }
     if (settings.playlists.length >= 12) { m.textContent = "Limite de 12 playlists."; return; }
     if (settings.playlists.some(function(y){ return y.url === c.url; })) { m.textContent = "Essa playlist já está na lista."; return; }
     settings.playlists.push(c); saveSettings(); $("plName").value = ""; $("plUrl").value = "";
