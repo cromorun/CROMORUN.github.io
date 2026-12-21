@@ -1,5 +1,5 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
-var CACHE = "cromo-run-v33";
+var CACHE = "cromo-run-v34";
 var PREFIX = "cromo-run-";
 var SHELL = [
   "./",
