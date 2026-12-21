@@ -940,6 +940,7 @@ form .full{grid-column:1/-1}
     });
   }
   var STYLES = ["Pop", "Funk", "Rock", "Eletrônica", "Sertanejo", "Gospel", "Hip hop", "Pagode"];
+  var RUN_LISTS = {"Funk":"34z0vm6oD85I69DffXzxH8", "Eletrônica":"1pMuGoPsmlnQIoIMAPWxyw", "Sertanejo":"68RFtmoTTzjmufQ3ioSa9A", "Gospel":"63VHL3bWU4CH5E9lWEpO7n", "Hip hop":"4txq9RqGH0ShjCRMDviCny", "Pagode":"3Vkvt3ifXCjNj5HbtRPbdD"};
   function spUrl(q){ return "https://open.spotify.com/search/" + encodeURIComponent(q) + "/playlists"; }
   function bpmFor(sec){ return sec <= 270 ? 180 : sec <= 330 ? 172 : sec <= 390 ? 165 : sec <= 480 ? 155 : 145; }
   function renderMusic(){
@@ -949,7 +950,7 @@ form .full{grid-column:1/-1}
     $("musicText").textContent = "Abra uma playlist de " + what + " no Spotify e volte para iniciar.";
     var box = $("musicChips"); box.textContent = "";
     STYLES.forEach(function(s){
-      var a = document.createElement("a"); a.textContent = s; a.href = spUrl(s + " para " + (act === "bike" ? "pedalar" : act === "walk" ? "caminhar" : "correr"));
+      var a = document.createElement("a"); a.textContent = s; a.href = (act === "run" && RUN_LISTS[s]) ? "https://open.spotify.com/playlist/" + RUN_LISTS[s] : spUrl(s + " para " + (act === "bike" ? "pedalar" : act === "walk" ? "caminhar" : "correr"));
       a.target = "_blank"; a.rel = "noopener noreferrer"; box.appendChild(a);
     });
     var tip = $("musicTip");
