@@ -1110,10 +1110,10 @@ form .full{grid-column:1/-1}
     x.restore();
     /* distância */
     x.textAlign = "center";
-    x.fillStyle = WHITE; x.font = "italic 800 220px " + FONT; x.fillText(fmtKm(r.km, 2), W/2, 1030);
+    x.fillStyle = WHITE; x.font = "italic 800 180px " + FONT; x.fillText(fmtKm(r.km, 2), W/2, 1010);
     x.fillStyle = MUTED; x.font = "600 34px " + FONT;
     if ("letterSpacing" in x) x.letterSpacing = "10px";
-    x.fillText("QUILÔMETROS", W/2 + 5, 1098);
+    x.fillText("QUILÔMETROS", W/2 + 5, 1100);
     if ("letterSpacing" in x) x.letterSpacing = "0px";
     /* estatísticas */
     var stats = [[fmtTime(r.sec), "TEMPO"], [paceOrSpeed(r.km, r.sec, r.act), r.act === "bike" ? "KM/H" : "RITMO /KM"]];
