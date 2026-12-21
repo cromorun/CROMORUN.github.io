@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1C2B">
+<title>Cromo Run</title>
+<meta name="description" content="Marque os quilômetros da sua corrida, caminhada ou pedal com GPS.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Layout: one-column phone app. A big live distance readout sits on top, run controls below it, then totals and history. */
+:root{
+  /* Cores da marca: fundo azul-marinho do logo, ciano, verde-limão, laranja e rosa. Tema escuro único. */
+  --bg:#0B1C2B; --surface:#112638; --fg:#F2F7FB; --muted:#93A9BB; --line:#203A50;
+  --accent:#A6F20D; --accent-fg:#0B1C2B; --cool:#1FB8F2; --hot:#FF6A1F; --pink:#FF2E94;
+  --ok:#A6F20D; --warn:#FF6A1F; --bad:#FF5C9A;
+  --display:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--fg); font:15px/1.5 var(--body);
+  padding-block:max(12px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap}
+.brandwrap{display:flex;align-items:center;gap:10px;min-width:0}
+.emblem{height:40px;width:auto;display:block;flex:none}
+.brand{font:italic 800 24px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:0}
+.brand span{color:var(--accent)}
+.stripe{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--cool),var(--accent),var(--hot),var(--pink));margin-top:-8px}
+.gps{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:16px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);padding:4px;border-radius:10px}
+.seg button{border:0;background:transparent;color:var(--muted);font:500 14px var(--body);padding:9px 4px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.seg button:disabled{opacity:.5;cursor:default}
+.readout{display:flex;flex-direction:column;align-items:center;gap:0}
+.km{font:italic 800 76px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.unit{font:500 13px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.stat{display:flex;flex-direction:column;align-items:center}
+.stat b{font:700 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.route{width:100%;height:150px;border-radius:10px;background:var(--bg);display:block}
+.route polyline{fill:none;stroke:var(--hot);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.route circle{fill:var(--accent)}
+.route text{fill:var(--muted);font:13px var(--body)}
+.controls{display:flex;gap:10px}
+.btn{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 16px var(--body);padding:14px 12px;border-radius:12px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.small{flex:none;font-size:14px;padding:10px 14px}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg{margin:0;font-size:13px;color:var(--muted)}
+.msg.err{color:var(--bad)}
+
+h2{font:700 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tot{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tot b{font:700 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tot small{color:var(--muted);font-size:12px}
+@media (max-width:380px){.totals{grid-template-columns:repeat(2,1fr)}}
+
+.music{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.music p{margin:0;min-width:0;flex:1 1 180px}
+.music a{color:var(--accent-fg);background:var(--cool);text-decoration:none;font-weight:700;padding:10px 14px;border-radius:10px}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);transition:opacity .4s}
+#splash img{width:100%;height:100%;object-fit:cover;display:block}
+#splash.hide{opacity:0;pointer-events:none}
+
+ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+ul.list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+ul.list li:first-child{border-top:0}
+.li-main{min-width:0}
+.li-main b{font:700 20px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.li-main div{color:var(--muted);font-size:13px}
+.del{border:0;background:transparent;color:var(--muted);font:500 13px var(--body);cursor:pointer;padding:8px}
+.empty{color:var(--muted);margin:0}
+
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+summary{cursor:pointer;font-weight:600}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+input,select{font:16px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;width:100%}
+form .full{grid-column:1/-1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><img src="splash.jpg" alt=""></div>
+<noscript><style>#splash{display:none}</style></noscript>
+<div class="wrap">
+  <header>
+    <div class="brandwrap">
+      <img class="emblem" src="emblem.png" alt="" width="65" height="40">
+      <h1 class="brand">Cromo <span>Run</span></h1>
+    </div>
+    <div class="gps" aria-live="polite"><span class="dot" id="gpsDot"></span><span id="gpsText">GPS desligado</span></div>
+  </header>
+  <div class="stripe" aria-hidden="true"></div>
+
+  <section class="panel" aria-label="Percurso atual">
+    <div class="seg" role="group" aria-label="Atividade">
+      <button type="button" data-act="run" aria-pressed="true">Corrida</button>
+      <button type="button" data-act="walk" aria-pressed="false">Caminhada</button>
+      <button type="button" data-act="bike" aria-pressed="false">Bicicleta</button>
+    </div>
+    <div class="readout">
+      <div class="km" id="km">0,00</div>
+      <div class="unit">quilômetros</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="time">00:00</b><small>Tempo</small></div>
+      <div class="stat"><b id="pace">--:--</b><small id="paceLabel">Ritmo /km</small></div>
+    </div>
+    <svg class="route" id="route" viewBox="0 0 300 150" role="img" aria-label="Traçado do percurso"><text x="150" y="80" text-anchor="middle">O traçado aparece aqui</text></svg>
+    <div class="controls" id="controls"></div>
+    <p class="msg" id="msg">Toque em Iniciar e permita o acesso à localização. Mantenha a tela do app aberta durante o percurso.</p>
+  </section>
+
+  <section aria-label="Totais">
+    <h2>Totais</h2>
+    <div class="totals">
+      <div class="tot"><b id="tToday">0,0</b><small>Hoje (km)</small></div>
+      <div class="tot"><b id="tWeek">0,0</b><small>Semana (km)</small></div>
+      <div class="tot"><b id="tMonth">0,0</b><small>Mês (km)</small></div>
+      <div class="tot"><b id="tAll">0,0</b><small>Total (km)</small></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Spotify">
+    <div class="music">
+      <p id="musicText">Pronto para correr? Abra uma playlist no Spotify e depois volte para iniciar.</p>
+      <a id="musicLink" href="https://open.spotify.com/search/playlist%20de%20corrida/playlists" target="_blank" rel="noopener noreferrer">Abrir Spotify</a>
+    </div>
+  </section>
+
+  <section aria-label="Histórico">
+    <h2>Histórico</h2>
+    <ul class="list" id="history"></ul>
+    <p class="empty" id="historyEmpty">Nenhum percurso ainda. O primeiro aparece aqui quando você finalizar.</p>
+  </section>
+
+  <details>
+    <summary>Adicionar percurso manualmente</summary>
+    <form id="manual">
+      <label>Distância (km)<input id="mKm" inputmode="decimal" placeholder="5,2" autocomplete="off"></label>
+      <label>Duração (min)<input id="mMin" inputmode="numeric" placeholder="32" autocomplete="off"></label>
+      <label>Atividade<select id="mAct"><option value="run">Corrida</option><option value="walk">Caminhada</option><option value="bike">Bicicleta</option></select></label>
+      <label>Data<input id="mDate" type="date"></label>
+      <button class="btn primary full" type="submit">Salvar percurso</button>
+      <p class="msg full err" id="mMsg" hidden></p>
+    </form>
+  </details>
+
+  <footer class="msg">Seus dados ficam só neste aparelho. <a href="privacy.html" style="color:inherit">Política de privacidade</a></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "cromorun.v1";
+  var ACT = {run:"Corrida", walk:"Caminhada", bike:"Bicicleta"};
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- storage ---------- */
+  var trips = [];
+  try { trips = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) { trips = []; }
+  function persist(){ try { localStorage.setItem(KEY, JSON.stringify(trips)); } catch(e) {} }
+
+  /* ---------- helpers ---------- */
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  function fmtKm(km, d){ return km.toLocaleString("pt-BR", {minimumFractionDigits:d, maximumFractionDigits:d}); }
+  function fmtTime(sec){
+    sec = Math.max(0, Math.round(sec));
+    var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+    return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+  }
+  function paceOrSpeed(km, sec, act){
+    if (km < 0.02 || sec < 5) return "--:--";
+    if (act === "bike") return fmtKm(km / (sec/3600), 1);
+    var p = sec / km;
+    return Math.floor(p/60) + ":" + pad(Math.round(p%60) % 60);
+  }
+  function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function parseYmd(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function haversine(a, b){
+    var R = 6371000, r = Math.PI/180;
+    var dLat = (b.lat-a.lat)*r, dLon = (b.lon-a.lon)*r;
+    var x = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.asin(Math.sqrt(x));
+  }
+
+  /* ---------- run state ---------- */
+  var act = "run";
+  var run = {state:"idle", meters:0, last:null, points:[], startTs:0, acc:0, segStart:0, watch:null, timer:null, wake:null};
+  function elapsed(){ return run.acc + (run.state === "running" ? (Date.now() - run.segStart)/1000 : 0); }
+
+  function setGps(kind, text){ $("gpsDot").className = "dot " + kind; $("gpsText").textContent = text; }
+  function setMsg(text, isErr){ var m = $("msg"); m.textContent = text; m.className = "msg" + (isErr ? " err" : ""); }
+
+  function onPos(p){
+    if (run.state !== "running") return;
+    var c = p.coords, acc = c.accuracy;
+    if (acc <= 15) setGps("ok", "GPS forte (±" + Math.round(acc) + " m)");
+    else if (acc <= 35) setGps("warn", "GPS médio (±" + Math.round(acc) + " m)");
+    else { setGps("bad", "GPS fraco (±" + Math.round(acc) + " m)"); return; }
+    var pt = {lat:c.latitude, lon:c.longitude, t:p.timestamp};
+    if (run.last) {
+      var d = haversine(run.last, pt), dt = (pt.t - run.last.t)/1000;
+      if (d < 3) return;
+      if (dt > 0 && d/dt > 25) return;
+      run.meters += d;
+    }
+    run.last = pt;
+    run.points.push(pt);
+    drawRoute();
+    renderLive();
+  }
+  function onErr(e){
+    if (e && e.code === 1) {
+      setGps("bad", "Localização negada");
+      setMsg("O acesso à localização foi negado. Libere nas permissões do navegador para este site ou use o cadastro manual abaixo.", true);
+      stopWatch(); run.state = "idle"; run.acc = 0; renderControls(); renderLive();
+    } else if (e && e.code === 3) {
+      setGps("warn", "Procurando sinal…");
+    } else {
+      setGps("bad", "GPS indisponível");
+    }
+  }
+  function stopWatch(){
+    if (run.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(run.watch);
+    run.watch = null;
+    if (run.timer) { clearInterval(run.timer); run.timer = null; }
+    if (run.wake) { try { run.wake.release(); } catch(e) {} run.wake = null; }
+  }
+  function requestWake(){
+    try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){ run.wake = w; }).catch(function(){}); } catch(e) {}
+  }
+  function startWatch(){
+    if (!navigator.geolocation) {
+      setGps("bad", "Sem GPS neste aparelho");
+      setMsg("Este navegador não tem GPS. Use o cadastro manual abaixo.", true);
+      return false;
+    }
+    setGps("warn", "Procurando sinal…");
+    run.watch = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
+    run.timer = setInterval(renderLive, 1000);
+    requestWake();
+    return true;
+  }
+
+  function start(){
+    run.meters = 0; run.last = null; run.points = []; run.acc = 0;
+    run.startTs = Date.now(); run.segStart = Date.now(); run.state = "running";
+    if (!startWatch()) { run.state = "idle"; }
+    else setMsg("Percurso em andamento. Mantenha este app aberto e a tela ligada.", false);
+    drawRoute(); renderControls(); renderLive();
+  }
+  function pause(){
+    run.acc = elapsed(); run.state = "paused"; run.last = null;
+    stopWatch(); setGps("", "Em pausa");
+    setMsg("Pausado. Toque em Retomar para continuar de onde parou.", false);
+    renderControls(); renderLive();
+  }
+  function resume(){
+    run.segStart = Date.now(); run.state = "running";
+    startWatch(); setMsg("Percurso em andamento.", false);
+    renderControls(); renderLive();
+  }
+  function finish(){
+    var sec = elapsed(), km = run.meters/1000;
+    stopWatch(); run.state = "idle";
+    setGps("", "GPS desligado");
+    if (km < 0.01 || sec < 10) {
+      setMsg("Percurso muito curto, não foi salvo.", false);
+    } else {
+      trips.push({id: Date.now().toString(36), ts: run.startTs, km: Math.round(km*1000)/1000, sec: Math.round(sec), act: act});
+      persist();
+      setMsg("Salvo: " + fmtKm(km, 2) + " km em " + fmtTime(sec) + ".", false);
+    }
+    run.meters = 0; run.acc = 0; run.points = []; run.last = null;
+    drawRoute(); renderControls(); renderLive(); renderStats();
+  }
+
+  /* ---------- rendering ---------- */
+  function mkBtn(text, cls, fn){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "btn " + cls; b.textContent = text; b.addEventListener("click", fn);
+    return b;
+  }
+  function renderControls(){
+    var c = $("controls"); c.textContent = "";
+    if (run.state === "idle") c.appendChild(mkBtn("Iniciar", "primary", start));
+    else if (run.state === "running") { c.appendChild(mkBtn("Pausar", "", pause)); c.appendChild(mkBtn("Finalizar", "primary", finish)); }
+    else { c.appendChild(mkBtn("Retomar", "primary", resume)); c.appendChild(mkBtn("Finalizar", "", finish)); }
+    var locked = run.state !== "idle";
+    document.querySelectorAll(".seg button").forEach(function(b){ b.disabled = locked; });
+  }
+  function renderLive(){
+    var sec = elapsed(), km = run.meters/1000;
+    $("km").textContent = fmtKm(km, 2);
+    $("time").textContent = fmtTime(sec);
+    $("pace").textContent = paceOrSpeed(km, sec, act);
+    $("paceLabel").textContent = act === "bike" ? "Velocidade km/h" : "Ritmo /km";
+  }
+  function drawRoute(){
+    var svg = $("route"), pts = run.points;
+    if (pts.length < 2) {
+      svg.innerHTML = '<text x="150" y="80" text-anchor="middle">O traçado aparece aqui</text>';
+      return;
+    }
+    var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+    pts.forEach(function(p){ minLat = Math.min(minLat,p.lat); maxLat = Math.max(maxLat,p.lat); minLon = Math.min(minLon,p.lon); maxLon = Math.max(maxLon,p.lon); });
+    var midLat = (minLat+maxLat)/2, kx = Math.cos(midLat*Math.PI/180);
+    var w = Math.max((maxLon-minLon)*kx, 1e-6), h = Math.max(maxLat-minLat, 1e-6);
+    var pad = 14, scale = Math.min((300-2*pad)/w, (150-2*pad)/h);
+    var ox = (300 - w*scale)/2, oy = (150 - h*scale)/2;
+    var step = Math.max(1, Math.floor(pts.length/300)), out = [], last = null;
+    for (var i = 0; i < pts.length; i += step) {
+      var p = pts[i];
+      last = [ox + (p.lon-minLon)*kx*scale, oy + (maxLat-p.lat)*scale];
+      out.push(last[0].toFixed(1) + "," + last[1].toFixed(1));
+    }
+    var e = pts[pts.length-1], ex = ox + (e.lon-minLon)*kx*scale, ey = oy + (maxLat-e.lat)*scale;
+    svg.innerHTML = '<polyline points="' + out.join(" ") + '"/><circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5"/>';
+  }
+  function renderStats(){
+    var now = new Date(), today = ymd(now);
+    var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay()+6)%7));
+    var t = 0, w = 0, m = 0, a = 0;
+    trips.forEach(function(r){
+      var d = new Date(r.ts);
+      a += r.km;
+      if (ymd(d) === today) t += r.km;
+      if (d >= mon) w += r.km;
+      if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) m += r.km;
+    });
+    $("tToday").textContent = fmtKm(t,1); $("tWeek").textContent = fmtKm(w,1);
+    $("tMonth").textContent = fmtKm(m,1); $("tAll").textContent = fmtKm(a,1);
+    renderHistory();
+  }
+  var pendingDel = null;
+  function renderHistory(){
+    var ul = $("history"); ul.textContent = "";
+    var sorted = trips.slice().sort(function(a,b){ return b.ts - a.ts; });
+    $("historyEmpty").hidden = sorted.length > 0;
+    sorted.slice(0, 50).forEach(function(r){
+      var li = document.createElement("li");
+      var main = document.createElement("div"); main.className = "li-main";
+      var b = document.createElement("b"); b.textContent = fmtKm(r.km, 2) + " km";
+      var d = document.createElement("div");
+      var date = new Date(r.ts).toLocaleDateString("pt-BR", {weekday:"short", day:"numeric", month:"short"});
+      var sp = r.act === "bike" ? paceOrSpeed(r.km, r.sec, r.act) + " km/h" : paceOrSpeed(r.km, r.sec, r.act) + " /km";
+      d.textContent = (ACT[r.act] || "Atividade") + " · " + date + " · " + fmtTime(r.sec) + " · " + sp;
+      main.appendChild(b); main.appendChild(d);
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "del";
+      del.textContent = pendingDel === r.id ? "Confirmar" : "Excluir";
+      del.addEventListener("click", function(){
+        if (pendingDel === r.id) {
+          trips = trips.filter(function(x){ return x.id !== r.id; });
+          pendingDel = null; persist(); renderStats();
+        } else {
+          pendingDel = r.id; renderHistory();
+          setTimeout(function(){ if (pendingDel === r.id) { pendingDel = null; renderHistory(); } }, 3000);
+        }
+      });
+      li.appendChild(main); li.appendChild(del); ul.appendChild(li);
+    });
+  }
+  function renderMusic(){
+    var q = act === "bike" ? "playlist para pedalar" : act === "walk" ? "playlist para caminhar" : "playlist de corrida";
+    $("musicLink").href = "https://open.spotify.com/search/" + encodeURIComponent(q) + "/playlists";
+    $("musicText").textContent = "Abra uma playlist de " + (act === "bike" ? "pedal" : act === "walk" ? "caminhada" : "corrida") + " no Spotify e volte para iniciar.";
+  }
+
+  /* ---------- events ---------- */
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      if (run.state !== "idle") return;
+      act = b.getAttribute("data-act");
+      document.querySelectorAll(".seg button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      renderLive(); renderMusic();
+    });
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible" && run.state === "running") { requestWake(); renderLive(); }
+  });
+
+  $("mDate").value = ymd(new Date());
+  $("manual").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var msg = $("mMsg"), km = parseFloat($("mKm").value.replace(",", "."));
+    var min = parseFloat($("mMin").value.replace(",", "."));
+    var ds = $("mDate").value;
+    if (!(km > 0) || km > 1000) { msg.textContent = "Informe uma distância válida em km, por exemplo 5,2."; msg.hidden = false; return; }
+    if (!(min > 0)) { msg.textContent = "Informe a duração em minutos, por exemplo 32."; msg.hidden = false; return; }
+    if (!ds) { msg.textContent = "Escolha a data."; msg.hidden = false; return; }
+    msg.hidden = true;
+    var d = parseYmd(ds); d.setHours(12, 0, 0, 0);
+    trips.push({id: Date.now().toString(36), ts: d.getTime(), km: Math.round(km*1000)/1000, sec: Math.round(min*60), act: $("mAct").value});
+    persist(); renderStats();
+    $("mKm").value = ""; $("mMin").value = "";
+  });
+
+  renderControls(); renderLive(); renderStats(); renderMusic();
+})();
+</script>
+<script>
+(function () {
+  var s = document.getElementById("splash");
+  if (!s) return;
+  var seen = false;
+  try { seen = sessionStorage.getItem("cr.splash") === "1"; sessionStorage.setItem("cr.splash", "1"); } catch (e) {}
+  if (seen) { s.remove(); return; }
+  function hide() { s.classList.add("hide"); setTimeout(function () { s.remove(); }, 500); }
+  s.addEventListener("click", hide);
+  setTimeout(hide, 1400);
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
