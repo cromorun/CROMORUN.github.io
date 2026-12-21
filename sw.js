@@ -1,5 +1,5 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
-var CACHE = "cromo-run-v20";
+var CACHE = "cromo-run-v21";
 var SHELL = [
   "./",
   "index.html",
@@ -32,16 +32,18 @@ self.addEventListener("fetch", function (event) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  /* responde com o cache na hora e atualiza a cópia em segundo plano */
+  var net = fetch(req, {cache: "no-cache"}).then(function (res) {
+    if (res && res.status === 200) {
+      var copy = res.clone();
+      return caches.open(CACHE).then(function (c) { return c.put(new Request(url.origin + url.pathname), copy); }).catch(function () {}).then(function () { return res; });
+    }
+    return res;
+  });
   event.respondWith(
     caches.match(req, {ignoreSearch: true}).then(function (hit) {
-      var net = fetch(req, {cache: "no-cache"}).then(function (res) {
-        if (res && res.status === 200) {
-          var copy = res.clone();
-          event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(new Request(url.origin + url.pathname), copy); }).catch(function () {}));
-        }
-        return res;
-      }).catch(function () { return hit || (req.mode === "navigate" ? caches.match("index.html") : undefined); });
-      return hit || net;
+      return hit || net.catch(function () { return req.mode === "navigate" ? caches.match("index.html") : undefined; });
     })
   );
+  event.waitUntil(net.then(function () {}, function () {}));
 });

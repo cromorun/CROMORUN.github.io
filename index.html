@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ujykkwkt2IJsdWsEA+9lvoRFamMua99UOCTkyIUBtjs=' 'sha256-twqimjlXmbsayrAgqaRYnAi2nj1kE5l7xtJ5cuJEULo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-4KA2KMwQoHxcipcSQj2iM9rT3/ZnNfEfyPBurulDASQ='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SceoHGxHuCAVzUWQDMaLRBK6tgL8FsUkN2ceA4DcSSw=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Apl+k2GdiHPQhdfpNYCf85O4T1lSZeIkK6XgihvyhTE=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -249,9 +249,46 @@ body.active #updBox{display:none}
 @media (max-height:700px){.route{height:96px}.km{font-size:clamp(52px,15vh,88px)}}
 @media (forced-colors:active){.km,.resbig b{color:CanvasText;background:none;-webkit-text-fill-color:CanvasText}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* v21: abas embaixo, tela de corrida maior, resumo da semana no início */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(11,28,43,.97);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabbar button{border:0;background:transparent;color:var(--muted);font:600 13px var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border-radius:10px;cursor:pointer;padding:4px 2px}
+.tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current="page"]{color:var(--accent)}
+.tabbar button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+body.active{padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+body.active .tabbar{display:none}
+body[data-tab="run"] [data-tab]:not([data-tab="run"]),
+body[data-tab="hist"] [data-tab]:not([data-tab="hist"]),
+body[data-tab="prog"] [data-tab]:not([data-tab="prog"]),
+body[data-tab="perfil"] [data-tab]:not([data-tab="perfil"]){display:none}
+body:not(.active) .controls{position:static;box-shadow:none;padding:0;margin:0}
+body:not(.active) #route{display:none}
+.actlbl{display:none;align-self:center;margin:0;font:800 14px var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--cool)}
+body.active .seg,body.active .weekmini{display:none}
+body.active .actlbl{display:block}
+body.active .km{font-size:clamp(80px,26vw,116px)}
+body.active .panel .stat b{font-size:44px}
+body.active #route{height:96px}
+.controls .btn[data-role="fin"]{flex:0 0 36%}
+.seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg button{padding:12px 2px;overflow-wrap:anywhere}
+.li-main b{overflow-wrap:anywhere}
+.chips .mine{max-width:100%}
+.chips .mine a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips .mine button{min-width:44px;min-height:44px}
+.dot{background:var(--line2)}
+.panel.paused .km{animation-iteration-count:3}
+.bar{border-color:var(--line2)}
+.plink{color:inherit;display:inline-block;padding:10px 0}
+.weekmini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.weekmini div{display:flex;flex-direction:column;align-items:center;background:var(--bg);border-radius:12px;padding:12px 4px;min-width:0;text-align:center}
+.weekmini b{font:700 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.weekmini small{color:var(--muted);font-size:13px}
+@media (max-height:700px){body.active .km{font-size:clamp(60px,17vh,100px)}body.active .panel .stat b{font-size:36px}}
 </style>
 </head>
-<body>
+<body data-tab="run">
 <div id="splash" aria-hidden="true"><img src="splash.jpg" alt="" width="720" height="1280" fetchpriority="high"></div>
 <noscript><style>#splash{display:none}</style></noscript>
 <main class="wrap">
@@ -317,13 +354,14 @@ body.active #updBox{display:none}
     <div class="row"><button type="button" class="btn primary" id="locOk">Continuar</button><button type="button" class="btn" id="locNo">Agora não</button></div>
   </section>
 
-  <section class="panel" id="livePanel" aria-label="Atividade atual">
+  <section class="panel" id="livePanel" aria-label="Atividade atual" data-tab="run">
     <h2 class="sr">Atividade atual</h2>
     <div class="seg" role="group" aria-label="Atividade">
       <button type="button" data-act="run" aria-pressed="true">Corrida</button>
       <button type="button" data-act="walk" aria-pressed="false">Caminhada</button>
       <button type="button" data-act="bike" aria-pressed="false">Pedal</button>
     </div>
+    <p class="actlbl" id="actLbl"></p>
     <div class="readout">
       <div class="km" id="km">0,00</div>
       <div class="unit">quilômetros</div>
@@ -335,6 +373,11 @@ body.active #updBox{display:none}
     <p class="hint" id="ivInfo" hidden></p>
     <p class="hint" id="paceHint" hidden></p>
     <svg class="route" id="route" viewBox="0 0 300 150" role="img" aria-label="Traçado da atividade"><text x="150" y="80" text-anchor="middle">Seu percurso aparece aqui</text></svg>
+    <div class="weekmini" id="weekMini" aria-label="Sua semana">
+      <div><b id="wmKm">0,0</b><small>km na semana</small></div>
+      <div><b id="wmGoal">—</b><small>da meta</small></div>
+      <div><b id="wmStreak">0</b><small>dias seguidos</small></div>
+    </div>
     <ol class="splits" id="splits" aria-label="Parciais por quilômetro" hidden></ol>
     <div class="controls" id="controls"></div>
     <p class="msg" id="msg" role="status" aria-live="polite">Toque em Iniciar. Quando o celular pedir a localização, toque em Permitir. Ela serve só para medir sua atividade e fica no seu celular.</p>
@@ -358,7 +401,7 @@ body.active #updBox{display:none}
     </details>
   </section>
 
-  <section class="panel" aria-label="Música">
+  <section class="panel" aria-label="Música" data-tab="run">
     <div class="music">
       <p id="musicText">Quer música? Adicione uma playlist (opcional) e toque nela antes de iniciar.</p>
     </div>
@@ -375,7 +418,7 @@ body.active #updBox{display:none}
     <p class="music-tip" id="musicTip" hidden></p>
   </section>
 
-  <section aria-label="Totais">
+  <section aria-label="Totais" data-tab="hist">
     <h2>Totais em km</h2>
     <div class="totals">
       <div class="tot"><b id="tToday">0,0</b><small>Hoje</small></div>
@@ -385,18 +428,18 @@ body.active #updBox{display:none}
     </div>
   </section>
 
-  <section aria-label="Últimos 7 dias">
+  <section aria-label="Últimos 7 dias" data-tab="hist">
     <h2>Últimos 7 dias</h2>
-    <svg class="chart" id="chart" role="img" viewBox="0 0 320 150" role="img" aria-label="Quilômetros por dia nos últimos 7 dias"></svg>
+    <svg class="chart" id="chart" role="img" viewBox="0 0 320 150" aria-label="Quilômetros por dia nos últimos 7 dias"></svg>
     <p class="msg" id="chartEmpty">Nenhuma atividade nos últimos 7 dias. Faça a primeira e ela aparece aqui.</p>
   </section>
 
-  <section aria-label="Plano para iniciantes">
+  <section aria-label="Plano para iniciantes" data-tab="prog">
     <h2>Plano do sofá aos 5 km</h2>
     <div class="planbox" id="planBox"></div>
   </section>
 
-  <section aria-label="Metas">
+  <section aria-label="Metas" data-tab="prog">
     <h2>Metas</h2>
     <div class="sug" id="sugBox" hidden></div>
     <div class="goal">
@@ -413,24 +456,24 @@ body.active #updBox{display:none}
     </div>
   </section>
 
-  <section aria-label="Histórico">
+  <section aria-label="Histórico" data-tab="hist">
     <h2>Histórico</h2>
     <ul class="list" id="history"></ul>
     <p class="empty" id="historyEmpty">Nenhuma atividade ainda. A primeira aparece aqui quando você finalizar.</p>
   </section>
 
-  <section aria-label="Recordes">
+  <section aria-label="Recordes" data-tab="prog">
     <h2>Recordes</h2>
     <div class="recs" id="recs"></div>
   </section>
 
-  <section aria-label="Conquistas">
+  <section aria-label="Conquistas" data-tab="prog">
     <h2>Conquistas</h2>
     <p class="msg" id="streakText"></p>
     <div class="badges" id="badges"></div>
   </section>
 
-  <section aria-label="Tênis">
+  <section aria-label="Tênis" data-tab="perfil">
     <h2>Tênis</h2>
     <ul class="list" id="shoes"></ul>
     <p class="empty" id="shoesEmpty">Cadastre seu tênis para somar os km de cada par e saber a hora de trocar.</p>
@@ -440,7 +483,7 @@ body.active #updBox{display:none}
     </div>
   </section>
 
-  <details>
+  <details data-tab="hist">
     <summary>Adicionar atividade manualmente</summary>
     <form id="manual">
       <label>Distância (km)<input id="mKm" inputmode="decimal" placeholder="5,2" autocomplete="off"></label>
@@ -452,7 +495,7 @@ body.active #updBox{display:none}
     </form>
   </details>
 
-  <details>
+  <details data-tab="perfil">
     <summary>Exportar e backup</summary>
     <div class="row">
       <button type="button" class="btn" id="expCsv">Exportar planilha (CSV)</button>
@@ -463,8 +506,14 @@ body.active #updBox{display:none}
     <p class="msg" id="dataMsg">O backup guarda suas atividades, tênis e ajustes em um arquivo. Para trocar de celular, salve o backup e restaure no outro. O GPX de cada atividade fica no Histórico.</p>
   </details>
 
-  <footer class="msg">Seus dados ficam só neste aparelho. Faça um backup de vez em quando para não perder nada. O Cromo Run não substitui orientação médica, e as calorias são estimativas. <a href="privacy.html" style="color:inherit">Política de privacidade</a></footer>
+  <footer class="msg" data-tab="perfil">Seus dados ficam só neste aparelho. Faça um backup de vez em quando para não perder nada. O Cromo Run não substitui orientação médica, e as calorias são estimativas. <a href="privacy.html" class="plink">Política de privacidade</a></footer>
 </main>
+<nav class="tabbar" id="tabbar" aria-label="Seções do app">
+  <button type="button" data-go="run" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Correr</button>
+  <button type="button" data-go="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Histórico</button>
+  <button type="button" data-go="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6M3 20h18"/></svg>Progresso</button>
+  <button type="button" data-go="perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Perfil</button>
+</nav>
 
 <script>
 (function(){
@@ -488,6 +537,8 @@ body.active #updBox{display:none}
       storageWarn = "Alguns registros antigos estavam com defeito e foram ignorados.";
     }
   })();
+  /* precisa vir antes da leitura dos ajustes: cleanPl usa esta lista */
+  var MUSIC_HOSTS = ["open.spotify.com", "music.youtube.com", "www.youtube.com", "youtube.com", "youtu.be", "www.deezer.com", "deezer.com", "link.deezer.com", "music.apple.com", "soundcloud.com", "on.soundcloud.com", "tidal.com", "listen.tidal.com", "music.amazon.com"];
   var settings = {voice:false, countdown:true, autoPause:false, targetPace:0,
     interval:{on:false, runSec:60, walkSec:120, rounds:6, warm:0, cool:0}, weight:0, shoes:[], shoe:null, playlists:[], goalWeek:10, goalMonth:40, plan:{on:false, week:1, session:1}, lastAct:"run", lastBackup:0};
   try {
@@ -522,7 +573,6 @@ body.active #updBox{display:none}
     }
   } catch(e) {}
   function persist(){ try { localStorage.setItem(KEY, JSON.stringify(trips)); return true; } catch(e) { return false; } }
-  var MUSIC_HOSTS = ["open.spotify.com", "music.youtube.com", "www.youtube.com", "youtube.com", "youtu.be", "www.deezer.com", "deezer.com", "link.deezer.com", "music.apple.com", "soundcloud.com", "on.soundcloud.com", "tidal.com", "listen.tidal.com", "music.amazon.com"];
   function cleanPl(p){
     if (!p || typeof p.name !== "string" || typeof p.url !== "string") return null;
     var u;
@@ -992,7 +1042,7 @@ body.active #updBox{display:none}
     if (km < 0.01 || sec < 10) return {saved:false, msg:"Atividade muito curta (menos de 10 m ou 10 s). Não foi salva."};
     var before = achievements().filter(function(a){ return a.done; }).map(function(a){ return a.id; });
     var recBefore = records();
-    var sid = activeShoeId(), prevShoeKm = sid ? shoeKm(sid) : 0;
+    var sid = o.act === "bike" ? null : activeShoeId(), prevShoeKm = sid ? shoeKm(sid) : 0;
     var trip = {id: Date.now().toString(36) + Math.floor(Math.random()*1296).toString(36), ts: o.startTs, km: Math.round(km*1000)/1000, sec: Math.round(sec), act: o.act,
       splits: o.splits.slice(), route: simplify(o.points), shoe: sid, cal: kcalFor(o.act, km, sec, settings.weight), note: ""};
     if (!trip.cal) delete trip.cal;
@@ -1119,6 +1169,8 @@ body.active #updBox{display:none}
     if (role) {
       try { Array.prototype.forEach.call(c.children, function(ch){ if (ch.getAttribute("data-role") === role) ch.focus(); }); } catch(e) {}
     }
+    var al = $("actLbl"); if (al) al.textContent = ACT[act] || "";
+    if (st !== "idle") showTab("run");
     var locked = st !== "idle";
     document.querySelectorAll(".seg button").forEach(function(b){ b.disabled = locked; });
     var pn = $("livePanel"); if (pn) pn.className = "panel" + (st === "running" || st === "auto" ? " live" : "") + (st === "paused" || st === "auto" ? " paused" : "");
@@ -1519,8 +1571,24 @@ body.active #updBox{display:none}
     out.push(["21 km", fmtTime(Math.round(p(21.0975, 1.06))) + " a " + fmtTime(Math.round(p(21.0975, 1.10)))]);
     return {ref:ref.d, list:out};
   }
+  function showTab(t){
+    if (!/^(run|hist|prog|perfil)$/.test(t)) t = "run";
+    if (document.body.getAttribute("data-tab") === t) return;
+    document.body.setAttribute("data-tab", t);
+    document.querySelectorAll("#tabbar button").forEach(function(b){
+      if (b.getAttribute("data-go") === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    try { window.scrollTo(0, 0); } catch(e) {}
+  }
+  function renderWeekMini(s){
+    var g = settings.goalWeek, st = streaks();
+    $("wmKm").textContent = fmtKm(s.w, 1);
+    $("wmGoal").textContent = g > 0 ? Math.round(Math.min(s.w / g, 9.99) * 100) + "%" : "—";
+    $("wmStreak").textContent = String(st.cur);
+  }
   function renderStats(){
     var s = sums();
+    renderWeekMini(s);
     $("tToday").textContent = fmtKm(s.t,1); $("tWeek").textContent = fmtKm(s.w,1);
     $("tMonth").textContent = fmtKm(s.m,1); $("tAll").textContent = fmtKm(s.a,1);
     renderGoal(s.w, settings.goalWeek, $("gwText"), $("gwBar"));
@@ -1978,7 +2046,7 @@ body.active #updBox{display:none}
     msg.hidden = true;
     var d = parseYmd(ds); d.setHours(12, 0, 0, 0);
     var sec = Math.round(min*60);
-    trips.push({id: Date.now().toString(36), ts: d.getTime(), km: Math.round(km*1000)/1000, sec: sec, act: a, shoe: activeShoeId(), cal: kcalFor(a, km, sec, settings.weight), note: ""});
+    trips.push({id: Date.now().toString(36), ts: d.getTime(), km: Math.round(km*1000)/1000, sec: sec, act: a, shoe: a === "bike" ? null : activeShoeId(), cal: kcalFor(a, km, sec, settings.weight), note: ""});
     if (!persist()) { msg.textContent = "Não foi possível salvar no celular. Libere espaço e tente de novo."; msg.hidden = false; return; }
     renderStats();
     $("mKm").value = ""; $("mMin").value = "";
@@ -1986,6 +2054,7 @@ body.active #updBox{display:none}
 
   try { if (localStorage.getItem("cromorun.onb.v1") !== "1") $("obBox").hidden = false; } catch(e) { $("obBox").hidden = false; }
   function obDone(){ try { localStorage.setItem("cromorun.onb.v1", "1"); } catch(e) {} $("obBox").hidden = true; }
+  document.querySelectorAll("#tabbar button").forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-go")); }); });
   $("obOk").addEventListener("click", obDone);
   $("obRun").addEventListener("click", function(){ setAct("run"); obDone(); });
   $("obWalk").addEventListener("click", function(){ setAct("walk"); obDone(); });
@@ -2014,9 +2083,11 @@ body.active #updBox{display:none}
   try { seen = sessionStorage.getItem("cr.splash") === "1"; sessionStorage.setItem("cr.splash", "1"); } catch (e) {}
   var rm = false; try { rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   if (seen || rm) { s.remove(); return; }
-  try { s.setAttribute("inert", ""); } catch (e) {}
-  function hide() { s.classList.add("hide"); setTimeout(function () { s.remove(); }, 500); }
-  s.addEventListener("click", hide);
+  var gone = false;
+  function hide() { if (gone) return; gone = true; s.classList.add("hide"); setTimeout(function () { s.remove(); }, 400); }
+  /* o toque fica na abertura e não atravessa para os botões de baixo */
+  s.addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); hide(); });
+  s.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); hide(); });
   setTimeout(hide, 1500);
 })();
 </script>
