@@ -113,6 +113,10 @@ h2{font:700 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color
 .music{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .music p{margin:0;min-width:0;flex:1 1 180px}
 .music a{color:var(--accent-fg);background:var(--cool);text-decoration:none;font-weight:700;padding:10px 14px;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips a{background:var(--surface);color:var(--fg);border:1px solid var(--line);font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;text-decoration:none}
+.music-tip{margin:10px 0 0;color:var(--muted);font-size:13px}
+.music-tip b{color:var(--accent)}
 #splash{position:fixed;inset:0;z-index:100;background:#0b1926;transition:opacity .35s}
 #splash img{width:100%;height:100%;object-fit:cover;display:block;animation:splashIn 1.5s ease-out both}
 @keyframes splashIn{from{opacity:0;transform:scale(1.06)}35%{opacity:1}to{opacity:1;transform:scale(1)}}
@@ -209,6 +213,8 @@ form .full{grid-column:1/-1}
       <p id="musicText">Pronto para correr? Abra uma playlist no Spotify e depois volte para iniciar.</p>
       <a id="musicLink" href="https://open.spotify.com/search/playlist%20de%20corrida/playlists" target="_blank" rel="noopener noreferrer">Abrir Spotify</a>
     </div>
+    <div class="chips" id="musicChips"></div>
+    <p class="music-tip" id="musicTip" hidden></p>
   </section>
 
   <section aria-label="Totais">
@@ -595,7 +601,7 @@ form .full{grid-column:1/-1}
     if (!startWatch()) { run.state = "idle"; drawRoute(); renderSplits(); renderControls(); renderLive(); return; }
     drawRoute(); renderSplits();
     if (settings.countdown) {
-      setMsg("Preparando o GPS. Comece quando chegar em zero.", false);
+      setMsg("Preparando o GPS. Comece quando chegar em zero. Sua música já está tocando? Abra o Spotify e volte.", false);
       renderControls();
       runCountdown(3);
     } else {
@@ -933,10 +939,29 @@ form .full{grid-column:1/-1}
       ul.appendChild(li);
     });
   }
+  var STYLES = ["Pop", "Funk", "Rock", "Eletrônica", "Sertanejo", "Gospel", "Hip hop", "Pagode"];
+  function spUrl(q){ return "https://open.spotify.com/search/" + encodeURIComponent(q) + "/playlists"; }
+  function bpmFor(sec){ return sec <= 270 ? 180 : sec <= 330 ? 172 : sec <= 390 ? 165 : sec <= 480 ? 155 : 145; }
   function renderMusic(){
+    var what = act === "bike" ? "pedal" : act === "walk" ? "caminhada" : "corrida";
     var q = act === "bike" ? "playlist para pedalar" : act === "walk" ? "playlist para caminhar" : "playlist de corrida";
-    $("musicLink").href = "https://open.spotify.com/search/" + encodeURIComponent(q) + "/playlists";
-    $("musicText").textContent = "Abra uma playlist de " + (act === "bike" ? "pedal" : act === "walk" ? "caminhada" : "corrida") + " no Spotify e volte para iniciar.";
+    $("musicLink").href = spUrl(q);
+    $("musicText").textContent = "Abra uma playlist de " + what + " no Spotify e volte para iniciar.";
+    var box = $("musicChips"); box.textContent = "";
+    STYLES.forEach(function(s){
+      var a = document.createElement("a"); a.textContent = s; a.href = spUrl(s + " para " + (act === "bike" ? "pedalar" : act === "walk" ? "caminhar" : "correr"));
+      a.target = "_blank"; a.rel = "noopener noreferrer"; box.appendChild(a);
+    });
+    var tip = $("musicTip");
+    if (act === "run" && settings.targetPace) {
+      var bpm = bpmFor(settings.targetPace);
+      tip.hidden = false; tip.textContent = "";
+      tip.appendChild(document.createTextNode("Para o ritmo de " + fmtPaceSec(settings.targetPace) + " /km, músicas de cerca de "));
+      var b = document.createElement("b"); b.textContent = bpm + " BPM"; tip.appendChild(b);
+      tip.appendChild(document.createTextNode(" ajudam no passo. "));
+      var a2 = document.createElement("a"); a2.href = spUrl(bpm + " bpm corrida"); a2.target = "_blank"; a2.rel = "noopener noreferrer"; a2.textContent = "Buscar";
+      a2.style.cssText = "color:var(--cool);font-weight:700"; tip.appendChild(a2);
+    } else tip.hidden = true;
   }
 
   /* ---------- GPX ---------- */
@@ -1145,7 +1170,7 @@ form .full{grid-column:1/-1}
   $("tpIn").addEventListener("change", function(){
     var v = parsePace($("tpIn").value);
     if (v < 0) { $("tpMsg").hidden = false; }
-    else { $("tpMsg").hidden = true; settings.targetPace = v; saveSettings(); if (!v) $("paceHint").hidden = true; }
+    else { $("tpMsg").hidden = true; settings.targetPace = v; saveSettings(); if (!v) $("paceHint").hidden = true; renderMusic(); }
     syncInputs();
   });
   $("wIn").addEventListener("change", function(){
