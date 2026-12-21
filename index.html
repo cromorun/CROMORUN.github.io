@@ -1037,52 +1037,96 @@ form .full{grid-column:1/-1}
     var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
     var x = c.getContext("2d");
     var FONT = "'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif", MUTED = "#93A9BB", WHITE = "#F2F7FB";
+    var STOPS = [[31,184,242],[166,242,13],[255,106,31],[255,46,148]];
+    function col(t, al){
+      var f = t*(STOPS.length-1), i = Math.min(STOPS.length-2, Math.floor(f)), u = f-i, v = [];
+      for (var k = 0; k < 3; k++) v.push(Math.round(STOPS[i][k] + (STOPS[i+1][k]-STOPS[i][k])*u));
+      return "rgba(" + v.join(",") + "," + (al == null ? 1 : al) + ")";
+    }
+    function rr(px, py, pw, ph, rad){
+      x.beginPath(); x.moveTo(px+rad, py); x.arcTo(px+pw, py, px+pw, py+ph, rad); x.arcTo(px+pw, py+ph, px, py+ph, rad);
+      x.arcTo(px, py+ph, px, py, rad); x.arcTo(px, py, px+pw, py, rad); x.closePath();
+    }
+    /* fundo com brilho e faixas de luz nos cantos */
     x.fillStyle = "#0B1C2B"; x.fillRect(0, 0, W, H);
+    var rg = x.createRadialGradient(W/2, 330, 40, W/2, 330, 620);
+    rg.addColorStop(0, "rgba(31,184,242,0.22)"); rg.addColorStop(1, "rgba(31,184,242,0)");
+    x.fillStyle = rg; x.fillRect(0, 0, W, H);
+    x.save(); x.lineCap = "round";
+    [[W+40, 120, W-330, 430, 0.0, 10], [W+40, 230, W-250, 560, 0.4, 16], [W+40, 360, W-170, 640, 0.75, 8],
+     [-40, H-320, 300, H-640, 0.1, 12], [-40, H-190, 190, H-430, 0.55, 18], [-40, H-80, 120, H-260, 0.9, 8]].forEach(function(s){
+      x.strokeStyle = col(s[4], 0.55); x.lineWidth = s[5]; x.beginPath(); x.moveTo(s[0], s[1]); x.lineTo(s[2], s[3]); x.stroke();
+    });
+    x.restore();
     var g = x.createLinearGradient(0, 0, W, 0);
     g.addColorStop(0, "#1FB8F2"); g.addColorStop(0.35, "#A6F20D"); g.addColorStop(0.7, "#FF6A1F"); g.addColorStop(1, "#FF2E94");
     x.fillStyle = g; x.fillRect(0, 0, W, 14);
     if (emblemImg.complete && emblemImg.naturalWidth) {
-      var iw = 360, ih = iw * emblemImg.naturalHeight / emblemImg.naturalWidth;
-      x.drawImage(emblemImg, (W-iw)/2, 60, iw, ih);
+      var iw = 320, ih = iw * emblemImg.naturalHeight / emblemImg.naturalWidth;
+      x.save(); x.globalCompositeOperation = "lighten"; x.drawImage(emblemImg, (W-iw)/2, 50, iw, ih); x.restore();
     }
     x.textBaseline = "alphabetic"; x.textAlign = "left";
     x.font = "italic 800 64px " + FONT;
     var a = "CROMO ", b = "RUN", wa = x.measureText(a).width, wb = x.measureText(b).width, sx = (W - wa - wb)/2;
-    x.fillStyle = WHITE; x.fillText(a, sx, 372);
-    x.fillStyle = "#A6F20D"; x.fillText(b, sx + wa, 372);
-    x.textAlign = "center"; x.fillStyle = MUTED; x.font = "500 32px " + FONT;
+    x.fillStyle = WHITE; x.fillText(a, sx, 322);
+    x.fillStyle = "#A6F20D"; x.fillText(b, sx + wa, 322);
+    x.textAlign = "center"; x.fillStyle = MUTED; x.font = "500 30px " + FONT;
+    if ("letterSpacing" in x) x.letterSpacing = "3px";
     var date = new Date(r.ts).toLocaleDateString("pt-BR", {day:"numeric", month:"long", year:"numeric"});
-    x.fillText((ACT[r.act] || "Atividade").toUpperCase() + "  ·  " + date.toUpperCase(), W/2, 436);
-    var bx = 120, by = 480, bw = 840, bh = 380;
+    x.fillText((ACT[r.act] || "Atividade").toUpperCase() + "  ·  " + date.toUpperCase(), W/2, 374);
+    if ("letterSpacing" in x) x.letterSpacing = "0px";
+    /* cartão do traçado */
+    var cx0 = 80, cy0 = 410, cw = 920, ch = 400;
+    rr(cx0, cy0, cw, ch, 28); x.fillStyle = "rgba(8,20,32,0.82)"; x.fill();
+    x.strokeStyle = "rgba(147,169,187,0.28)"; x.lineWidth = 2; x.stroke();
+    x.save(); rr(cx0, cy0, cw, ch, 28); x.clip();
+    x.strokeStyle = "rgba(147,169,187,0.10)"; x.lineWidth = 1.5;
+    for (var gx = cx0 + 92; gx < cx0 + cw; gx += 92) { x.beginPath(); x.moveTo(gx, cy0); x.lineTo(gx, cy0 + ch); x.stroke(); }
+    for (var gy = cy0 + 80; gy < cy0 + ch; gy += 80) { x.beginPath(); x.moveTo(cx0, gy); x.lineTo(cx0 + cw, gy); x.stroke(); }
     if (r.route && r.route.length > 1) {
       var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
       r.route.forEach(function(p){ minLat = Math.min(minLat,p[0]); maxLat = Math.max(maxLat,p[0]); minLon = Math.min(minLon,p[1]); maxLon = Math.max(maxLon,p[1]); });
-      var kx = Math.cos(((minLat+maxLat)/2) * Math.PI/180);
-      var w = Math.max((maxLon-minLon)*kx, 1e-6), h = Math.max(maxLat-minLat, 1e-6);
-      var sc = Math.min(bw/w, bh/h), ox = bx + (bw - w*sc)/2, oy = by + (bh - h*sc)/2;
-      x.strokeStyle = "#FF6A1F"; x.lineWidth = 10; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath();
-      var ex = 0, ey = 0;
-      r.route.forEach(function(p, i){
-        ex = ox + (p[1]-minLon)*kx*sc; ey = oy + (maxLat-p[0])*sc;
-        if (i === 0) x.moveTo(ex, ey); else x.lineTo(ex, ey);
-      });
-      x.stroke();
-      x.fillStyle = "#A6F20D"; x.beginPath(); x.arc(ex, ey, 16, 0, Math.PI*2); x.fill();
+      var kx = Math.cos(((minLat+maxLat)/2) * Math.PI/180), MIN = 40/111320;
+      var rw = (maxLon-minLon)*kx, rh = maxLat-minLat, w = Math.max(rw, MIN), h = Math.max(rh, MIN);
+      var pad = 56, sc = Math.min((cw-2*pad)/w, (ch-2*pad)/h);
+      var ox = cx0 + (cw - rw*sc)/2, oy = cy0 + (ch - rh*sc)/2, pts = [];
+      r.route.forEach(function(p){ pts.push([ox + (p[1]-minLon)*kx*sc, oy + (maxLat-p[0])*sc]); });
+      var n = pts.length - 1;
+      x.lineCap = "round"; x.lineJoin = "round";
+      for (var pass = 0; pass < 2; pass++) {
+        for (var i = 0; i < n; i++) {
+          x.strokeStyle = col(i/Math.max(1, n-1), pass === 0 ? 0.28 : 1);
+          x.lineWidth = pass === 0 ? 26 : 11;
+          x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[i+1][0], pts[i+1][1]); x.stroke();
+        }
+      }
+      var s0 = pts[0], e0 = pts[n];
+      x.fillStyle = "#0B1C2B"; x.strokeStyle = "#1FB8F2"; x.lineWidth = 7; x.beginPath(); x.arc(s0[0], s0[1], 15, 0, Math.PI*2); x.fill(); x.stroke();
+      x.fillStyle = "rgba(166,242,13,0.30)"; x.beginPath(); x.arc(e0[0], e0[1], 34, 0, Math.PI*2); x.fill();
+      x.fillStyle = "#A6F20D"; x.strokeStyle = "#0B1C2B"; x.lineWidth = 6; x.beginPath(); x.arc(e0[0], e0[1], 18, 0, Math.PI*2); x.fill(); x.stroke();
     } else {
-      x.fillStyle = MUTED; x.font = "500 34px " + FONT; x.fillText("Percurso cadastrado manualmente", W/2, by + bh/2);
+      x.fillStyle = MUTED; x.font = "500 34px " + FONT; x.textAlign = "center"; x.fillText("Percurso cadastrado manualmente", W/2, cy0 + ch/2 + 12);
     }
-    x.fillStyle = WHITE; x.font = "italic 800 210px " + FONT; x.fillText(fmtKm(r.km, 2), W/2, 1085);
-    x.fillStyle = MUTED; x.font = "500 34px " + FONT;
-    if ("letterSpacing" in x) x.letterSpacing = "8px";
-    x.fillText("QUILÔMETROS", W/2, 1142);
+    x.restore();
+    /* distância */
+    x.textAlign = "center";
+    x.fillStyle = WHITE; x.font = "italic 800 220px " + FONT; x.fillText(fmtKm(r.km, 2), W/2, 1030);
+    x.fillStyle = MUTED; x.font = "600 34px " + FONT;
+    if ("letterSpacing" in x) x.letterSpacing = "10px";
+    x.fillText("QUILÔMETROS", W/2 + 5, 1098);
     if ("letterSpacing" in x) x.letterSpacing = "0px";
-    x.fillStyle = WHITE; x.font = "800 72px " + FONT;
-    x.fillText(fmtTime(r.sec), 300, 1250);
-    x.fillText(paceOrSpeed(r.km, r.sec, r.act), 780, 1250);
-    x.fillStyle = MUTED; x.font = "500 28px " + FONT;
-    x.fillText("TEMPO", 300, 1292);
-    x.fillText(r.act === "bike" ? "KM/H" : "RITMO /KM", 780, 1292);
-    x.font = "500 26px " + FONT; x.fillText("cromorun.github.io", W/2, 1332);
+    /* estatísticas */
+    var stats = [[fmtTime(r.sec), "TEMPO"], [paceOrSpeed(r.km, r.sec, r.act), r.act === "bike" ? "KM/H" : "RITMO /KM"]];
+    if (r.cal > 0) stats.push([String(r.cal), "KCAL"]);
+    var gap = 24, sw = (920 - gap*(stats.length-1)) / stats.length;
+    stats.forEach(function(s, i){
+      var px = 80 + i*(sw+gap);
+      rr(px, 1140, sw, 130, 22); x.fillStyle = "rgba(8,20,32,0.82)"; x.fill();
+      x.strokeStyle = "rgba(147,169,187,0.28)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = WHITE; x.font = "800 58px " + FONT; x.fillText(s[0], px + sw/2, 1212);
+      x.fillStyle = MUTED; x.font = "600 24px " + FONT; x.fillText(s[1], px + sw/2, 1252);
+    });
+    x.fillStyle = MUTED; x.font = "500 26px " + FONT; x.fillText("cromorun.github.io", W/2, 1324);
     return c;
   }
   function shareTrip(r){
