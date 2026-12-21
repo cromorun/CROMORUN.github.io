@@ -115,6 +115,13 @@ h2{font:700 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color
 .music a{color:var(--accent-fg);background:var(--cool);text-decoration:none;font-weight:700;padding:10px 14px;border-radius:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips a{background:var(--surface);color:var(--fg);border:1px solid var(--line);font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;text-decoration:none}
+.chips .mine{display:inline-flex;align-items:center;border:1px solid var(--accent);border-radius:999px;overflow:hidden}
+.chips .mine a{border:0;border-radius:0;background:var(--surface);color:var(--accent);padding:8px 8px 8px 12px}
+.chips .mine button{border:0;background:var(--surface);color:var(--muted);font:600 18px/1 var(--body);padding:6px 12px 8px 4px;cursor:pointer}
+.addpl{margin-top:12px}
+.addpl summary{cursor:pointer;font-weight:600;color:var(--cool)}
+.addpl .row{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+.addpl input{flex:1 1 140px;min-width:0;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px var(--body)}
 .music-tip{margin:10px 0 0;color:var(--muted);font-size:13px}
 .music-tip b{color:var(--accent)}
 #splash{position:fixed;inset:0;z-index:100;background:#0b1926;transition:opacity .35s}
@@ -213,6 +220,16 @@ form .full{grid-column:1/-1}
       <p id="musicText">Pronto para correr? Abra uma playlist no Spotify e depois volte para iniciar.</p>
       <a id="musicLink" href="https://open.spotify.com/search/playlist%20de%20corrida/playlists" target="_blank" rel="noopener noreferrer">Abrir Spotify</a>
     </div>
+    <div class="chips" id="myLists"></div>
+    <details class="addpl"><summary>Adicionar minha playlist</summary>
+      <p class="music-tip">No Spotify, toque nos três pontinhos da playlist, depois em Compartilhar e Copiar link. Cole aqui.</p>
+      <div class="row">
+        <input id="plName" maxlength="30" placeholder="Nome (ex.: Treino pesado)" aria-label="Nome da playlist" autocomplete="off">
+        <input id="plUrl" inputmode="url" placeholder="Link do Spotify" aria-label="Link da playlist" autocomplete="off">
+        <button type="button" class="btn small" id="plAdd">Adicionar</button>
+      </div>
+      <p class="music-tip" id="plMsg" hidden></p>
+    </details>
     <div class="chips" id="musicChips"></div>
     <p class="music-tip" id="musicTip" hidden></p>
   </section>
@@ -315,7 +332,7 @@ form .full{grid-column:1/-1}
   try { trips = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) { trips = []; }
   if (!Array.isArray(trips)) trips = [];
   var settings = {voice:false, countdown:true, autoPause:false, targetPace:0,
-    interval:{on:false, runSec:60, walkSec:120, rounds:6}, weight:0, shoes:[], shoe:null, goalWeek:20, goalMonth:80};
+    interval:{on:false, runSec:60, walkSec:120, rounds:6}, weight:0, shoes:[], shoe:null, playlists:[], goalWeek:20, goalMonth:80};
   try {
     var sv = JSON.parse(localStorage.getItem(SKEY));
     if (sv) {
@@ -331,6 +348,7 @@ form .full{grid-column:1/-1}
         if (iv.rounds >= 1 && iv.rounds <= 50) settings.interval.rounds = Math.round(iv.rounds);
       }
       if (sv.weight >= 20 && sv.weight <= 300) settings.weight = +sv.weight;
+      if (Array.isArray(sv.playlists)) settings.playlists = sv.playlists.map(cleanPl).filter(Boolean).slice(0, 12);
       if (Array.isArray(sv.shoes)) settings.shoes = sv.shoes.filter(function(s){ return s && typeof s.id === "string" && typeof s.name === "string"; }).map(function(s){ return {id:s.id.slice(0,40), name:s.name.slice(0,30)}; });
       if (typeof sv.shoe === "string") settings.shoe = sv.shoe;
       if (sv.goalWeek > 0) settings.goalWeek = sv.goalWeek;
@@ -338,6 +356,12 @@ form .full{grid-column:1/-1}
     }
   } catch(e) {}
   function persist(){ try { localStorage.setItem(KEY, JSON.stringify(trips)); } catch(e) {} }
+  function cleanPl(p){
+    if (!p || typeof p.name !== "string" || typeof p.url !== "string") return null;
+    var u = p.url.trim(), m = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|artist|show)\/([A-Za-z0-9]{10,30})/.exec(u);
+    if (!m) return null;
+    return {name:p.name.trim().slice(0, 30) || "Minha playlist", url:"https://open.spotify.com/" + m[1] + "/" + m[2]};
+  }
   function saveSettings(){ try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch(e) {} }
   function shoeById(id){ for (var i = 0; i < settings.shoes.length; i++) if (settings.shoes[i].id === id) return settings.shoes[i]; return null; }
   function activeShoeId(){ return settings.shoe && shoeById(settings.shoe) ? settings.shoe : null; }
@@ -940,7 +964,6 @@ form .full{grid-column:1/-1}
     });
   }
   var STYLES = ["Pop", "Funk", "Rock", "Eletrônica", "Sertanejo", "Gospel", "Hip hop", "Pagode"];
-  var RUN_LISTS = {"Funk":"34z0vm6oD85I69DffXzxH8", "Eletrônica":"1pMuGoPsmlnQIoIMAPWxyw", "Sertanejo":"68RFtmoTTzjmufQ3ioSa9A", "Gospel":"63VHL3bWU4CH5E9lWEpO7n", "Hip hop":"4txq9RqGH0ShjCRMDviCny", "Pagode":"3Vkvt3ifXCjNj5HbtRPbdD"};
   function spUrl(q){ return "https://open.spotify.com/search/" + encodeURIComponent(q) + "/playlists"; }
   function bpmFor(sec){ return sec <= 270 ? 180 : sec <= 330 ? 172 : sec <= 390 ? 165 : sec <= 480 ? 155 : 145; }
   function renderMusic(){
@@ -948,9 +971,17 @@ form .full{grid-column:1/-1}
     var q = act === "bike" ? "playlist para pedalar" : act === "walk" ? "playlist para caminhar" : "playlist de corrida";
     $("musicLink").href = spUrl(q);
     $("musicText").textContent = "Abra uma playlist de " + what + " no Spotify e volte para iniciar.";
+    var mine = $("myLists"); mine.textContent = "";
+    settings.playlists.forEach(function(p, i){
+      var wrap = document.createElement("span"); wrap.className = "mine";
+      var a = document.createElement("a"); a.textContent = "♪ " + p.name; a.href = p.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      var x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remover " + p.name);
+      x.addEventListener("click", function(){ settings.playlists.splice(i, 1); saveSettings(); renderMusic(); });
+      wrap.appendChild(a); wrap.appendChild(x); mine.appendChild(wrap);
+    });
     var box = $("musicChips"); box.textContent = "";
     STYLES.forEach(function(s){
-      var a = document.createElement("a"); a.textContent = s; a.href = (act === "run" && RUN_LISTS[s]) ? "https://open.spotify.com/playlist/" + RUN_LISTS[s] : spUrl(s + " para " + (act === "bike" ? "pedalar" : act === "walk" ? "caminhar" : "correr"));
+      var a = document.createElement("a"); a.textContent = s; a.href = spUrl(s + " para " + (act === "bike" ? "pedalar" : act === "walk" ? "caminhar" : "correr"));
       a.target = "_blank"; a.rel = "noopener noreferrer"; box.appendChild(a);
     });
     var tip = $("musicTip");
@@ -1099,7 +1130,8 @@ form .full{grid-column:1/-1}
           if (Array.isArray(s.shoes)) s.shoes.forEach(function(x){
             if (x && typeof x.id === "string" && typeof x.name === "string" && !shoeById(x.id.slice(0, 40))) settings.shoes.push({id:x.id.slice(0, 40), name:x.name.slice(0, 30)});
           });
-          saveSettings(); syncInputs();
+          if (Array.isArray(s.playlists)) s.playlists.forEach(function(x){ var c = cleanPl(x); if (c && settings.playlists.length < 12 && !settings.playlists.some(function(y){ return y.url === c.url; })) settings.playlists.push(c); });
+          saveSettings(); syncInputs(); renderMusic();
         }
         persist(); renderStats();
         dataMsg(added + (added === 1 ? " percurso restaurado." : " percursos restaurados."), false);
@@ -1168,6 +1200,15 @@ form .full{grid-column:1/-1}
   bindInt("ivRun", 5, 3600, function(v){ settings.interval.runSec = v; });
   bindInt("ivWalk", 0, 3600, function(v){ settings.interval.walkSec = v; });
   bindInt("ivN", 1, 50, function(v){ settings.interval.rounds = v; });
+  $("plAdd").addEventListener("click", function(){
+    var c = cleanPl({name:$("plName").value, url:$("plUrl").value}), m = $("plMsg");
+    m.hidden = false;
+    if (!c) { m.textContent = "Link inválido. Use um link que começa com open.spotify.com/playlist/."; return; }
+    if (settings.playlists.length >= 12) { m.textContent = "Limite de 12 playlists."; return; }
+    if (settings.playlists.some(function(y){ return y.url === c.url; })) { m.textContent = "Essa playlist já está na lista."; return; }
+    settings.playlists.push(c); saveSettings(); $("plName").value = ""; $("plUrl").value = "";
+    m.textContent = "Playlist adicionada."; renderMusic();
+  });
   $("tpIn").addEventListener("change", function(){
     var v = parsePace($("tpIn").value);
     if (v < 0) { $("tpMsg").hidden = false; }
