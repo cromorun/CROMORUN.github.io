@@ -985,9 +985,7 @@ form .full{grid-column:1/-1}
       tip.hidden = false; tip.textContent = "";
       tip.appendChild(document.createTextNode("Para o ritmo de " + fmtPaceSec(settings.targetPace) + " /km, músicas de cerca de "));
       var b = document.createElement("b"); b.textContent = bpm + " BPM"; tip.appendChild(b);
-      tip.appendChild(document.createTextNode(" ajudam no passo. "));
-      var a2 = document.createElement("a"); a2.href = spUrl(bpm + " bpm corrida"); a2.target = "_blank"; a2.rel = "noopener noreferrer"; a2.textContent = "Buscar";
-      a2.style.cssText = "color:var(--cool);font-weight:700"; tip.appendChild(a2);
+      tip.appendChild(document.createTextNode(" ajudam no passo. Procure no seu app de música por \"" + bpm + " bpm corrida\"."));
     } else tip.hidden = true;
   }
 
