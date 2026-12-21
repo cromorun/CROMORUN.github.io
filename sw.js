@@ -1,5 +1,5 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
-var CACHE = "cromo-run-v17";
+var CACHE = "cromo-run-v18";
 var SHELL = [
   "./",
   "index.html",
@@ -15,7 +15,11 @@ var SHELL = [
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(CACHE).then(function (cache) { return cache.addAll(SHELL); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (cache) {
+      return Promise.all(SHELL.map(function (u) {
+        return fetch(new Request(u, {cache: "reload"})).then(function (r) { if (r && r.ok) return cache.put(u, r); }).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -33,14 +37,14 @@ self.addEventListener("fetch", function (event) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(req).then(function (hit) {
+    caches.match(req, {ignoreSearch: true}).then(function (hit) {
       var net = fetch(req).then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return res;
-      }).catch(function () { return hit; });
+      }).catch(function () { return hit || (req.mode === "navigate" ? caches.match("index.html") : undefined); });
       return hit || net;
     })
   );
