@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gCA81+KJrYwrazOkVXOYyUQKFHx1JLXBBHwtXHxhN5Y=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-EzbTT99LetblaaIyAbS8NL/XAUQJzjbX8Zn3NM4VaKU=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-67RHNq8NZnqS3weGob8F/jgECTgrfM13WTQh0ude8yk=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-EzbTT99LetblaaIyAbS8NL/XAUQJzjbX8Zn3NM4VaKU=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1898,7 +1898,12 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     var showGps = st !== "auto"; /* não apaga o aviso "Pausa automática" */
     if (acc <= 15) { if (showGps) setGps("ok", "Sinal de GPS: forte (±" + Math.round(acc) + " m)"); }
     else if (acc <= 25) { if (showGps) setGps("warn", "Sinal de GPS: médio (±" + Math.round(acc) + " m)"); }
-    else { run.weakAt = mono(); if (showGps) setGps("bad", "Sinal de GPS: fraco (±" + Math.round(acc) + " m)"); return; }
+    else {
+      run.weakAt = mono(); if (showGps) setGps("bad", "Sinal de GPS: fraco (±" + Math.round(acc) + " m)");
+      /* sinal fraco: antes descartava tudo e os km ficavam parados. Agora aceita até ±40 m (±60 m no pedal),
+         com mais leituras de confirmação; só descarta o que for realmente ruim */
+      if (acc > (act === "bike" ? 60 : 40)) { weakNotice(); return; }
+    }
     if (st === "count") return;
     var nowMs = Date.now();
     if (p.timestamp && nowMs - p.timestamp > 15000) return;
@@ -1917,7 +1922,8 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     }
     var d = haversine(run.last, pt), dt = (pt.t - run.last.t)/1000;
     if (!(dt > 0)) return;
-    var R = Math.max(6, 1.5 * Math.max(acc, run.last.acc || 0));
+    var worst = Math.max(acc, run.last.acc || 0);
+    var R = Math.max(6, (worst > 25 ? 1.0 : 1.5) * worst);
     run.lastR = R;
     var moved = d >= R;
     if (moved && spd !== null && spd < 0.6 && d < 3 * R) moved = false;
@@ -1936,12 +1942,21 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     pt.dA = d;
     run.cand.push(pt);
     if (run.cand.length >= 2 && st === "running") run.refT = elapsed();
-    if (run.cand.length < (spd === null ? 3 : 2)) return;
+    if (run.cand.length < (spd === null || acc > 25 ? 3 : 2)) return;
     run.cand = [];
     if (st === "auto") resumeFromAuto();
     acceptPoint(pt);
   }
+  /* aviso único quando o sinal está tão ruim que os km não podem contar */
+  function weakNotice(){
+    if (run.state !== "running" || run.weakSaid) return;
+    if (!run.weakSince) { run.weakSince = mono(); return; }
+    if (mono() - run.weakSince < 20000) return;
+    run.weakSaid = true;
+    setMsg("O GPS está sem precisão e os km não estão contando. Deixe o celular com a tela para cima, num lugar aberto (fora da mochila ou do bolso fundo), e espere o sinal melhorar.", true);
+  }
   function acceptPoint(pt){
+    run.weakSince = 0;
     var d = haversine(run.last, pt);
     var e1 = elapsed(), m0 = run.meters;
     run.meters += d;
@@ -2099,7 +2114,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   }
 
   function resetRun(){
-    run.meters = 0; run.last = null; run.points = []; run.acc = 0; run.splits = []; run.splitMark = 0;
+    run.meters = 0; run.last = null; run.weakSince = 0; run.weakSaid = false; run.points = []; run.acc = 0; run.splits = []; run.splitMark = 0;
     run.refM = 0; run.refT = 0; run.phaseKey = ""; run.samples = []; run.paceSpokenAt = -100;
     run.lastE = 0; run.rejects = 0; run.hiddenAt = 0; run.hiddenSec = 0; run.brk = false; run.draftAt = mono();
     run.ivE = 0; run.ivOff = 0; run.wallSeg = 0;
