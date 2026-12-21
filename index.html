@@ -114,7 +114,9 @@ h2{font:700 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color
 .music p{margin:0;min-width:0;flex:1 1 180px}
 .music a{color:var(--accent-fg);background:var(--cool);text-decoration:none;font-weight:700;padding:10px 14px;border-radius:10px}
 #splash{position:fixed;inset:0;z-index:100;background:#0b1926;transition:opacity .35s}
-#splash img{width:100%;height:100%;object-fit:cover;display:block}
+#splash img{width:100%;height:100%;object-fit:cover;display:block;animation:splashIn 1.5s ease-out both}
+@keyframes splashIn{from{opacity:0;transform:scale(1.06)}35%{opacity:1}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#splash img{animation:none}}
 #splash.hide{opacity:0;pointer-events:none}
 
 ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -1211,7 +1213,7 @@ form .full{grid-column:1/-1}
   if (seen) { s.remove(); return; }
   function hide() { s.classList.add("hide"); setTimeout(function () { s.remove(); }, 500); }
   s.addEventListener("click", hide);
-  setTimeout(hide, 2200);
+  setTimeout(hide, 1500);
 })();
 </script>
 <script>
