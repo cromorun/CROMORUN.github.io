@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8e9fQCsSj5avn/IOTbAAIptxwdSTre4JQJer1BMlr/w=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-NuY5E2rMX3FbV3lsOIzo+FOEd/v+9NekP3e0F2z3knU=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BC4IvwY5W/lAiPnaW+Yd2HdHMbFDdD8oZAISXG3f0Hw=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-4Tw1YZcK7ebhAD/dAEH/MYdWBwFT7FTowVfbNgqWH9A=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -283,6 +283,30 @@ body.active #route{height:96px}
 .plink{color:inherit;display:inline-block;padding:10px 0}
 #shareBox .seg{grid-template-columns:1fr 1fr}
 .sharePrev{display:block;width:auto;max-width:100%;max-height:46vh;margin:0 auto;border-radius:12px;box-shadow:0 12px 40px -16px rgba(0,0,0,.8)}
+.weekdots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}
+.weekdots .wd{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.weekdots .ball{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.weekdots .ball i{display:block;border-radius:50%;background:linear-gradient(135deg,#1FB8F2,#A6F20D)}
+.weekdots .ball.none i{width:10px;height:10px;background:transparent;border:2px solid var(--line2)}
+.weekdots .ball.future i{width:8px;height:8px;background:var(--line);border:0}
+.weekdots .today .ball{box-shadow:0 0 0 2px var(--accent)}
+.weekdots small{color:var(--muted);font:700 12px var(--body)}
+.weekdots .today small{color:var(--accent)}
+.weekdots .km{font:600 11px var(--body);color:var(--fg);min-height:14px;line-height:14px}
+body.active .weekdots{display:none}
+.chal{display:grid;gap:10px}
+.chal .ch{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.chal .ch.done{border-color:var(--accent)}
+.chal svg{flex:0 0 64px;width:64px;height:64px}
+.chal .ring-bg{fill:none;stroke:var(--line);stroke-width:7}
+.chal .ring{fill:none;stroke:url(#chGrad);stroke-width:7;stroke-linecap:round}
+.chal .ring-ico{fill:var(--fg);font:800 15px var(--display);text-anchor:middle}
+.chal .ch div{min-width:0}
+.chal b{display:block;font-size:16px}
+.chal small{display:block;color:var(--muted);font-size:14px}
+.chal .ok{color:var(--accent);font-weight:700}
+.chart .avg{stroke:var(--hot);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .avgt{fill:var(--hot);font-weight:700}
 .weekmini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .weekmini div{display:flex;flex-direction:column;align-items:center;background:var(--bg);border-radius:12px;padding:12px 4px;min-width:0;text-align:center}
 .weekmini b{font:700 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
@@ -390,8 +414,9 @@ body.active #route{height:96px}
     <div class="weekmini" id="weekMini" aria-label="Sua semana">
       <div><b id="wmKm">0,0</b><small>km na semana</small></div>
       <div><b id="wmGoal">—</b><small>da meta</small></div>
-      <div><b id="wmStreak">0</b><small>dias seguidos</small></div>
+      <div><b id="wmStreak">0</b><small id="wmStreakL">semanas seguidas</small></div>
     </div>
+    <div class="weekdots" id="weekDots" role="img" aria-label="Sua semana dia a dia"></div>
     <ol class="splits" id="splits" aria-label="Parciais por quilômetro" hidden></ol>
     <div class="controls" id="controls"></div>
     <p class="msg" id="msg" role="status" aria-live="polite">Toque em Iniciar. Quando o celular pedir a localização, toque em Permitir. Ela serve só para medir sua atividade e fica no seu celular.</p>
@@ -446,6 +471,18 @@ body.active #route{height:96px}
     <h2>Últimos 7 dias</h2>
     <svg class="chart" id="chart" role="img" viewBox="0 0 320 150" aria-label="Quilômetros por dia nos últimos 7 dias"></svg>
     <p class="msg" id="chartEmpty">Nenhuma atividade nos últimos 7 dias. Faça a primeira e ela aparece aqui.</p>
+  </section>
+
+  <section aria-label="Desafios do mês" data-tab="prog">
+    <h2 id="chalHead">Desafios do mês</h2>
+    <div class="chal" id="chal"></div>
+    <p class="msg" id="chalMsg"></p>
+  </section>
+
+  <section aria-label="Evolução" data-tab="prog">
+    <h2>Evolução em 12 semanas</h2>
+    <svg class="chart" id="chart12" role="img" viewBox="0 0 320 170" aria-label="Quilômetros por semana nas últimas 12 semanas"></svg>
+    <p class="msg" id="evoMsg"></p>
   </section>
 
   <section aria-label="Plano para iniciantes" data-tab="prog">
@@ -1100,7 +1137,7 @@ body.active #route{height:96px}
     var km = o.km, sec = o.sec;
     if (km < 0.01 || sec < 10) return {saved:false, msg:"Atividade muito curta (menos de 10 m ou 10 s). Não foi salva."};
     var before = achievements().filter(function(a){ return a.done; }).map(function(a){ return a.id; });
-    var recBefore = records();
+    var recBefore = records(), chBefore = chalDoneNow();
     var sid = o.act === "bike" ? null : activeShoeId(), prevShoeKm = sid ? shoeKm(sid) : 0;
     var trip = {id: Date.now().toString(36) + Math.floor(Math.random()*1296).toString(36), ts: o.startTs, km: Math.round(km*1000)/1000, sec: Math.round(sec), act: o.act,
       splits: o.splits.slice(), route: simplify(o.points, o.startTs), shoe: sid, cal: kcalFor(o.act, km, sec, settings.weight), note: ""};
@@ -1119,10 +1156,13 @@ body.active #route{height:96px}
     if (recBefore.k10 && recAfter.k10 && recAfter.k10.r === trip) badges.push({k:"rec", t:"Novo melhor 10 km: " + fmtTime(recAfter.k10.v)});
     fresh0 = achievements().filter(function(a){ return a.done && before.indexOf(a.id) < 0; });
     fresh0.forEach(function(a){ badges.push({k:"ach", t:"Conquista: " + a.name}); });
+    var nowD = new Date(), chNew = monthChallenges(nowD.getFullYear(), nowD.getMonth()).filter(function(x){ return x.done && chBefore.indexOf(x.id) < 0; });
+    chNew.forEach(function(x){ badges.push({k:"ach", t:"Desafio de " + MONTHS[nowD.getMonth()] + " completo: " + x.t.toLowerCase()}); });
+    if (chNew.length) msg += " Desafio do mês completo: " + chNew.map(function(x){ return x.t.toLowerCase(); }).join(" e ") + ".";
     if (ctx) badges.push({k:"info", t:ctx});
     if (planMsg) badges.push({k:"info", t:planMsg});
     if (sid && prevShoeKm < SHOE_LIMIT && shoeKm(sid) >= SHOE_LIMIT) badges.push({k:"info", t:"O tênis passou de " + SHOE_LIMIT + " km. Vale avaliar a troca."});
-    if (trips.length >= 3 && trips.length % 3 === 0 && (!settings.lastBackup || Date.now() - settings.lastBackup > 30*86400000)) badges.push({k:"info", t:"Dica: faça um backup em \"Exportar e backup\", lá embaixo. Seus dados ficam só neste celular."});
+    if (trips.length >= 3 && trips.length % 3 === 0 && (!settings.lastBackup || Date.now() - settings.lastBackup > 30*86400000)) badges.push({k:"info", t:"Dica: faça um backup em Perfil > \"Exportar e backup\". Seus dados ficam só neste celular."});
     if (planMsg) msg += " " + planMsg;
     if (fresh.length) msg += (fresh.length === 1 ? " Nova conquista: " : " Novas conquistas: ") + fresh.map(function(a){ return a.name; }).join(" e ") + ".";
     if (sid && prevShoeKm < SHOE_LIMIT && shoeKm(sid) >= SHOE_LIMIT) msg += " O tênis " + shoeById(sid).name + " passou de " + SHOE_LIMIT + " km, vale trocar.";
@@ -1647,10 +1687,155 @@ body.active #route{height:96px}
     try { window.scrollTo(0, 0); } catch(e) {}
   }
   function renderWeekMini(s){
-    var g = settings.goalWeek, st = streaks();
+    var g = settings.goalWeek, ws = weekStreak();
     $("wmKm").textContent = fmtKm(s.w, 1);
     $("wmGoal").textContent = g > 0 ? Math.round(Math.min(s.w / g, 9.99) * 100) + "%" : "—";
-    $("wmStreak").textContent = String(st.cur);
+    $("wmStreak").textContent = String(ws.cur);
+    $("wmStreakL").textContent = ws.cur === 1 ? "semana seguida" : "semanas seguidas";
+  }
+  /* ---------- sequência por semanas: semanas seguidas com pelo menos uma atividade ---------- */
+  function weekKey(d){ return ymd(mondayOf(d)); }
+  function weekStreak(){
+    var set = {}, now = new Date();
+    trips.forEach(function(r){ if (r.ts <= now.getTime() + 60000) set[weekKey(new Date(r.ts))] = true; });
+    var mon = mondayOf(now), cur = 0, atRisk = false;
+    if (!set[ymd(mon)]) { atRisk = true; mon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7); }
+    while (set[ymd(mon)]) { cur++; mon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7); }
+    var keys = Object.keys(set).sort(), best = 0, len = 0, prev = null;
+    keys.forEach(function(k){ var d = parseYmd(k); if (prev && Math.round((d - prev)/86400000) === 7) len++; else len = 1; if (len > best) best = len; prev = d; });
+    return {cur:cur, best:best, atRisk: atRisk && cur > 0};
+  }
+  /* ---------- semana em bolinhas: segunda a domingo, bolinha do tamanho dos km do dia ---------- */
+  function renderWeekDots(){
+    var box = $("weekDots"); if (!box) return;
+    var now = new Date(), mon = mondayOf(now), days = [], map = {}, i, max = 0;
+    for (i = 0; i < 7; i++) {
+      var d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i), k = ymd(d);
+      var o = {k:k, km:0, n:0, today:k === ymd(now), future:d > now && k !== ymd(now), l:"STQQSSD".charAt(i), name:["segunda","terça","quarta","quinta","sexta","sábado","domingo"][i]};
+      days.push(o); map[k] = o;
+    }
+    trips.forEach(function(r){ var o = map[ymd(new Date(r.ts))]; if (o) { o.km += r.km; o.n++; } });
+    days.forEach(function(o){ if (o.km > max) max = o.km; });
+    box.textContent = "";
+    var desc = [];
+    days.forEach(function(o){
+      var wd = document.createElement("div"); wd.className = "wd" + (o.today ? " today" : "");
+      var kmL = document.createElement("span"); kmL.className = "km"; kmL.textContent = o.km > 0 ? fmtKm(o.km, o.km < 10 ? 1 : 0) : "";
+      var ball = document.createElement("span"), dot = document.createElement("i");
+      if (o.n > 0) { var sz = Math.round(14 + 22 * Math.sqrt(o.km / Math.max(max, 3))); dot.style.width = dot.style.height = sz + "px"; ball.className = "ball"; }
+      else ball.className = "ball " + (o.future ? "future" : "none");
+      ball.appendChild(dot);
+      var lab = document.createElement("small"); lab.textContent = o.l;
+      wd.appendChild(kmL); wd.appendChild(ball); wd.appendChild(lab); box.appendChild(wd);
+      desc.push(o.name + (o.today ? " (hoje)" : "") + ": " + (o.n ? fmtKm(o.km, 1) + " km" : o.future ? "ainda não chegou" : "sem atividade"));
+    });
+    box.setAttribute("aria-label", "Sua semana dia a dia. " + desc.join("; ") + ".");
+  }
+  /* ---------- desafios do mês: metas que acompanham o seu ritmo do mês anterior ---------- */
+  var MONTHS = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  function monthStats(y, m){
+    var a = new Date(y, m, 1).getTime(), b = new Date(y, m + 1, 1).getTime(), o = {km:0, foot:0, sec:0, n:0};
+    trips.forEach(function(r){ if (r.ts >= a && r.ts < b) { o.km += r.km; if (r.act !== "bike") o.foot += r.km; o.sec += r.sec; o.n++; } });
+    return o;
+  }
+  function monthChallenges(y, m){
+    var p = monthStats(m === 0 ? y - 1 : y, m === 0 ? 11 : m - 1), c = monthStats(y, m);
+    var kmT = Math.max(20, Math.ceil(p.foot * 1.1 / 5) * 5);
+    var hT = Math.max(5, Math.ceil(p.sec / 3600 * 1.1));
+    var nT = Math.min(30, Math.max(8, p.n + 2));
+    return [
+      {id:"km", ico:"KM", t:"Distância a pé", goal:kmT, val:c.foot, fmt:function(v){ return fmtKm(v, 1) + " km"; }, unit:"km"},
+      {id:"h", ico:"H", t:"Tempo em movimento", goal:hT * 3600, val:c.sec, fmt:function(v){ var h = Math.floor(v/3600), mi = Math.floor(v%3600/60); return h + " h" + (mi ? " " + pad(mi) : ""); }, unit:"h"},
+      {id:"n", ico:"#", t:"Atividades", goal:nT, val:c.n, fmt:function(v){ return String(v); }, unit:""}
+    ].map(function(x){ x.done = x.val >= x.goal; return x; });
+  }
+  function chalDoneNow(){ var n = new Date(); return monthChallenges(n.getFullYear(), n.getMonth()).filter(function(x){ return x.done; }).map(function(x){ return x.id; }); }
+  function renderChallenges(){
+    var box = $("chal"); if (!box) return;
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth(), list = monthChallenges(y, m);
+    var left = Math.max(1, Math.ceil((new Date(y, m + 1, 1) - now) / 86400000));
+    $("chalHead").textContent = "Desafios de " + MONTHS[m];
+    box.textContent = "";
+    var NS = "http://www.w3.org/2000/svg";
+    list.forEach(function(x, i){
+      var el = document.createElement("div"); el.className = "ch" + (x.done ? " done" : "");
+      var sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 64 64"); sv.setAttribute("aria-hidden", "true");
+      if (i === 0) {
+        var defs = document.createElementNS(NS, "defs"), lg = document.createElementNS(NS, "linearGradient");
+        lg.setAttribute("id", "chGrad"); lg.setAttribute("x1", "0"); lg.setAttribute("y1", "0"); lg.setAttribute("x2", "1"); lg.setAttribute("y2", "1");
+        [["0", "#1FB8F2"], ["0.5", "#A6F20D"], ["1", "#FF6A1F"]].forEach(function(st){ var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); lg.appendChild(e); });
+        defs.appendChild(lg); sv.appendChild(defs);
+      }
+      var R = 26, C = 2 * Math.PI * R, f = Math.min(1, x.goal > 0 ? x.val / x.goal : 0);
+      var bg = document.createElementNS(NS, "circle"); bg.setAttribute("class", "ring-bg"); bg.setAttribute("cx", "32"); bg.setAttribute("cy", "32"); bg.setAttribute("r", R); sv.appendChild(bg);
+      if (f > 0) {
+        var rg = document.createElementNS(NS, "circle"); rg.setAttribute("class", "ring"); rg.setAttribute("cx", "32"); rg.setAttribute("cy", "32"); rg.setAttribute("r", R);
+        rg.setAttribute("stroke-dasharray", (C * f).toFixed(1) + " " + C.toFixed(1)); rg.setAttribute("transform", "rotate(-90 32 32)"); sv.appendChild(rg);
+      }
+      var tx = document.createElementNS(NS, "text"); tx.setAttribute("class", "ring-ico"); tx.setAttribute("x", "32"); tx.setAttribute("y", "37");
+      tx.textContent = x.done ? "✓" : Math.round(f * 100) + "%"; sv.appendChild(tx);
+      var tw = document.createElement("div"), b = document.createElement("b"), sm = document.createElement("small");
+      b.textContent = x.t + ": " + x.fmt(x.goal);
+      if (x.done) { sm.className = "ok"; sm.textContent = "Completo! " + x.fmt(x.val) + " neste mês."; }
+      else sm.textContent = x.fmt(x.val) + " de " + x.fmt(x.goal) + " · faltam " + left + (left === 1 ? " dia" : " dias");
+      tw.appendChild(b); tw.appendChild(sm); el.appendChild(sv); el.appendChild(tw); box.appendChild(el);
+    });
+    /* medalhas dos meses anteriores (até 12 meses) */
+    var medals = 0, months = 0, lastTxt = "";
+    for (var k = 1; k <= 12; k++) {
+      var yy = y, mm = m - k; while (mm < 0) { mm += 12; yy--; }
+      var ms = monthStats(yy, mm); if (!ms.n) continue;
+      months++;
+      var d = monthChallenges(yy, mm).filter(function(x){ return x.done; }).length; medals += d;
+      if (k === 1) lastTxt = " Em " + MONTHS[mm] + " você completou " + d + " de 3.";
+    }
+    var done = list.filter(function(x){ return x.done; }).length;
+    $("chalMsg").textContent = (done === 3 ? "Você completou os 3 desafios de " + MONTHS[m] + "! " : "") +
+      "As metas mudam todo mês e acompanham o seu ritmo do mês anterior." + (months ? " Medalhas nos últimos 12 meses: " + medals + "." + lastTxt : "");
+  }
+  /* ---------- evolução em 12 semanas ---------- */
+  function renderEvo(){
+    var svg = $("chart12"); if (!svg) return;
+    var now = new Date(), mon = mondayOf(now), weeks = [], map = {}, i;
+    for (i = 11; i >= 0; i--) {
+      var d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7*i), o = {d:d, km:0, cur:i === 0};
+      weeks.push(o); map[ymd(d)] = o;
+    }
+    trips.forEach(function(r){ var o = map[weekKey(new Date(r.ts))]; if (o) o.km += r.km; });
+    var max = 0, sum = 0, act = 0;
+    weeks.forEach(function(w, k){ if (w.km > max) max = w.km; if (k < 11) { sum += w.km; if (w.km > 0) act++; } });
+    var avg = sum / 11;
+    var W = 320, H = 170, top = 22, bottom = 26, left = 8, right = 8, ch = H - top - bottom, slot = (W-left-right)/12, bw = Math.min(18, slot*0.62);
+    var scale = Math.max(max, avg, 1);
+    var out = '<line class="base" x1="' + left + '" y1="' + (top+ch) + '" x2="' + (W-right) + '" y2="' + (top+ch) + '"/>';
+    var lastMonth = -1;
+    weeks.forEach(function(w, k){
+      var cx = left + slot*k + slot/2, h = w.km > 0 ? Math.max(3, w.km/scale*ch) : 0, y = top + ch - h;
+      if (h > 0) out += '<rect fill="url(#' + (w.cur ? "e12t" : "e12d") + ')" x="' + (cx-bw/2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>';
+      if (h > 0 && (w.cur || w.km === max)) out += '<text class="val" text-anchor="middle" x="' + cx.toFixed(1) + '" y="' + (y-5).toFixed(1) + '">' + fmtKm(w.km, w.km < 10 ? 1 : 0) + '</text>';
+      var mth = w.d.getMonth();
+      if (mth !== lastMonth) { out += '<text text-anchor="start" x="' + (cx - slot/2 + 1).toFixed(1) + '" y="' + (H-8) + '">' + MONTHS[mth].slice(0, 3) + '</text>'; lastMonth = mth; }
+    });
+    if (avg > 0) {
+      var ay = top + ch - avg/scale*ch;
+      out += '<line class="avg" x1="' + left + '" y1="' + ay.toFixed(1) + '" x2="' + (W-right) + '" y2="' + ay.toFixed(1) + '"/>';
+      out += '<text class="avgt" text-anchor="end" x="' + (W-right) + '" y="' + (ay-4).toFixed(1) + '">média ' + fmtKm(avg, 1) + '</text>';
+    }
+    svg.innerHTML = '<defs><linearGradient id="e12d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FB8F2"/><stop offset="1" stop-color="#1FB8F2" stop-opacity=".35"/></linearGradient><linearGradient id="e12t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6F20D"/><stop offset="1" stop-color="#A6F20D" stop-opacity=".4"/></linearGradient></defs>' + out;
+    svg.setAttribute("aria-label", "Quilômetros por semana nas últimas 12 semanas: " + weeks.map(function(w){ return (w.cur ? "esta semana" : "semana de " + w.d.getDate() + "/" + (w.d.getMonth()+1)) + " " + fmtKm(w.km, 1); }).join("; "));
+    var cur = weeks[11].km, prev = weeks[10].km, msg;
+    if (!max) msg = "Suas semanas aparecem aqui conforme você registra atividades.";
+    else {
+      msg = "Esta semana: " + fmtKm(cur, 1) + " km. Média das 11 semanas anteriores: " + fmtKm(avg, 1) + " km.";
+      if (prev > 0) {
+        var diff = Math.round((cur - prev) / prev * 100);
+        msg += diff >= 0 ? " Já são " + diff + "% a mais que a semana passada." : " Faltam " + fmtKm(prev - cur, 1) + " km para igualar a semana passada.";
+      }
+      var ws = weekStreak();
+      if (ws.cur >= 2) msg += " Sequência: " + ws.cur + " semanas seguidas" + (ws.best > ws.cur ? " (seu recorde é " + ws.best + ")." : ", o seu recorde!");
+      if (ws.atRisk) msg += " Faça uma atividade até domingo para não perder a sequência.";
+    }
+    $("evoMsg").textContent = msg;
   }
   function renderStats(){
     var s = sums();
@@ -1659,6 +1844,7 @@ body.active #route{height:96px}
     $("tMonth").textContent = fmtKm(s.m,1); $("tAll").textContent = fmtKm(s.a,1);
     renderGoal(s.w, settings.goalWeek, $("gwText"), $("gwBar"));
     renderGoal(s.m, settings.goalMonth, $("gmText"), $("gmBar"));
+    renderWeekDots(); renderChallenges(); renderEvo();
     renderChart(); renderHistory(); renderRecords(); renderBadges(); renderShoes(); renderPlan(); renderSug();
   }
 
