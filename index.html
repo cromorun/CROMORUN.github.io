@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1vUHdC4MN51B1FXqrdxtDs/rG9IEMDecHqsC/w48jrs=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Q7KvHmRW3MuM0DgN6Nqrt3nKx+rx4fghDMspcOyL+6o=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WaRy6GvmikHC94RrhIyZ58cmFJimTG/aMoB6x9NFOZI=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-5TAPdUB7kJuBwTb/09YwVcUN+kXh0l4hBG+e6lSEqis=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -178,6 +178,7 @@ ul.list li:first-child{border-top:0}
 .shoe-km.warn{color:var(--hot);font-weight:600}
 
 details{background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:14px 16px}
+.stvsteps{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
 summary{cursor:pointer;font-weight:600;min-height:32px;padding:4px 0}
 form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);min-width:0}
@@ -740,6 +741,20 @@ body.sun.active .controls{border-top:2px solid var(--line2);box-shadow:none}
     </div>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <p class="msg" id="dataMsg">O backup guarda suas atividades, tênis e ajustes em um arquivo. Para trocar de celular, salve o backup e restaure no outro. O GPX de cada atividade fica no Histórico.</p>
+  </details>
+  <details data-tab="perfil" id="stvBox">
+    <summary>Trazer do Strava</summary>
+    <p class="msg">Dá para trazer suas corridas, caminhadas e pedais do arquivo exportado do Strava. Tudo é lido aqui no celular; nada é enviado para a internet.</p>
+    <ol class="msg stvsteps">
+      <li>No site strava.com (no navegador, não no app), abra Configurações &gt; Minha conta &gt; "Baixar ou excluir sua conta" e toque em "Solicitar seu arquivo".</li>
+      <li>O Strava manda um e-mail com o link do arquivo (export_….zip). Pode levar algumas horas.</li>
+      <li>Baixe o arquivo no celular, toque em "Escolher arquivo do Strava" e selecione o .zip, sem descompactar.</li>
+    </ol>
+    <div class="row">
+      <button type="button" class="btn" id="stvBtn">Escolher arquivo do Strava</button>
+    </div>
+    <input type="file" id="stvFile" accept=".zip,.gpx,.tcx,.fit,.gz,application/zip,application/gzip,application/gpx+xml" multiple hidden>
+    <p class="msg" id="stvMsg" role="status" aria-live="polite">Também aceita arquivos GPX, TCX e FIT soltos. Atividades que já estão no app não são duplicadas.</p>
   </details>
 
   <footer class="msg" data-tab="perfil">Seus dados ficam só neste aparelho. Faça um backup de vez em quando para não perder nada. O Cromo Run não substitui orientação médica, e as calorias são estimativas. <a href="privacy.html" class="plink">Política de privacidade</a></footer>
@@ -2981,6 +2996,7 @@ body.sun.active .controls{border-top:2px solid var(--line2);box-shadow:none}
     if (num(r.cal) && r.cal > 0 && r.cal < 20000) t.cal = Math.round(+r.cal);
     if (typeof r.note === "string") t.note = r.note.slice(0, 200);
     if (r.sa === "bike" || r.sa === "run" || r.sa === "walk") t.sa = r.sa; /* tipo na gravação das parciais */
+    if (r.src === "strava") t.src = "strava"; /* veio de um arquivo exportado do Strava */
     return t;
   }
   function importJson(file){
@@ -3018,6 +3034,479 @@ body.sun.active .controls{border-top:2px solid var(--line2);box-shadow:none}
     };
     rd.onerror = function(){ dataMsg("Não foi possível ler o arquivo.", true); };
     rd.readAsText(file);
+  }
+
+  /* ---------- trazer do Strava: lê o arquivo exportado (zip) ou GPX/TCX/FIT soltos, tudo no aparelho ---------- */
+  var STV_EXT = /\.(gpx|tcx|fit)(\.gz)?$/i;
+  var stvBusy = false;
+  function stvMsg(t, err){ var m = $("stvMsg"); m.textContent = t; m.className = "msg" + (err ? " err" : ""); }
+  function stvTick(){ return new Promise(function(res){ setTimeout(res, 0); }); }
+  function stvCanInflate(){
+    if (typeof DecompressionStream !== "function" || typeof Response !== "function") return false;
+    try { new DecompressionStream("deflate-raw"); new DecompressionStream("gzip"); return true; } catch(e) { return false; }
+  }
+  function stvInflate(blob, fmt){
+    return new Response(blob.stream().pipeThrough(new DecompressionStream(fmt))).arrayBuffer();
+  }
+  function stvBuf(blob){ return blob.arrayBuffer ? blob.arrayBuffer() : new Response(blob).arrayBuffer(); }
+  /* zip: lê só o diretório central e os arquivos que interessam (o zip pode ter centenas de MB de fotos) */
+  function zipErr(t){ var e = new Error(t); e.user = true; return e; }
+  async function zipList(file){
+    var n = file.size, tailLen = Math.min(n, 65557);
+    if (n < 22) throw zipErr("O arquivo .zip está vazio ou corrompido.");
+    var tail = new DataView(await stvBuf(file.slice(n - tailLen))), eo = -1;
+    for (var i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+    if (eo < 0) throw zipErr("Não foi possível ler o .zip. Baixe o arquivo de novo e tente outra vez.");
+    var count = tail.getUint16(eo + 10, true), cdSize = tail.getUint32(eo + 12, true), cdOff = tail.getUint32(eo + 16, true);
+    if (count === 0xFFFF || cdSize === 0xFFFFFFFF || cdOff === 0xFFFFFFFF) {
+      /* ZIP64: o localizador fica 20 bytes antes do fim do diretório */
+      var lo = eo - 20;
+      if (lo < 0 || tail.getUint32(lo, true) !== 0x07064b50) throw zipErr("Este .zip usa um formato que o app não consegue ler.");
+      var z64 = tail.getUint32(lo + 8, true) + tail.getUint32(lo + 12, true) * 4294967296;
+      var zr = new DataView(await stvBuf(file.slice(z64, z64 + 56)));
+      if (zr.byteLength < 56 || zr.getUint32(0, true) !== 0x06064b50) throw zipErr("Este .zip usa um formato que o app não consegue ler.");
+      count = zr.getUint32(32, true) + zr.getUint32(36, true) * 4294967296;
+      cdSize = zr.getUint32(40, true) + zr.getUint32(44, true) * 4294967296;
+      cdOff = zr.getUint32(48, true) + zr.getUint32(52, true) * 4294967296;
+    }
+    if (cdOff + cdSize > n || cdSize > 200000000) throw zipErr("O arquivo .zip parece incompleto. Baixe de novo e tente outra vez.");
+    var cd = new DataView(await stvBuf(file.slice(cdOff, cdOff + cdSize))), p = 0, out = [], dec = new TextDecoder();
+    for (var k = 0; k < count && p + 46 <= cd.byteLength; k++) {
+      if (cd.getUint32(p, true) !== 0x02014b50) break;
+      var flags = cd.getUint16(p + 8, true), method = cd.getUint16(p + 10, true);
+      var csize = cd.getUint32(p + 20, true), usize = cd.getUint32(p + 24, true);
+      var nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
+      var loff = cd.getUint32(p + 42, true);
+      var name = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nl));
+      if (usize === 0xFFFFFFFF || csize === 0xFFFFFFFF || loff === 0xFFFFFFFF) {
+        var x = p + 46 + nl, xe = x + xl;
+        while (x + 4 <= xe) {
+          var hid = cd.getUint16(x, true), hl = cd.getUint16(x + 2, true), q = x + 4;
+          if (hid === 1) {
+            var rd64 = function(){ var v = cd.getUint32(q, true) + cd.getUint32(q + 4, true) * 4294967296; q += 8; return v; };
+            if (usize === 0xFFFFFFFF) usize = rd64();
+            if (csize === 0xFFFFFFFF) csize = rd64();
+            if (loff === 0xFFFFFFFF) loff = rd64();
+            break;
+          }
+          x += 4 + hl;
+        }
+      }
+      out.push({name:name, method:method, csize:csize, usize:usize, loff:loff, enc:!!(flags & 1)});
+      p += 46 + nl + xl + cl;
+    }
+    return out;
+  }
+  async function zipRead(file, en){
+    if (en.enc) throw zipErr("arquivo protegido por senha");
+    var h = new DataView(await stvBuf(file.slice(en.loff, en.loff + 30)));
+    if (h.byteLength < 30 || h.getUint32(0, true) !== 0x04034b50) throw new Error("zip local header");
+    var start = en.loff + 30 + h.getUint16(26, true) + h.getUint16(28, true), part = file.slice(start, start + en.csize);
+    if (en.method === 0) return stvBuf(part);
+    if (en.method === 8) return stvInflate(part, "deflate-raw");
+    throw new Error("zip method " + en.method);
+  }
+  async function stvUngz(name, buf){
+    if (!/\.gz$/i.test(name)) return buf;
+    return stvInflate(new Blob([buf]), "gzip");
+  }
+  function stvText(buf){ return new TextDecoder("utf-8").decode(buf).replace(/^\ufeff/, ""); }
+
+  /* CSV com aspas, vírgulas e quebras de linha dentro dos campos */
+  function parseCsv(text){
+    var first = text.slice(0, text.indexOf("\n") < 0 ? text.length : text.indexOf("\n")), c = 0, sc = 0, q = false, i;
+    for (i = 0; i < first.length; i++) { var ch = first[i]; if (ch === '"') q = !q; else if (!q && ch === ",") c++; else if (!q && ch === ";") sc++; }
+    var sep = sc > c ? ";" : ",", rows = [], row = [], f = "", inQ = false, n = text.length;
+    for (i = 0; i < n; i++) {
+      var x = text[i];
+      if (inQ) {
+        if (x === '"') { if (text[i+1] === '"') { f += '"'; i++; } else inQ = false; }
+        else f += x;
+      } else if (x === '"') inQ = true;
+      else if (x === sep) { row.push(f); f = ""; }
+      else if (x === "\n" || x === "\r") { if (x === "\r" && text[i+1] === "\n") i++; row.push(f); f = ""; rows.push(row); row = []; }
+      else f += x;
+    }
+    if (f !== "" || row.length) { row.push(f); rows.push(row); }
+    return rows.filter(function(r){ return r.length > 1 || (r[0] || "").trim() !== ""; });
+  }
+  function stvNorm(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim(); }
+  var STV_COLS = {
+    id:["activity id", "id da atividade", "id de atividade"],
+    date:["activity date", "data da atividade", "data de atividade"],
+    name:["activity name", "nome da atividade", "nome de atividade"],
+    type:["activity type", "tipo de atividade", "tipo da atividade"],
+    elapsed:["elapsed time", "tempo decorrido"],
+    moving:["moving time", "tempo em movimento"],
+    dist:["distance", "distancia"],
+    cal:["calories", "calorias"],
+    file:["filename", "nome do arquivo", "arquivo"]
+  };
+  function csvCols(head){
+    var h = head.map(stvNorm), cols = {};
+    Object.keys(STV_COLS).forEach(function(k){
+      cols[k] = [];
+      h.forEach(function(x, i){ if (STV_COLS[k].indexOf(x) >= 0) cols[k].push(i); });
+    });
+    return cols;
+  }
+  function stvNum(v){
+    v = String(v == null ? "" : v).trim();
+    if (!v) return NaN;
+    if (/^\d{1,3}(\.\d{3})+,\d+$/.test(v)) v = v.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(,\d{3})+\.\d+$/.test(v)) v = v.replace(/,/g, "");
+    else v = v.replace(",", ".");
+    return /^-?\d+(\.\d+)?$/.test(v) ? parseFloat(v) : NaN;
+  }
+  function stvSec(v){
+    var s = String(v == null ? "" : v).trim(), m = s.match(/^(\d+):(\d{2}):(\d{2})$/);
+    if (m) return +m[1]*3600 + +m[2]*60 + +m[3];
+    m = s.match(/^(\d+):(\d{2})$/);
+    if (m) return +m[1]*60 + +m[2];
+    return stvNum(s);
+  }
+  var STV_MON = {jan:0, fev:1, feb:1, mar:2, abr:3, apr:3, mai:4, may:4, jun:5, jul:6, ago:7, aug:7, set:8, sep:8, out:9, oct:9, nov:10, dez:11, dec:11};
+  /* a data do CSV do Strava vem em UTC: "Dec 1, 2024, 6:30:00 AM" ou "1 de dez. de 2024, 06:30:00" */
+  function stvDate(v){
+    var s = stvNorm(v).replace(/\u202f|\u00a0/g, " ");
+    if (!s) return NaN;
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ t](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (m && /(z|[+-]\d{2}:?\d{2})$/.test(s)) return Date.parse(String(v).trim());
+    if (m) return Date.UTC(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +(m[6] || 0));
+    var tm = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.? ?m\.?|p\.? ?m\.?)?/), hh = 0, mi = 0, ss = 0, rest = s;
+    if (tm) {
+      hh = +tm[1]; mi = +tm[2]; ss = +(tm[3] || 0);
+      if (tm[4]) { var pm = tm[4].charAt(0) === "p"; if (hh === 12) hh = pm ? 12 : 0; else if (pm) hh += 12; }
+      rest = s.slice(0, tm.index) + " " + s.slice(tm.index + tm[0].length);
+    }
+    var y, mo, d, nums;
+    m = rest.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) { d = +m[1]; mo = +m[2] - 1; y = +m[3]; }
+    else {
+      var mw = rest.match(/\b(jan|fev|feb|mar|abr|apr|mai|may|jun|jul|ago|aug|set|sep|out|oct|nov|dez|dec)[a-z]*\.?/);
+      if (!mw) return NaN;
+      mo = STV_MON[mw[1]];
+      nums = (rest.slice(0, mw.index) + " " + rest.slice(mw.index + mw[0].length)).match(/\d+/g) || [];
+      nums.forEach(function(x){ if (x.length === 4) y = +x; else if (d === undefined && x.length <= 2) d = +x; });
+    }
+    if (!(y > 1990) || !(d >= 1 && d <= 31) || !(mo >= 0)) return NaN;
+    return Date.UTC(y, mo, d, hh, mi, ss);
+  }
+  /* Run, TrailRun, Corrida... vira corrida; Walk/Hike, caminhada; Ride e afins, pedal; o resto fica de fora */
+  function stvType(t){
+    var s = stvNorm(t).replace(/[\s_-]/g, "");
+    if (!s) return "";
+    if (/^(run|running|trailrun|virtualrun|treadmill|corrida|corridadetrilha|corridaemtrilha|corridavirtual|trilhacorrida)$/.test(s) || /^corrida/.test(s)) return "run";
+    if (/^(walk|walking|hike|hiking|caminhada|trilha|caminhadaemtrilha|caminhadanatrilha)$/.test(s) || /^caminhada/.test(s)) return "walk";
+    if (/^(ride|biking|cycling|virtualride|ebikeride|emountainbikeride|mountainbikeride|gravelride|velomobile|handcycle|pedalada|pedal|ciclismo|mountainbike|pedaladavirtual|pedaladaeletrica|pedaladagravel|pedaladaemcascalho|mountainbikeeletrica)$/.test(s) || /^pedalada/.test(s)) return "bike";
+    return "x";
+  }
+  /* GPX do Strava usa número no <type>: 9 corrida, 1 pedal, 10 caminhada, 4 trilha */
+  function stvGpxType(t){
+    var s = String(t || "").trim();
+    if (/^\d+$/.test(s)) return {"9":"run", "1":"bike", "10":"walk", "4":"walk"}[s] || "x";
+    return stvType(s);
+  }
+
+  /* ---------- leitura dos formatos ---------- */
+  function xmlDoc(text){
+    var doc = new DOMParser().parseFromString(text, "application/xml");
+    if (doc.getElementsByTagName("parsererror").length) throw new Error("xml");
+    return doc;
+  }
+  function kid(el, name){ var c = el.getElementsByTagNameNS("*", name); return c.length ? c[0] : null; }
+  function kidTxt(el, name){ var c = kid(el, name); return c ? c.textContent.trim() : ""; }
+  function parseGpx(text){
+    var doc = xmlDoc(text), pts = [], list = doc.getElementsByTagNameNS("*", "trkpt"), trk = kid(doc, "trk");
+    if (!list.length) list = doc.getElementsByTagNameNS("*", "rtept");
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], la = parseFloat(e.getAttribute("lat")), lo = parseFloat(e.getAttribute("lon"));
+      if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) continue;
+      var p = {lat:la, lon:lo}, t = Date.parse(kidTxt(e, "time")), al = parseFloat(kidTxt(e, "ele"));
+      if (isFinite(t)) p.t = t;
+      if (isFinite(al)) p.alt = al;
+      pts.push(p);
+    }
+    return {pts:pts, type:trk ? stvGpxType(kidTxt(trk, "type")) : "", name:trk ? kidTxt(trk, "name") : ""};
+  }
+  function parseTcx(text){
+    var doc = xmlDoc(text), a = kid(doc, "Activity"), pts = [], list = doc.getElementsByTagNameNS("*", "Trackpoint");
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], p = {}, t = Date.parse(kidTxt(e, "Time")), pos = kid(e, "Position");
+      if (isFinite(t)) p.t = t;
+      if (pos) {
+        var la = parseFloat(kidTxt(pos, "LatitudeDegrees")), lo = parseFloat(kidTxt(pos, "LongitudeDegrees"));
+        if (isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 && !(la === 0 && lo === 0)) { p.lat = la; p.lon = lo; }
+      }
+      var al = parseFloat(kidTxt(e, "AltitudeMeters")), dm = parseFloat(kidTxt(e, "DistanceMeters"));
+      if (isFinite(al)) p.alt = al;
+      if (isFinite(dm) && dm >= 0) p.d = dm;
+      if (p.t || p.lat !== undefined) pts.push(p);
+    }
+    var laps = doc.getElementsByTagNameNS("*", "Lap"), tot = 0, tim = 0, cal = 0;
+    for (i = 0; i < laps.length; i++) {
+      var ch = laps[i].children;
+      for (var j = 0; j < ch.length; j++) {
+        var ln = ch[j].localName, v = parseFloat(ch[j].textContent);
+        if (!isFinite(v)) continue;
+        if (ln === "DistanceMeters") tot += v; else if (ln === "TotalTimeSeconds") tim += v; else if (ln === "Calories") cal += v;
+      }
+    }
+    var notes = a ? kidTxt(a, "Notes") : "", st = a ? Date.parse(kidTxt(a, "Id")) : NaN;
+    return {pts:pts, type:a ? stvType(a.getAttribute("Sport")) : "", name:notes, dist:tot || undefined, timer:tim || undefined, cal:cal || undefined, start:isFinite(st) ? st : undefined};
+  }
+  /* FIT (Garmin e outros): só as mensagens record (20) e session (18) */
+  var FIT_EPOCH = 631065600000;
+  function parseFit(buf){
+    var dv = new DataView(buf), N = buf.byteLength, pos = 0, pts = [], ses = null, any = false;
+    while (pos + 12 <= N) {
+      var hs = dv.getUint8(pos);
+      if (hs < 12 || pos + hs > N || dv.getUint32(pos + 8, false) !== 0x2E464954) break; /* ".FIT" */
+      var size = dv.getUint32(pos + 4, true), p = pos + hs, end = Math.min(N, p + size), defs = {}, lastTs = 0;
+      any = true;
+      while (p < end) {
+        var h = dv.getUint8(p++), lt, ts = null, df;
+        if (h & 0x80) { /* cabeçalho de tempo comprimido */
+          lt = (h >> 5) & 3;
+          var off = h & 0x1F;
+          ts = (lastTs & ~0x1F) + off; if (off < (lastTs & 0x1F)) ts += 0x20;
+          ts = ts >>> 0; lastTs = ts;
+        } else if (h & 0x40) { /* definição */
+          lt = h & 0x0F;
+          if (p + 5 > end) break;
+          var le = dv.getUint8(p + 1) === 0, gn = dv.getUint16(p + 2, le), nf = dv.getUint8(p + 4), fields = [], tot = 0;
+          p += 5;
+          for (var i = 0; i < nf; i++) { fields.push({n:dv.getUint8(p), s:dv.getUint8(p + 1), b:dv.getUint8(p + 2)}); tot += dv.getUint8(p + 1); p += 3; }
+          var dev = 0;
+          if (h & 0x20) { var nd = dv.getUint8(p++); for (i = 0; i < nd; i++) { dev += dv.getUint8(p + 1); p += 3; } }
+          defs[lt] = {le:le, g:gn, f:fields, dev:dev};
+          continue;
+        } else lt = h & 0x0F;
+        df = defs[lt];
+        if (!df) throw new Error("fit sem definição");
+        var vals = {};
+        for (i = 0; i < df.f.length; i++) {
+          var fd = df.f[i], v = null, bt = fd.b & 0x1F;
+          if (p + fd.s > end) { p = end; break; }
+          if (fd.s === 1) { v = (bt === 1) ? dv.getInt8(p) : dv.getUint8(p); if ((bt === 1 && v === 0x7F) || (bt !== 1 && v === 0xFF) || ((bt === 10) && v === 0)) v = null; }
+          else if (fd.s === 2 && (bt === 3 || bt === 4 || bt === 11)) { v = bt === 3 ? dv.getInt16(p, df.le) : dv.getUint16(p, df.le); if ((bt === 3 && v === 0x7FFF) || (bt !== 3 && v === 0xFFFF) || (bt === 11 && v === 0)) v = null; }
+          else if (fd.s === 4 && (bt === 5 || bt === 6 || bt === 12)) { v = bt === 5 ? dv.getInt32(p, df.le) : dv.getUint32(p, df.le); if ((bt === 5 && v === 0x7FFFFFFF) || (bt !== 5 && v === 0xFFFFFFFF) || (bt === 12 && v === 0)) v = null; }
+          else if (fd.s === 4 && bt === 8) { v = dv.getFloat32(p, df.le); if (!isFinite(v)) v = null; }
+          if (v !== null) vals[fd.n] = v;
+          p += fd.s;
+        }
+        p += df.dev;
+        if (vals[253] !== undefined) { lastTs = vals[253]; ts = vals[253]; }
+        if (df.g === 20) {
+          var q = {};
+          if (ts !== null) q.t = FIT_EPOCH + ts * 1000;
+          if (vals[0] !== undefined && vals[1] !== undefined) {
+            var la = vals[0] * 180 / 2147483648, lo = vals[1] * 180 / 2147483648;
+            if (Math.abs(la) <= 90 && Math.abs(lo) <= 180) { q.lat = la; q.lon = lo; }
+          }
+          if (vals[78] !== undefined) q.alt = vals[78] / 5 - 500; else if (vals[2] !== undefined) q.alt = vals[2] / 5 - 500;
+          if (vals[5] !== undefined) q.d = vals[5] / 100;
+          if (q.t || q.lat !== undefined) pts.push(q);
+        } else if (df.g === 18) {
+          var s0 = ses || {dist:0, timer:0, cal:0};
+          if (vals[5] !== undefined && s0.sport === undefined) s0.sport = vals[5];
+          if (vals[2] !== undefined && s0.start === undefined) s0.start = FIT_EPOCH + vals[2] * 1000;
+          if (vals[8] !== undefined) s0.timer += vals[8] / 1000;
+          if (vals[9] !== undefined) s0.dist += vals[9] / 100;
+          if (vals[11] !== undefined) s0.cal += vals[11];
+          ses = s0;
+        }
+      }
+      pos += hs + size + 2; /* + CRC */
+    }
+    if (!any) throw new Error("fit inválido");
+    var sp = ses && ses.sport !== undefined ? ({1:"run", 2:"bike", 11:"walk", 17:"walk"}[ses.sport] || "x") : "";
+    return {pts:pts, type:sp, name:"", dist:ses && ses.dist || undefined, timer:ses && ses.timer || undefined, cal:ses && ses.cal || undefined, start:ses && ses.start};
+  }
+  async function stvParse(name, buf){
+    buf = await stvUngz(name, buf);
+    var base = name.replace(/\.gz$/i, "").toLowerCase();
+    if (/\.fit$/.test(base)) return parseFit(buf);
+    if (/\.tcx$/.test(base)) return parseTcx(stvText(buf).trim());
+    if (/\.gpx$/.test(base)) return parseGpx(stvText(buf).trim());
+    throw new Error("formato");
+  }
+
+  /* ---------- converte para o formato de atividade do app ---------- */
+  /* row (opcional) vem do activities.csv: {id, ts, name, type, km, moving, elapsed, cal} */
+  function stvTrip(tr, row){
+    tr = tr || {pts:[]}; row = row || {};
+    var act = row.type || tr.type || "", pts = (tr.pts || []).filter(function(p){ return p.t === undefined || isFinite(p.t); });
+    var timed = pts.filter(function(p){ return isFinite(p.t); });
+    if (timed.length === pts.length && pts.length > 1) pts.sort(function(a, b){ return a.t - b.t; });
+    /* distância acumulada: a do aparelho (TCX/FIT) quando existe, senão soma os trechos do GPS */
+    var useDev = pts.length > 1 && pts.filter(function(p){ return isFinite(p.d); }).length >= pts.length * 0.8;
+    var cum = [], c = 0, prev = null, lastD = 0;
+    pts.forEach(function(p){
+      if (useDev) { if (isFinite(p.d) && p.d > lastD) lastD = p.d; c = lastD; }
+      else if (p.lat !== undefined) { if (prev) c += haversine(prev, p); prev = p; }
+      cum.push(c);
+    });
+    var trackM = c, ts = isFinite(row.ts) ? row.ts : NaN;
+    if (timed.length) ts = timed[0].t; else if (isFinite(tr.start)) ts = tr.start;
+    if (!isFinite(ts)) return {err:true};
+    var meters = trackM > 50 ? trackM : (tr.dist || (row.km > 0 ? row.km * 1000 : trackM));
+    if (useDev && tr.dist && Math.abs(tr.dist - trackM) < trackM * 0.1) meters = tr.dist;
+    if (!act) { var vv = 0, dur = timed.length > 1 ? (timed[timed.length-1].t - timed[0].t)/1000 : tr.timer || 0; if (dur > 0) vv = meters / dur * 3.6; act = vv >= 15 ? "bike" : vv > 0 && vv < 6 ? "walk" : "run"; }
+    if (act === "x") return {other:true};
+    /* tempo em movimento: tira as paradas (trechos parados ou buracos longos sem GPS) */
+    var thr = act === "bike" ? 1.0 : 0.5, mov = [], mt = 0, hasT = timed.length > 1 && timed.length === pts.length;
+    if (hasT) {
+      for (var i = 0; i < pts.length; i++) {
+        if (i > 0) {
+          var dt = (pts[i].t - pts[i-1].t) / 1000, dd = cum[i] - cum[i-1];
+          if (dt > 0 && dd / dt >= thr && dt <= 600) mt += dt;
+          if (dt > 60) pts[i].brk = true;
+        }
+        mov.push(mt);
+      }
+    }
+    var sec = row.moving > 0 ? row.moving : hasT && mt > 0 ? mt : tr.timer || row.elapsed || 0;
+    var km = Math.round(meters) / 1000;
+    if (!(km >= 0.01) || km >= 1000 || !(sec >= 10) || sec > 259200) return {err:true};
+    /* parciais por km com o tempo em movimento, como o app grava ao vivo */
+    var splits = [];
+    if (hasT && trackM >= 1000 && mt > 0) {
+      var scale = sec / mt; if (scale < 0.8 || scale > 1.25) scale = 1;
+      var mark = 0, n = 1;
+      for (i = 1; i < pts.length && splits.length < 300; i++) {
+        while (n * 1000 <= cum[i] && splits.length < 300) {
+          var f = cum[i] > cum[i-1] ? (n*1000 - cum[i-1]) / (cum[i] - cum[i-1]) : 1;
+          var tc = (mov[i-1] + Math.min(1, Math.max(0, f)) * (mov[i] - mov[i-1])) * scale;
+          splits.push(Math.max(1, Math.round(tc - mark))); mark = tc; n++;
+        }
+      }
+    }
+    var geo = pts.filter(function(p){ return p.lat !== undefined; });
+    if (geo.length && !geo[0].brk) { /* o primeiro ponto não abre trecho novo */ }
+    geo.forEach(function(p, k){ if (k === 0) delete p.brk; });
+    var route = geo.length >= 2 ? simplify(geo, hasT ? ts : 0) : [];
+    var name = String(row.name || tr.name || "").replace(/\s+/g, " ").trim();
+    var t = {id:"", ts:Math.round(ts), km:km, sec:Math.round(sec), act:act, src:"strava"};
+    if (splits.length) t.splits = splits;
+    if (route.length >= 2) t.route = route;
+    var cal = kcalFor(act, km, sec, settings.weight) || (row.cal > 0 ? row.cal : tr.cal > 0 ? tr.cal : 0);
+    if (cal > 0 && cal < 20000) t.cal = Math.round(cal);
+    t.note = name.slice(0, 200);
+    return {trip:t};
+  }
+  function stvRow(r, cols){
+    function g(k, which){ var ix = cols[k]; if (!ix.length) return ""; var i = which === "last" ? ix[ix.length-1] : ix[0]; return r[i] === undefined ? "" : String(r[i]).trim(); }
+    var o = {id:g("id").replace(/\D/g, ""), ts:stvDate(g("date")), name:g("name"), type:stvType(g("type")), file:g("file")};
+    /* "Distance" aparece duas vezes: a primeira em km (com vírgula ou ponto), a segunda em metros */
+    var k1 = stvNum(g("dist")), m2 = cols.dist.length > 1 ? stvNum(g("dist", "last")) : NaN;
+    if (m2 > 0 && (!(k1 > 0) || Math.abs(m2 / 1000 - k1) <= Math.max(0.05, k1 * 0.1))) o.km = m2 / 1000;
+    else if (k1 > 0) o.km = cols.dist.length === 1 && k1 > 1000 ? k1 / 1000 : k1;
+    var el = stvSec(g("elapsed")), mv = stvSec(g("moving"));
+    if (el > 0) o.elapsed = el;
+    if (mv > 0) o.moving = mv;
+    var cl = stvNum(g("cal")); if (cl > 0) o.cal = cl;
+    return o;
+  }
+  function stvKey(path){ var m = String(path).replace(/\\/g, "/").toLowerCase().match(/(?:^|\/)(activities\/[^\/]+)$/); return m ? m[1] : String(path).toLowerCase().split("/").pop(); }
+
+  async function importStrava(files){
+    if (stvBusy) return;
+    if (isActive()) { stvMsg("Finalize a atividade em andamento antes de trazer arquivos.", true); return; }
+    if (!stvCanInflate()) { stvMsg("Este navegador não consegue abrir arquivos compactados. Atualize o Chrome (ou o navegador do celular) e tente de novo.", true); return; }
+    stvBusy = true; $("stvBtn").disabled = true;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e) {}
+    var out = [], other = 0, err = 0, tasks = [], fatal = "";
+    try {
+      stvMsg("Abrindo o arquivo…", false);
+      /* monta a lista de atividades: linhas do CSV (com ou sem arquivo) e arquivos soltos */
+      for (var fi = 0; fi < files.length; fi++) {
+        var f = files[fi], nm = f.name || "";
+        if (/\.zip$/i.test(nm) || (!STV_EXT.test(nm) && /^application\/(x-)?zip(-compressed)?$/.test(f.type || ""))) {
+          var ents;
+          try { ents = await zipList(f); } catch(e) { fatal = e.user ? e.message : "Não foi possível ler o arquivo .zip."; continue; }
+          var byKey = Object.create(null), csvEnt = null, used = Object.create(null);
+          ents.forEach(function(en){
+            var low = en.name.toLowerCase();
+            if (/(^|\/)activities\.csv$/.test(low) && (!csvEnt || en.name.length < csvEnt.name.length)) csvEnt = en;
+            else if (/(^|\/)activities\/[^\/]+$/.test(low) && STV_EXT.test(low)) byKey[stvKey(en.name)] = en;
+          });
+          if (csvEnt) {
+            var rows = parseCsv(stvText(await zipRead(f, csvEnt)));
+            var cols = rows.length ? csvCols(rows[0]) : null;
+            if (cols && cols.date.length && cols.type.length) {
+              rows.slice(1).forEach(function(r){
+                var o = stvRow(r, cols), en = o.file ? byKey[stvKey(o.file)] : null;
+                if (en) used[en.name] = true;
+                tasks.push({zip:f, en:en, row:o});
+              });
+            }
+          }
+          Object.keys(byKey).forEach(function(k){ var en = byKey[k]; if (!used[en.name]) tasks.push({zip:f, en:en, row:{id:(en.name.split("/").pop().match(/^\d+/) || [""])[0]}}); });
+          if (!csvEnt && !Object.keys(byKey).length) fatal = "Não encontrei atividades neste .zip. Use o arquivo export_….zip que o Strava manda por e-mail.";
+        } else if (STV_EXT.test(nm)) tasks.push({file:f, row:{id:(nm.match(/^\d+/) || [""])[0]}});
+        else err++;
+      }
+      for (var ti = 0; ti < tasks.length; ti++) {
+        var tk = tasks[ti];
+        if (ti % 5 === 0 || tk.en || tk.file) { stvMsg("Lendo " + (ti + 1) + " de " + tasks.length + "…", false); await stvTick(); }
+        try {
+          if (tk.row.type === "x") { other++; continue; }
+          var tr = null;
+          if (tk.en) tr = await stvParse(tk.en.name, await zipRead(tk.zip, tk.en));
+          else if (tk.file) tr = await stvParse(tk.file.name, await stvBuf(tk.file));
+          if (!tr && !(tk.row.km > 0)) { err++; continue; }
+          var res = stvTrip(tr, tk.row);
+          if (res.other) { other++; continue; }
+          if (!res.trip) { err++; continue; }
+          var t = res.trip;
+          t.id = "strava-" + (tk.row.id || t.ts.toString(36) + "-" + Math.round(t.km * 1000).toString(36));
+          out.push(t);
+        } catch(e) { err++; }
+      }
+    } catch(e) {
+      fatal = fatal || "Não foi possível ler o arquivo.";
+    }
+    try { stvFinish(out, other, err, fatal); } finally { stvBusy = false; $("stvBtn").disabled = false; }
+  }
+  function stvSame(a, b){ return Math.abs(a.ts - b.ts) <= 120000 && Math.abs(a.km - b.km) <= Math.max(a.km, b.km) * 0.05; }
+  function lsUsed(){
+    var n = 0;
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k !== KEY) n += k.length + (localStorage.getItem(k) || "").length; } } catch(e) {}
+    return n;
+  }
+  function stvFinish(list, other, err, fatal){
+    if (isActive()) { stvMsg("Finalize a atividade em andamento antes de trazer arquivos.", true); return; }
+    var have = Object.create(null), dup = 0, fresh = [];
+    trips.forEach(function(r){ have[r.id] = true; });
+    list.forEach(function(t){
+      var c = cleanTrip(t);
+      if (!c) { err++; return; }
+      if (have[c.id] || trips.some(function(r){ return stvSame(r, c); }) || fresh.some(function(r){ return stvSame(r, c); })) { dup++; return; }
+      have[c.id] = true; fresh.push(c);
+    });
+    /* espaço: o navegador dá uns 5 MB; deixa folga para o rascunho de uma atividade ao vivo */
+    fresh.sort(function(a, b){ return b.ts - a.ts; });
+    var budget = 5100000 - 200000 - lsUsed() - JSON.stringify(trips).length, take = 0, size = 0;
+    for (var i = 0; i < fresh.length; i++) { var s = JSON.stringify(fresh[i]).length + 1; if (size + s > budget) break; size += s; take++; }
+    var old = trips.slice(), ok = false;
+    while (take > 0) {
+      trips = old.concat(fresh.slice(0, take));
+      if (persist()) { ok = true; break; }
+      take = Math.floor(take * 0.8);
+    }
+    if (!ok) { trips = old; take = 0; if (fresh.length) persist(); }
+    var left = fresh.length - take;
+    renderStats();
+    function pl(n, one, many){ return n + " " + (n === 1 ? one : many); }
+    var parts = [pl(take, "atividade importada", "atividades importadas")];
+    if (dup) parts.push(pl(dup, "já estava no app", "já estavam no app"));
+    if (other) parts.push(other + " de outros esportes " + (other === 1 ? "ignorada" : "ignoradas"));
+    if (err) parts.push(err + " com erro");
+    var t = parts.join(", ") + ".";
+    if (left) t += " " + (take ? pl(left, "atividade mais antiga ficou de fora", "atividades mais antigas ficaram de fora") : pl(left, "atividade ficou de fora", "atividades ficaram de fora")) + " por falta de espaço no celular.";
+    if (fatal) t = fatal + (take || dup ? " " + t : "");
+    stvMsg(t, !!fatal || (!take && !dup && (err > 0 || left > 0)));
   }
 
   /* ---------- ajustes ---------- */
@@ -3157,6 +3646,15 @@ body.sun.active .controls{border-top:2px solid var(--line2);box-shadow:none}
     var f = $("impFile").files && $("impFile").files[0];
     if (f) importJson(f);
     $("impFile").value = "";
+  });
+  $("stvBtn").addEventListener("click", function(){
+    if (isActive()) { stvMsg("Finalize a atividade em andamento antes de trazer arquivos.", true); return; }
+    $("stvFile").click();
+  });
+  $("stvFile").addEventListener("change", function(){
+    var fs = Array.prototype.slice.call($("stvFile").files || []);
+    $("stvFile").value = "";
+    if (fs.length) importStrava(fs);
   });
   bindGoal("gwIn", "goalWeek"); bindGoal("gmIn", "goalMonth");
   /* apagar tudo: dois toques, como o Finalizar */
