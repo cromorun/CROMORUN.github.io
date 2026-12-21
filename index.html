@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RBVdeQw4Q0N3sLXpgFJdmBBYQFzMg5BSxD4qEWqQ/co=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-whdalIGWsZBQYAgpp6xfaO0HtiKnQeXJUppuveKTVeo=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LkqNgadkMfE+xmNPZ3odn4cX8X+nHq4Pho7PrLsBKPc=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-QteAB0Po4tRMuYE/B3gmVtgYsTRVRJOJcNzGswjqgW0=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -904,6 +904,85 @@ body.sun .resbadges li{border:1.5px solid #8796A3}
 body.sun.active .controls{background:var(--bg)}
 @media (orientation:landscape) and (max-height:500px){body.sun.active .controls{border-left:2px solid var(--line2);border-top:0;background:#FFFFFF}}
 @media (forced-colors:active){.heat,.season,.race-top,.retrocard,.mm,.mmi,#storeWarn{border:1px solid CanvasText}}
+/* temas de época: decoração desenhada no cabeçalho (só transform/opacity, ~15 s e depois parada) */
+body.season-reveillon{--sa:#F2C14E;--sb:#E8EEF3;--sc:#FFE6A8;--sd:#B9C4CF}
+body.season-pascoa{--sa:#FF9EB8;--sb:#9EE6C8;--sc:#C7B3FF;--sd:#C68B5E}
+body.season-criancas{--sa:#FF5468;--sb:#FFD23F;--sc:#1FB8F2;--sd:#3DD68C}
+body.sun.season-reveillon{--sa:#8A6300;--sb:#4A5A68;--sc:#8A6300;--sd:#4A5A68}
+body.sun.season-pascoa{--sa:#A8315A;--sb:#1C7A55;--sc:#5B3DB0;--sd:#7A4A2A}
+body.sun.season-criancas{--sa:#B3122A;--sb:#8A6300;--sc:#00609A;--sd:#1C7A43}
+body.season-carnaval .seasonorn svg,body.season-reveillon .seasonorn svg,body.season-junina .seasonorn svg{width:20px;height:20px}
+body.season-carnaval .seasonorn{top:-14px}
+body[class*="season-"] header{position:relative}
+body[class*="season-"] .emblem{position:relative;z-index:1}
+.szdeco{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;--wire:rgba(200,215,228,.5);--snow:#EAF4FF}
+body.sun .szdeco{--wire:#6B7C8A;--snow:#7E9AB2}
+.szdeco *{pointer-events:none}
+.szrail{position:absolute;left:0;top:0;overflow:visible}
+.szwire{fill:none;stroke:var(--wire);stroke-width:1;stroke-linecap:round}
+.sz-junina .szwire{stroke:#C9A25A;stroke-width:.8}
+body.sun .sz-junina .szwire{stroke:#8A6A2E}
+.szglow{opacity:.5;filter:blur(2.2px)}
+.sz-reveillon .szglow{opacity:.35}
+body.sun .szglow{opacity:.22}
+body.sun .szbulb{stroke:rgba(10,22,32,.35);stroke-width:.5}
+body.sun .sz-reveillon .szbulb{stroke:#8A6300}
+.szstr{fill:none;stroke-width:2.2;stroke-linecap:round}
+.szcurl{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.szcurl,.szflag,.szegg{transform-box:fill-box;transform-origin:50% 0}
+.szegg{transform-origin:50% 100%}
+body.sun .szflag{stroke:rgba(10,22,32,.3);stroke-width:.4}
+body.sun .szegg path:first-child{stroke:rgba(10,22,32,.35);stroke-width:.5}
+.szhead{position:absolute;z-index:2;line-height:0;transform:translate(-50%,-78%) rotate(-14deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.szhead svg{display:block;overflow:visible}
+.szh-natal{transform:translate(-56%,-70%) rotate(-10deg)}
+.szh-reveillon{transform:translate(-50%,-80%) rotate(-20deg)}
+.szh-carnaval{transform:translate(-52%,-84%) rotate(-12deg)}
+.szh-pascoa{z-index:0;transform:translate(-50%,-80%) rotate(-6deg);filter:none}
+.szh-junina{transform:translate(-50%,-66%) rotate(-8deg)}
+body.sun .szhead{filter:drop-shadow(0 1px 1px rgba(10,22,32,.25))}
+.szballoons{transform:none;filter:none;margin:-30px 0 0 -17px;z-index:2}
+.szbal{transform-box:fill-box;transform-origin:50% 100%}
+.szp,.szfw{position:absolute;display:none;opacity:0;z-index:3;will-change:transform,opacity}
+.szp{width:7px;height:7px;line-height:0;color:var(--snow)}
+.szp svg{width:100%;height:100%;display:block;overflow:visible}
+.szdot{width:3.5px;height:3.5px;border-radius:50%;background:var(--snow)}
+.szgold{background:#FFE6A8;width:3px;height:3px}
+.szspark{color:#F2C14E;width:6px;height:6px}
+body.sun .szspark{color:#B08000}
+body.sun .szgold{background:#B08000}
+.szconf{width:3px;height:5.5px;border-radius:.6px}
+.szconf.round{width:4px;height:4px;border-radius:50%}
+.szconf.c0{background:#FF2E94}.szconf.c1{background:#FFD23F}.szconf.c2{background:#1FB8F2}.szconf.c3{background:#B66BFF}.szconf.c4{background:#3DD68C}
+.szpet{width:4px;height:5.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.szpet.p0{background:#FFB3C7}.szpet.p1{background:#9EE6C8}.szpet.p2{background:#C7B3FF}
+.szfw{width:30px;height:30px;margin:-15px 0 0 -15px;line-height:0}
+.szfw svg{width:100%;height:100%;display:block;overflow:visible}
+body.sun .szfw svg{filter:drop-shadow(0 0 .6px rgba(10,22,32,.7))}
+.szdeco.play .szp,.szdeco.play .szfw{display:block}
+.szdeco.play .szp{animation:szFall 5s linear 0s 2 both}
+.szdeco.play .szconf,.szdeco.play .szpet{animation-name:szFallR}
+.szdeco.play .szfw{animation:szBurst 2.2s cubic-bezier(.2,.7,.3,1) 0s 6 both}
+.szdeco.play .szglow{animation:szTw 1.6s ease-in-out 0s 9 alternate both}
+.szdeco.play .szcurl{animation:szSway 1.4s ease-in-out 0s 10 alternate both}
+.szdeco.play .szflag{animation:szFlag 1.1s ease-in-out 0s 12 alternate both}
+.szdeco.play .szegg{animation:szWob 1.8s ease-in-out 0s 8 alternate both}
+.szdeco.play .szbal{animation:szBob 2.2s ease-in-out 0s 6 alternate both}
+.szdeco.play .szbal:nth-child(2){animation-delay:.5s}.szdeco.play .szbal:nth-child(3){animation-delay:1s}
+@keyframes szFall{0%{opacity:0;transform:translate(0,0)}12%{opacity:.95}75%{opacity:.8}100%{opacity:0;transform:translate(var(--fx),var(--fy))}}
+@keyframes szFallR{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}75%{opacity:.9}100%{opacity:0;transform:translate(var(--fx),var(--fy)) rotate(var(--r))}}
+@keyframes szBurst{0%{opacity:0;transform:scale(.15)}15%{opacity:1}65%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes szTw{0%{opacity:.15}100%{opacity:.85}}
+body.sun .szdeco.play .szglow{animation-name:szTwS}
+@keyframes szTwS{0%{opacity:.05}100%{opacity:.4}}
+@keyframes szSway{0%{transform:rotate(-14deg)}100%{transform:rotate(14deg)}}
+@keyframes szFlag{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg)}}
+@keyframes szWob{0%{transform:rotate(-7deg)}100%{transform:rotate(7deg)}}
+@keyframes szBob{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-2.5px) rotate(3deg)}}
+body.active .szdeco{display:none}
+@media (prefers-reduced-motion:reduce){.szdeco .szp,.szdeco .szfw{display:none!important}.szdeco *{animation:none!important}}
+@media (forced-colors:active){.szdeco{display:none}}
+@media print{.szdeco{display:none}}
 </style>
 </head>
 <body data-tab="run">
@@ -1147,7 +1226,7 @@ body.sun.active .controls{background:var(--bg)}
     <div class="sunbox group">
       <label class="check"><input type="checkbox" id="sunOn"> Modo sol (tela clara, mais fácil de ler no sol forte)</label>
       <label>Usar o modo sol<select id="sunWhen"><option value="always">Sempre</option><option value="run">Só durante a atividade</option></select></label>
-      <label class="check"><input type="checkbox" id="thOn"> Temas de datas especiais (Carnaval, Festa Junina, Natal)</label>
+      <label class="check"><input type="checkbox" id="thOn"> Temas de datas especiais (Carnaval, Páscoa, Festa Junina, Natal, Ano Novo)</label>
     </div>
   </section>
   <section aria-label="Tênis" data-tab="perfil">
@@ -5300,30 +5379,196 @@ body.sun.active .controls{background:var(--bg)}
   }
   var SEASON_SVG = {
     natal:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="s1" d="M14 2.5l2.2 8.2 8.3 3.3-8.3 3.3L14 25.5l-2.2-8.2-8.3-3.3 8.3-3.3z"/><circle class="s2" cx="23.5" cy="5" r="1.6"/><circle class="s3" cx="5" cy="23" r="1.2"/></svg>',
-    carnaval:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="sl s1" d="M2.5 21c2.5-5.5 5.5 1.5 8.5-3.5s4.5-9 8-4.5 3.5 4 6.5.5"/><circle class="s2" cx="6.5" cy="7.5" r="2.1"/><rect class="s3" x="19" y="19.5" width="3.6" height="3.6" rx=".7" transform="rotate(25 20.8 21.3)"/><circle class="s3" cx="15.5" cy="5" r="1.5"/><circle class="s2" cx="24" cy="6" r="1.1"/></svg>',
-    junina:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="sl s4" d="M1 6Q14 13 27 6"/><path class="s1" d="M3 6.9l5.2 2 -3.3 6.4z"/><path class="s2" d="M10.2 9.3l5.4.3-3.1 6.6z"/><path class="s3" d="M17.6 9.4l5.2-1.4-1.6 6.9z"/><path class="s5" d="M24.3 7.4l2.6-1.6v6z"/></svg>'
+    reveillon:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="s1" d="M6.2 4h6l-.6 6.4a2.5 2.5 0 0 1-4.8 0z"/><path class="sl s4" d="M9.2 13v9M6.4 22.5h5.6"/><path class="s2" d="M16.4 5.6l5.8-1.6 1.1 6.3a2.5 2.5 0 0 1-4.6 1.3z" /><path class="sl s4" d="M21 12.4l2.3 8.6M20.6 21.7l5.4-1.5"/><circle class="s3" cx="14.3" cy="2.6" r="1.1"/><circle class="s2" cx="11.5" cy="1.6" r=".8"/></svg>',
+    carnaval:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="s5" d="M2.5 11.5c3.5-2.6 7.6-2.4 11.5.4 3.9-2.8 8-3 11.5-.4-.4 5.2-3.2 8-6.8 8-2.2 0-3.6-1.4-4.7-3-1.1 1.6-2.5 3-4.7 3-3.6 0-6.4-2.8-6.8-8z"/><ellipse cx="8.6" cy="14" rx="2.2" ry="1.5" fill="var(--bg)"/><ellipse cx="19.4" cy="14" rx="2.2" ry="1.5" fill="var(--bg)"/><path class="s1" d="M21.5 10.2c.6-3.4 2.6-6.2 5.2-7.7-.5 3-1.8 5.8-3.6 8.2z"/><path class="s2" d="M23.6 10.9c1.4-2.6 3-3.8 4.2-4-.4 1.8-1.6 3.6-3.2 4.7z"/></svg>',
+    pascoa:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="s1" d="M14 3c4.6 0 8 6.6 8 12.4 0 5.4-3.6 9.1-8 9.1s-8-3.7-8-9.1C6 9.6 9.4 3 14 3z"/><path class="sl s4" d="M6.5 13.3l2.5-2.2 2.5 2.2 2.5-2.2 2.5 2.2 2.5-2.2 2.5 2.2" style="stroke:var(--bg)"/><circle class="s3" cx="11" cy="19" r="1.4"/><circle class="s2" cx="16.5" cy="18.5" r="1.4"/></svg>',
+    junina:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="s1" d="M14 2.5c1 4 6 6.4 6 12a6 6 0 0 1-12 0c0-3 1.6-4.6 2.8-6.2.4 2 1.2 3 2.2 3.4-.6-3.4.2-6.6 1-9.2z"/><path class="s2" d="M14 11.5c.8 2 3.2 3.2 3.2 5.6a3.2 3.2 0 0 1-6.4 0c0-1.6 1-2.4 1.8-3.4.2 1 .6 1.4 1 1.6-.2-1.4 0-2.6.4-3.8z"/><path class="sl s4" d="M5 25.5l18-4M5 21.5l18 4" style="stroke-width:2.6"/></svg>',
+    criancas:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="sl s4" d="M11 17.5c-.6 3 1.6 4.4.6 8M19 15.5c.4 3.4-1.4 5 .2 9.5"/><ellipse class="s1" cx="10.6" cy="10.6" rx="5.6" ry="6.6"/><ellipse class="s3" cx="18.8" cy="9" rx="4.8" ry="5.8"/><path class="s1" d="M9.8 17.1h1.6l-.8 1.4z"/><path class="s3" d="M18.2 14.7h1.4l-.6 1.2z"/></svg>'
   };
+  var SEASON_ORN = {natal:1, reveillon:1, carnaval:1, junina:1};
   function seasonFor(d){
     var y = d.getFullYear(), mo = d.getMonth(), day = d.getDate();
-    if (mo === 11 && day >= 20 && day <= 25) return {id:"natal", name:"Natal", line:"Corrida de Natal: que tal um trote leve antes da ceia?"};
-    if ((mo === 11 && day > 25) || (mo === 0 && day === 1)) return {id:"natal", name:"Ano Novo", line:"Fim de ano: feche o ano com uma corrida leve e comece o próximo no ritmo."};
-    if (mo === 5) return {id:"junina", name:"Festa Junina", line:"Arraiá do Cromo: uma corrida leve antes da quadrilha?"};
-    var e = easterOf(y), tue = new Date(y, e.getMonth(), e.getDate() - 47), t0 = new Date(y, tue.getMonth(), tue.getDate() - 4).getTime(), t1 = new Date(y, tue.getMonth(), tue.getDate() + 2).getTime();
-    var now = new Date(y, mo, day).getTime();
-    if (now >= t0 && now < t1) return {id:"carnaval", name:"Carnaval", line:"Corrida do bloco: que tal 5 km antes da folia?"};
+    var now = new Date(y, mo, day).getTime(), DAY = 864e5;
+    if (mo === 11 && day >= 20 && day <= 25) return {id:"natal", name:"Natal", line:
+      day === 25 ? "Feliz Natal! Uma corrida leve para abrir o apetite do almoço?" :
+      day === 24 ? "Véspera de Natal: um trote leve antes da ceia deixa a noite ainda melhor." :
+      "Corrida de Natal: que tal um trote leve antes da ceia?"};
+    if (mo === 11 && day > 25) return {id:"reveillon", name:"Ano Novo", line:
+      day === 31 ? "Dia de São Silvestre! Feche " + y + " correndo e já pense na primeira corrida de " + (y + 1) + "." :
+      "Fim de ano: feche " + y + " com uma corrida leve e chegue a " + (y + 1) + " no ritmo."};
+    if (mo === 0 && day === 1) return {id:"reveillon", name:"Ano Novo", line:"Feliz Ano Novo! Que tal a primeira corrida de " + y + "?"};
+    if (mo === 5) return {id:"junina", name:"Festa Junina", line:"Arraiá do Cromo: 5 km antes da quadrilha?"};
+    if (mo === 9 && day === 12) return {id:"criancas", name:"Dia das Crianças", line:"Dia das Crianças: chame a criançada para uma corrida no parque?"};
+    var e = easterOf(y), es = e.getTime();
+    var tue = new Date(y, e.getMonth(), e.getDate() - 47), t0 = new Date(y, tue.getMonth(), tue.getDate() - 4).getTime(), t1 = new Date(y, tue.getMonth(), tue.getDate() + 2).getTime();
+    if (now >= t0 && now < t1) return {id:"carnaval", name:"Carnaval", line:
+      now >= t1 - DAY ? "Quarta de Cinzas: corrida leve para voltar ao ritmo depois da folia." :
+      "Corrida do bloco: que tal 5 km antes da folia?"};
+    var p0 = new Date(y, e.getMonth(), e.getDate() - 7).getTime(), p1 = new Date(y, e.getMonth(), e.getDate() + 2).getTime();
+    if (now >= p0 && now < p1) return {id:"pascoa", name:"Páscoa", line:
+      now === es ? "Feliz Páscoa! Um trote leve antes do almoço de domingo?" :
+      now > es ? "Depois da Páscoa: uma corrida leve para gastar o chocolate?" :
+      "Semana de Páscoa: guarde energia (e espaço para o chocolate) para uma corrida leve."};
     return null;
   }
-  var seasonCur = "", seasonTimer = null;
+  /* decoração de época: desenhada em SVG no cabeçalho, anima ~15 s e depois fica parada */
+  var SZ_HEAD = {
+    natal:'<svg viewBox="0 0 24 18" width="22" height="16.5" class="szhat"><path d="M20.5 13C20.2 6.5 16.6 2.6 12.3 3c-3.6.4-6.1 2.4-7.8 4.8 2.6-.4 5 .6 6 2.6-.6.9-1.3 1.8-1.7 2.6z" fill="#E0283C"/><path d="M12.3 3c2.4.4 4.6 3.6 5 9.6l3.2.4C20.2 6.5 16.6 2.6 12.3 3z" fill="#A8102A"/><rect x="7.3" y="11.6" width="14.4" height="4.8" rx="2.4" fill="#F7F4EE"/><circle cx="4.4" cy="8" r="2.6" fill="#F7F4EE"/><path d="M8.6 13.2h12" stroke="#D9D3C8" stroke-width=".9" stroke-linecap="round"/></svg>',
+    reveillon:'<svg viewBox="0 0 20 20" width="17" height="17"><path d="M10 2.5 16 17H4z" fill="#F2C14E"/><path d="M8.2 6.9 11.4 5.6l.8 2-5 2.1zM6.4 11.3l6.9-2.8.9 2.1-8.8 3.6zM4.6 15.7l10.7-4.3.8 2-12 4.7z" fill="#E8EEF3"/><path d="M3.4 16.6h13.2" stroke="#C99A2E" stroke-width="2" stroke-linecap="round"/><path d="M10 .2l.9 1.6 1.7.4-1.2 1.2.2 1.8-1.6-.8-1.6.8.2-1.8L7.4 2.2l1.7-.4z" fill="#FFE6A8"/></svg>',
+    carnaval:'<svg viewBox="0 0 20 20" width="16" height="16"><path d="M9 16.5C6 12 3.5 8.5 1.5 3c4 1.6 6.8 5.4 8.6 11.6z" fill="#FF2E94"/><path d="M10 16.5c-.4-5.4.4-10.4 3-15 1.4 5 .4 10.2-1.6 15z" fill="#FFD23F"/><path d="M10.8 16.6c2.2-4.6 4.8-7.6 8.2-9.4-.8 4.2-3.6 7.8-7.2 10z" fill="#1FB8F2"/><rect x="6.4" y="15.4" width="7.8" height="3.2" rx="1.6" fill="#B66BFF"/><circle cx="10.3" cy="17" r="1" fill="#FFE6A8"/></svg>',
+    pascoa:'<svg viewBox="0 0 22 20" width="23" height="21"><g transform="rotate(-24 7 19)"><path d="M7 19.5C4.4 15 4.2 6 6.4 1.6 8.8 6 9.6 15 7.6 19.5z" fill="#F7F4EE" stroke="#8796A3" stroke-width=".7"/><path d="M6.8 16c-1-3.6-1-8 .1-11.2 1 3.2 1 7.6.3 11.2z" fill="#FFB3C7"/></g><g transform="rotate(-6 13 19)"><path d="M13 19.5c-2.6-4.4-2.6-12.6-.3-16.6 2.4 4 2.8 12 .9 16.6z" fill="#F7F4EE" stroke="#8796A3" stroke-width=".7"/><path d="M12.8 16.2c-1-3.4-1-7.4.1-10.2 1 2.8 1 6.8.3 10.2z" fill="#FFB3C7"/></g></svg>',
+    junina:'<svg viewBox="0 0 24 14" width="20" height="12"><ellipse cx="12" cy="10.6" rx="11" ry="2.8" fill="#E2B862" stroke="#9A6A24" stroke-width=".8"/><path d="M6.2 10.2C6.4 4.4 8.6 2 12 2s5.6 2.4 5.8 8.2z" fill="#EDCB7A" stroke="#9A6A24" stroke-width=".8"/><path d="M6.4 8.4c3.6 1 7.6 1 11.2 0l.2 1.8c-3.8 1-7.8 1-11.6 0z" fill="#E0283C"/><rect x="13.2" y="3.8" width="2.8" height="2.6" rx=".4" fill="#1FB8F2" transform="rotate(14 14.6 5.1)"/><path d="M2.4 11.6l1.4-1M20.2 11.8l1.4-1.2M9 12.8l.6-1.2M15 12.8l-.4-1.2" stroke="#9A6A24" stroke-width=".6"/></svg>'
+  };
+  function szRnd(seed){ var s = seed; return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function szQ(p0, c, p2, t){ var u = 1 - t; return [u*u*p0[0] + 2*u*t*c[0] + t*t*p2[0], u*u*p0[1] + 2*u*t*c[1] + t*t*p2[1]]; }
+  function szF(n){ return Math.round(n * 10) / 10; }
+  function szRail(id, L){
+    var W = L.W, y = L.ry, x0 = L.x0, xe = W - 3, hand = L.hand, out = [], i, k;
+    var n = Math.max(2, Math.round((xe - x0) / 46)), w = (xe - x0) / n, sag = 6;
+    var drop = "M" + szF(hand[0]) + " " + szF(hand[1]) + "C" + szF(hand[0] + 4) + " " + szF(hand[1] + (y - hand[1]) * .55) + " " + szF(x0 - 1) + " " + szF(y - 2) + " " + szF(x0) + " " + szF(y);
+    var path = drop, segs = [];
+    for (i = 0; i < n; i++) {
+      var a = [x0 + i*w, y], b = [x0 + (i + 1)*w, y], c = [x0 + (i + .5)*w, y + sag*2];
+      segs.push([a, c, b]); path += "Q" + szF(c[0]) + " " + szF(c[1]) + " " + szF(b[0]) + " " + szF(b[1]);
+    }
+    var wire = '<path class="szwire" d="' + path + '"/>';
+    if (id === "natal" || id === "reveillon") {
+      var cols = id === "natal" ? ["#FF4B5C", "#FFC83D", "#3DD68C", "#4FC3F7"] : ["#F2C14E", "#E8EEF3", "#FFE6A8", "#C9D3DC"];
+      var pts = [], j = 0;
+      if (y - hand[1] > 30) pts.push([hand[0] + 4.4, hand[1] + (y - hand[1]) * .5]);
+      segs.forEach(function(s){ pts.push(szQ(s[0], s[1], s[2], .3)); pts.push(szQ(s[0], s[1], s[2], .7)); });
+      out.push(wire);
+      pts.forEach(function(p){
+        var col = cols[j % cols.length], d = (j * .37 % 1.6).toFixed(2), px = szF(p[0]), py = szF(p[1]);
+        if (id === "natal") out.push('<g class="szb" transform="translate(' + px + ' ' + py + ')"><circle class="szglow" cx="0" cy="5.4" r="5.6" fill="' + col + '" style="animation-delay:' + d + 's"/><rect x="-1.3" y="-.3" width="2.6" height="2.4" rx=".6" fill="#55636E"/><ellipse class="szbulb" cx="0" cy="5.4" rx="2.1" ry="3.2" fill="' + col + '"/><ellipse cx="-.7" cy="4.4" rx=".6" ry="1.1" fill="#fff" opacity=".7"/></g>');
+        else out.push('<g class="szb" transform="translate(' + px + ' ' + py + ')"><circle class="szglow" cx="0" cy="2.6" r="4.6" fill="' + col + '" style="animation-delay:' + d + 's"/>' + (j % 2 ? '<path class="szbulb" d="M0-.6l1 2.2 2.2 1-2.2 1L0 5.8l-1-2.2-2.2-1 2.2-1z" fill="' + col + '"/>' : '<circle class="szbulb" cx="0" cy="2.4" r="2" fill="' + col + '"/><circle cx="-.6" cy="1.8" r=".6" fill="#fff" opacity=".8"/>') + '</g>');
+        j++;
+      });
+    } else if (id === "carnaval") {
+      out.push('<path class="szstr" d="' + path + '" stroke="#FF2E94"/><path class="szstr" d="' + path + '" stroke="#FFD23F" stroke-dasharray="5 5"/>');
+      var cc = ["#1FB8F2", "#B66BFF", "#FFD23F", "#FF2E94"];
+      segs.forEach(function(s, i){
+        [s[0], szQ(s[0], s[1], s[2], .5)].forEach(function(p, m){
+          var d = "M0 0", t;
+          for (t = 1; t <= 12; t++) d += "L" + szF(2.4 * Math.sin(t * .95)) + " " + szF(t * 1.15);
+          out.push('<g transform="translate(' + szF(p[0]) + ' ' + szF(p[1]) + ')"><path class="szcurl" d="' + d + '" stroke="' + cc[(i*2 + m) % 4] + '" style="animation-delay:' + ((i*2 + m) * .23 % 1.2).toFixed(2) + 's"/></g>');
+        });
+      });
+    } else if (id === "junina") {
+      var fc = ["#E0283C", "#FFC83D", "#1FB8F2", "#3DD68C", "#FF2E94", "#FF6A1F"], q = 0;
+      out.push(wire);
+      segs.forEach(function(s){
+        for (k = 0; k < 5; k++) {
+          var p = szQ(s[0], s[1], s[2], .1 + k * .2), px = szF(p[0]), py = szF(p[1]);
+          out.push('<path class="szflag" d="M' + szF(p[0] - 3.4) + " " + py + "h6.6v7.6l-3.3-2.3-3.3 2.3z" + '" fill="' + fc[q % fc.length] + '" style="animation-delay:' + (q * .11 % 1.4).toFixed(2) + 's"/>');
+          q++;
+        }
+      });
+    } else if (id === "pascoa") {
+      var eggs = [["#FFB3C7", "#fff"], ["#9EE6C8", "#5B3DB0"], ["#7A4A2A", "#F2C14E"], ["#C7B3FF", "#fff"], ["#FFE08A", "#FF6A8A"]];
+      var top = L.sy, xs = [], lim = L.W - 8, base = L.x0 + 10, xx;
+      xs = [base, base + 9, base + 18.5];
+      for (xx = base + 56; xx < lim - 8; xx += 52) xs.push(xx);
+      xs.forEach(function(x, i){
+        var h = x + 9 < L.gL ? 11 : Math.min(11, L.gap), ew = h * .76;
+        if (h < 6) return;
+        var e = eggs[i % eggs.length], cx = szF(x + ew/2), rx = szF(ew/2), by = szF(top + .4), hh = szF(h);
+        out.push('<g transform="translate(' + cx + ' ' + by + ')"><g class="szegg" style="animation-delay:' + (i * .3 % 1.8).toFixed(1) + 's"><path d="M0 ' + (-hh) + 'C' + rx + ' ' + (-hh) + ' ' + rx + ' ' + szF(-h*.2) + ' ' + rx + ' ' + szF(-h*.36) + 'C' + rx + ' ' + szF(-h*.08) + ' ' + szF(ew*.3) + ' 0 0 0S' + (-rx) + ' ' + szF(-h*.08) + ' ' + (-rx) + ' ' + szF(-h*.36) + 'C' + (-rx) + ' ' + szF(-h*.2) + ' ' + (-rx) + ' ' + (-hh) + ' 0 ' + (-hh) + 'z" fill="' + e[0] + '"/>' +
+          (i % 5 === 2 ? '<path d="M' + (-rx) + ' ' + szF(-h*.5) + 'h' + szF(ew) + 'v' + szF(h*.16) + 'h' + szF(-ew) + 'z" fill="' + e[1] + '"/>' :
+          '<path d="M' + szF(-ew*.46) + ' ' + szF(-h*.5) + 'l' + szF(ew*.23) + ' ' + szF(-h*.12) + 'l' + szF(ew*.23) + ' ' + szF(h*.12) + 'l' + szF(ew*.23) + ' ' + szF(-h*.12) + 'l' + szF(ew*.23) + ' ' + szF(h*.12) + '" fill="none" stroke="' + e[1] + '" stroke-width=".9" stroke-linejoin="round"/><circle cx="0" cy="' + szF(-h*.24) + '" r=".9" fill="' + e[1] + '"/>') +
+          '<ellipse cx="' + szF(-ew*.18) + '" cy="' + szF(-h*.72) + '" rx=".7" ry="1.3" fill="#fff" opacity=".55"/></g></g>');
+      });
+    }
+    return '<svg class="szrail" width="' + szF(W) + '" height="' + szF(y + 22) + '" viewBox="0 0 ' + szF(W) + ' ' + szF(y + 22) + '" aria-hidden="true">' + out.join("") + "</svg>";
+  }
+  var SZ_P = {
+    natal:{n:9, cls:["szsnow", "szdot"]},
+    reveillon:{n:8, cls:["szspark", "szdot szgold"]},
+    carnaval:{n:11, cls:["szconf c0", "szconf c1", "szconf c2", "szconf c3", "szconf c4 round"]},
+    pascoa:{n:6, cls:["szpet p0", "szpet p1", "szpet p2"]}
+  };
+  var SZ_SNOW = '<svg viewBox="0 0 10 10"><path d="M5 .6v8.8M1.2 2.8l7.6 4.4M1.2 7.2l7.6-4.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>';
+  var SZ_STAR = '<svg viewBox="0 0 10 10"><path d="M5 0l1.3 3.7L10 5 6.3 6.3 5 10 3.7 6.3 0 5l3.7-1.3z" fill="currentColor"/></svg>';
+  function szBurst(c1, c2){
+    var s = '<svg viewBox="-14 -14 28 28">', i;
+    for (i = 0; i < 10; i++) {
+      var a = i * Math.PI / 5, ca = Math.cos(a), sa = Math.sin(a), col = i % 2 ? c2 : c1;
+      s += '<path d="M' + szF(ca*4) + " " + szF(sa*4) + "L" + szF(ca*9.5) + " " + szF(sa*9.5) + '" stroke="' + col + '" stroke-width="1.3" stroke-linecap="round"/><circle cx="' + szF(ca*12) + '" cy="' + szF(sa*12) + '" r="1.1" fill="' + col + '"/>';
+    }
+    return s + "</svg>";
+  }
+  var seasonCur = "", seasonTimer = null, szKey = "", szPlayT = null, szInit = false;
+  function seasonPlay(){
+    var d = document.getElementById("seasonDeco");
+    clearTimeout(szPlayT);
+    if (!d || document.body.classList.contains("active")) return;
+    d.classList.remove("play"); void d.offsetWidth; d.classList.add("play");
+    szPlayT = setTimeout(function(){ d.classList.remove("play"); }, 16000);
+  }
+  function seasonLayout(force){
+    var d = document.getElementById("seasonDeco"), hd = document.querySelector("header"), em = hd && hd.querySelector(".emblem"), st = $("goalStripe");
+    if (!d || !em || !st || document.body.classList.contains("active")) return;
+    var hr = hd.getBoundingClientRect(), er = em.getBoundingClientRect(), sr = st.getBoundingClientRect(), gp = hd.querySelector(".gps"), br = hd.querySelector(".brand");
+    if (!er.width || !hr.width) return;
+    var id = d.getAttribute("data-s");
+    var L = {W:hr.width, ex:er.left - hr.left, ey:er.top - hr.top, ew:er.width, eh:er.height, sy:sr.top - hr.top, sh:sr.height};
+    L.ry = L.sy + L.sh / 2; L.gap = L.sy - hr.height;
+    L.hand = [L.ex + L.ew*.955, L.ey + L.eh*.29]; L.head = [L.ex + L.ew*.83, L.ey + L.eh*.09];
+    L.x0 = L.hand[0] + 6;
+    var bR = br ? br.getBoundingClientRect() : null, gR = gp ? gp.getBoundingClientRect() : null;
+    L.gL = gR && gR.width ? gR.left - hr.left - 4 : L.W;
+    var key = id + [L.W, L.ex, L.ey, L.ew, L.sy, L.gL].map(Math.round).join(",");
+    if (key === szKey && !force) return;
+    szKey = key;
+    var h = "", R = szRnd(7 + id.length * 31), P = SZ_P[id], i;
+    if (id !== "criancas") h += szRail(id, L);
+    if (SZ_HEAD[id]) h += '<span class="szhead szh-' + id + '" style="left:' + szF(L.head[0]) + 'px;top:' + szF(L.head[1]) + 'px">' + SZ_HEAD[id] + "</span>";
+    if (id === "criancas") {
+      var bc = [["#FF5468", -9, -17], ["#FFD23F", -1, -21], ["#1FB8F2", 6, -14]];
+      h += '<span class="szhead szballoons" style="left:' + szF(L.hand[0]) + 'px;top:' + szF(L.hand[1]) + 'px"><svg width="34" height="34" viewBox="-17 -30 34 34">';
+      bc.forEach(function(b, i){ h += '<g class="szbal" style="animation-delay:' + (i*.4) + 's"><path d="M0 0Q' + (b[1]*.3) + " " + (b[2]*.5) + " " + b[1] + " " + (b[2] + 5) + '" fill="none" stroke="#8796A3" stroke-width=".7"/><ellipse cx="' + b[1] + '" cy="' + b[2] + '" rx="4" ry="5" fill="' + b[0] + '"/><path d="M' + (b[1] - .9) + " " + (b[2] + 5.4) + "h1.8l-.9-1.2z" + '" fill="' + b[0] + '"/><ellipse cx="' + (b[1] - 1.4) + '" cy="' + (b[2] - 2) + '" rx="1" ry="1.6" fill="#fff" opacity=".5"/></g>'; });
+      h += "</svg></span>";
+    }
+    if (id === "reveillon") {
+      var bx = bR ? bR.left - hr.left : L.ex + L.ew + 8, bw = bR ? bR.width : 120;
+      [[bx + bw*.2, L.ey - 3, "#F2C14E", "#FFE6A8", 0], [bx + bw*.72, L.ey - 1, "#E8EEF3", "#F2C14E", .9], [L.ex + L.ew*.28, L.ey - 5, "#FFE6A8", "#C9D3DC", 1.7]].forEach(function(f){
+        h += '<span class="szfw" style="left:' + szF(f[0]) + "px;top:" + szF(f[1]) + "px;animation-delay:" + f[4] + 's">' + szBurst(f[2], f[3]) + "</span>";
+      });
+    }
+    if (P) {
+      var x1 = L.ex + 4, x2 = Math.min(L.W - 12, L.ex + L.ew + (bR ? bR.width : 140) + 10);
+      for (i = 0; i < P.n; i++) {
+        var px = x1 + (x2 - x1) * ((i + R() * .8) / P.n), py = L.ey - 4 + R() * L.eh * .5, fy = L.ry + 26 - py;
+        var cl = P.cls[i % P.cls.length], inner = /szsnow/.test(cl) ? SZ_SNOW : /szspark/.test(cl) ? SZ_STAR : "";
+        h += '<span class="szp ' + cl + '" style="left:' + szF(px) + "px;top:" + szF(py) + "px;--fy:" + szF(fy) + "px;--fx:" + szF((R() - .5) * 22) + "px;--r:" + Math.round((R() - .5) * 720) + "deg;animation-duration:" + (4 + R() * 1.5).toFixed(2) + "s;animation-delay:" + (R() * 4.5).toFixed(2) + 's">' + inner + "</span>";
+      }
+    }
+    d.innerHTML = h;
+  }
   function seasonApply(){
-    var s = settings.themes !== false ? seasonFor(new Date()) : null, id = s ? s.id + "|" + s.name : "";
+    var s = settings.themes !== false ? seasonFor(new Date()) : null, id = s ? s.id + "|" + s.line : "";
     if (!seasonTimer) seasonTimer = setInterval(seasonApply, 600000);
+    if (!szInit) {
+      szInit = true;
+      document.addEventListener("visibilitychange", function(){ if (!document.hidden && document.getElementById("seasonDeco")) { seasonLayout(); seasonPlay(); } });
+      var rl = function(){ if (document.getElementById("seasonDeco")) seasonLayout(); };
+      window.addEventListener("resize", rl);
+      try { new ResizeObserver(rl).observe(document.querySelector("header")); } catch(e) {}
+      try { new MutationObserver(function(){ if (!document.body.classList.contains("active")) rl(); }).observe(document.body, {attributes:true, attributeFilter:["class"]}); } catch(e) {}
+    }
     if (id === seasonCur) return;
     seasonCur = id;
-    var body = document.body, line = $("seasonLine"), bw = document.querySelector("header .brandwrap"), orn = document.getElementById("seasonOrn");
-    ["natal", "carnaval", "junina"].forEach(function(k){ body.classList.toggle("season-" + k, !!s && s.id === k); });
+    var body = document.body, line = $("seasonLine"), bw = document.querySelector("header .brandwrap"), orn = document.getElementById("seasonOrn"), hd = document.querySelector("header"), dc = document.getElementById("seasonDeco");
+    ["natal", "reveillon", "carnaval", "pascoa", "junina", "criancas"].forEach(function(k){ body.classList.toggle("season-" + k, !!s && s.id === k); });
     if (orn) orn.remove();
+    if (dc) dc.remove();
+    szKey = "";
     if (!s) { if (line) { line.hidden = true; line.textContent = ""; } return; }
-    if (bw) { orn = document.createElement("span"); orn.id = "seasonOrn"; orn.className = "seasonorn"; orn.innerHTML = SEASON_SVG[s.id]; bw.appendChild(orn); }
+    if (bw && SEASON_ORN[s.id]) { orn = document.createElement("span"); orn.id = "seasonOrn"; orn.className = "seasonorn"; orn.innerHTML = SEASON_SVG[s.id]; bw.appendChild(orn); }
+    if (hd) {
+      dc = document.createElement("div"); dc.id = "seasonDeco"; dc.className = "szdeco sz-" + s.id; dc.setAttribute("aria-hidden", "true"); dc.setAttribute("data-s", s.id);
+      hd.appendChild(dc); seasonLayout(true); seasonPlay();
+    }
     if (line) {
       line.innerHTML = SEASON_SVG[s.id];
       var tx = document.createElement("span"); tx.textContent = s.line; line.appendChild(tx);
