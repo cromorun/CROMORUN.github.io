@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lz/5Pk4zR5IKumyOVDoJMdh78wD5nG9kx9ACbE6eTiY=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Q7KvHmRW3MuM0DgN6Nqrt3nKx+rx4fghDMspcOyL+6o=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1vUHdC4MN51B1FXqrdxtDs/rG9IEMDecHqsC/w48jrs=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Q7KvHmRW3MuM0DgN6Nqrt3nKx+rx4fghDMspcOyL+6o=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1990,6 +1990,8 @@ body.sun.active .controls{border-top:2px solid var(--line2);box-shadow:none}
     if (!/^(run|hist|prog|perfil)$/.test(t)) t = "run";
     if (document.body.getAttribute("data-tab") === t) return;
     document.body.setAttribute("data-tab", t);
+    /* a janela de compartilhar pertence à aba onde foi aberta: fecha ao trocar de aba */
+    if (!$("shareBox").hidden) closeShare();
     document.querySelectorAll("#tabbar button").forEach(function(b){
       if (b.getAttribute("data-go") === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
