@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nDp4IEQO6B+CoLF1ni7sYLpXAappvgABk9BzE6Ia9Cs=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-3xVpZR2OvsG5sJt9HiXVYbUTEvacYMaVv4hIi0focfw=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lz/5Pk4zR5IKumyOVDoJMdh78wD5nG9kx9ACbE6eTiY=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Q7KvHmRW3MuM0DgN6Nqrt3nKx+rx4fghDMspcOyL+6o=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -335,6 +335,152 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
 .weekmini b{font:700 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
 .weekmini small{color:var(--muted);font-size:13px}
 @media (max-height:700px){body.active .km{font-size:clamp(60px,17vh,100px)}body.active .panel .stat b{font-size:36px}}
+/* v22 visual: faixa cromo da meta semanal, cores por atividade, medalhas cromo */
+body{--act-a:var(--accent);--act-b:var(--hot)}
+body[data-activity="walk"]{--act-a:var(--cool);--act-b:var(--accent)}
+body[data-activity="bike"]{--act-a:var(--pink);--act-b:var(--hot)}
+.stripe{--p:0%;position:relative;height:6px;border-radius:3px;background:var(--surface);overflow:hidden}
+.stripe::before,.stripe::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--cool),var(--accent),var(--hot),var(--pink))}
+.stripe::before{opacity:.2}
+.stripe::after{clip-path:inset(0 calc(100% - var(--p)) 0 0 round 3px);transition:clip-path .6s cubic-bezier(.2,.8,.2,1)}
+.stripe.full::after{background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) -150% 0/50% 100% no-repeat,linear-gradient(90deg,var(--cool),var(--accent),var(--hot),var(--pink));animation:stripeShine 3.2s ease-in-out infinite}
+.stripe.running::after{animation:stripePulse 2s ease-in-out infinite}
+.stripe.full.running::after{animation:stripeShine 3.2s ease-in-out infinite,stripePulse 2s ease-in-out infinite}
+@keyframes stripeShine{0%,55%{background-position:-150% 0,0 0}100%{background-position:250% 0,0 0}}
+@keyframes stripePulse{50%{opacity:.6}}
+.panel.live:not(.paused) .km{background:linear-gradient(90deg,var(--act-a),var(--act-b));background:linear-gradient(90deg in oklch,var(--act-a),var(--act-b));-webkit-background-clip:text;background-clip:text}
+body.active .actlbl{color:var(--act-a)}
+#livePanel .seg button{position:relative}
+#livePanel .seg button::after{content:"";position:absolute;left:30%;right:30%;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--g1),var(--g2));opacity:.75}
+#livePanel .seg button[data-act="run"]{--g1:var(--accent);--g2:var(--hot)}
+#livePanel .seg button[data-act="walk"]{--g1:var(--cool);--g2:var(--accent)}
+#livePanel .seg button[data-act="bike"]{--g1:var(--pink);--g2:var(--hot)}
+#livePanel .seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--g1),var(--g2));background:linear-gradient(135deg in oklch,var(--g1),var(--g2));color:var(--accent-fg);box-shadow:0 6px 18px -8px var(--g2)}
+#livePanel .seg button[aria-pressed="true"]::after{opacity:0}
+ul.list li[data-act]{--g1:var(--accent);--g2:var(--hot)}
+ul.list li[data-act="walk"]{--g1:var(--cool);--g2:var(--accent)}
+ul.list li[data-act="bike"]{--g1:var(--pink);--g2:var(--hot)}
+ul.list li[data-act] .thumb{position:relative;background:radial-gradient(circle at 20% 15%,color-mix(in srgb,var(--g1) 16%,transparent),transparent 70%),var(--bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g1) 40%,transparent)}
+ul.list li[data-act] .thumb::before{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,var(--g1),var(--g2))}
+ul.list li[data-act="run"] .thumb line{stroke:url(#actG-run)}
+ul.list li[data-act="walk"] .thumb line{stroke:url(#actG-walk)}
+ul.list li[data-act="bike"] .thumb line{stroke:url(#actG-bike)}
+.badge .medal{position:relative;width:46px;height:46px;font-size:18px;color:#0B1C2B;border-radius:50%;isolation:isolate;
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.85),rgba(255,255,255,0) 34%),radial-gradient(circle,transparent 58%,rgba(11,28,43,.28) 100%),conic-gradient(from 200deg,#dff6ff,#7fdcff,#eaffc2,#b7ef4a,#ffd9bd,#ff8fc4,#e3d6ff,#7fdcff,#dff6ff);box-shadow:0 0 0 1.5px rgba(255,255,255,.35),0 4px 12px -4px rgba(0,0,0,.7),inset 0 -2px 4px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.badge .medal::before{content:"";position:absolute;inset:6px;border-radius:50%;z-index:-1;border:1.5px solid rgba(11,28,43,.45);background:radial-gradient(circle at 40% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),conic-gradient(from 30deg,#dfe8ef,#9cb0c0,#f7fafc,#8aa0b2,#dfe8ef);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.badge .medal::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.65) 46%,transparent 60%);background-size:250% 100%;background-position:100% 0;transition:background-position .6s;pointer-events:none}
+.badge.on{border-color:color-mix(in srgb,var(--accent) 70%,var(--line));background:linear-gradient(135deg,rgba(166,242,13,.07),rgba(31,184,242,.05) 50%,rgba(255,46,148,.06)),var(--surface)}
+.badge:not(.on) .medal{filter:none;opacity:1;color:var(--muted);background:radial-gradient(circle at 35% 30%,#3b5367,#24394b 70%);box-shadow:inset 0 0 0 1.5px var(--line2),inset 0 -2px 4px rgba(0,0,0,.3)}
+.badge:not(.on) .medal::before{background:none;border:1.5px dashed var(--line2);box-shadow:none}
+.badge:not(.on) .medal::after{display:none}
+.badge.on{cursor:default;-webkit-tap-highlight-color:transparent}
+.badge.on:hover .medal,.badge.on:active .medal{transform:perspective(220px) rotateY(-22deg) rotateX(10deg) scale(1.06);box-shadow:0 0 0 1.5px rgba(255,255,255,.5),6px 8px 16px -6px rgba(0,0,0,.8),inset 0 -2px 4px rgba(0,0,0,.25)}
+.badge.on:hover .medal::after,.badge.on:active .medal::after{background-position:0 0}
+@media (prefers-reduced-motion:reduce){.badge.on:hover .medal,.badge.on:active .medal{transform:none}.stripe::after{animation:none!important}}
+@media (forced-colors:active){.stripe::before{background:CanvasText;opacity:.3}.stripe::after{background:Highlight}#livePanel .seg button[aria-pressed="true"]{background:Highlight;color:HighlightText}}
+/* v22: histórico em cartões compactos + menu "Mais opções"; modo corrida em tela cheia; modo sol */
+#history{gap:10px}
+#history li,#history li.has-thumb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:10px 10px 10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+#history li.has-thumb{grid-template-columns:60px minmax(0,1fr) auto;gap:2px 12px;padding-left:10px}
+#history li:first-child{border-top:1px solid var(--line)}
+#history .thumb{width:60px;height:60px;border-radius:10px}
+#history .li-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+#history .li-main b{font-size:21px;line-height:1.15}
+#history .hact{font:700 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#history .li-main div{flex:1 0 100%;font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#history .li-main .note{font-size:14px;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#history li .actions,#history li.has-thumb .actions{grid-column:auto;flex-direction:column;flex-wrap:nowrap;gap:0;margin:-6px -4px -6px 0}
+#history li .row,#history li.has-thumb .row{grid-column:1/-1;margin-top:8px!important}
+.hbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--fg);cursor:pointer;padding:0}
+.hbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hbtn.more svg{fill:currentColor;stroke:none}
+.hbtn.share{color:var(--cool)}
+.hbtn:hover,.hbtn[aria-expanded="true"]{background:var(--bg)}
+.hbtn:active{transform:scale(.92)}
+.hbtn:focus-visible,.sh-it:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:520px;max-height:85vh;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--surface);color:var(--fg);box-shadow:0 -20px 60px -20px rgba(0,0,0,.7);overflow:auto}
+dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
+dialog.sheet::backdrop{background:rgba(3,10,16,.6)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}}
+.sh-box{display:flex;flex-direction:column;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.sh-box::before{content:"";align-self:center;width:40px;height:4px;border-radius:2px;background:var(--line2);margin-bottom:12px}
+.sh-hd{padding:0 4px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.sh-hd h2{margin:0 0 4px;font:italic 800 22px/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--fg)}
+.sh-hd p{margin:0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.sh-it{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:12px;background:transparent;color:var(--fg);font:600 16px var(--body);text-align:left;cursor:pointer}
+.sh-it small{font:400 13px var(--body);color:var(--muted);overflow-wrap:anywhere}
+.sh-it:hover{background:var(--bg)}
+.sh-it.bad{color:var(--bad)}
+.sh-it.bad.armed{background:var(--bad);color:var(--accent-fg);margin-top:4px}
+.sh-it.bad.armed small{color:inherit}
+.sh-it.cancel{align-items:center;margin-top:6px;border:1px solid var(--line2)}
+
+/* modo corrida: tela focada enquanto a atividade está em andamento */
+body.active .wrap{gap:12px;min-height:calc(100vh - 120px - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 120px - env(safe-area-inset-bottom,0px))}
+body.active{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+body.active #sumBox,body.active #obBox,body.active #resBox,body.active #draftBox,body.active #shareBox{display:none!important}
+body.active .stripe{margin-top:-4px}
+body.active #livePanel{animation:none;transform:none;flex:1 1 auto;background:none;border:0;box-shadow:none;padding:4px 0 0;gap:12px}
+body.active #livePanel .readout{margin-top:4px}
+body.active .km{font-size:clamp(96px,32vw,150px);letter-spacing:-.03em}
+body.active .unit{margin-top:2px}
+body.active .stats{border-top:2px solid var(--line);padding-top:12px}
+body.active .panel .stat b{font-size:clamp(36px,11vw,50px)}
+body.active #route{flex:1 1 200px;height:auto;min-height:150px;border-radius:16px;border:1px solid var(--line)}
+body.active #livePanel .msg{text-align:center;font-size:13px}
+@media (max-width:480px){body.active .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}body.active header{flex-wrap:nowrap}body.active .gps{min-width:0}}
+body.active .splits{max-height:84px}
+body.active .controls{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;gap:12px;background:var(--bg);box-shadow:0 -18px 18px -6px var(--bg);padding:12px max(16px,env(safe-area-inset-right,0px),calc((100vw - 520px)/2)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px),calc((100vw - 520px)/2))}
+body.active .controls .btn{min-height:76px;font-size:21px;font-weight:800;border-radius:18px}
+body.active .controls .btn[data-role="fin"]{flex:0 0 38%;border-width:2px}
+body.active section[aria-label="Música"]{order:2;padding:8px 10px;gap:0;border-radius:12px}
+body.active section[aria-label="Música"] .music,body.active .addpl,body.active #musicTip{display:none}
+body.active #myLists{margin:0;flex-wrap:nowrap;overflow-x:auto}
+body.active .chips .mine button{display:none}
+body.active .chips .mine{flex:none}
+body.active .chips .mine a{padding:8px 14px;max-width:60vw}
+body.active section[aria-label="Música"]{padding:6px;background:none;border:0}
+body.active section[aria-label="Música"]:has(#myLists:empty){display:none}
+@media (max-height:700px){
+  body.active .wrap{gap:8px}
+  body.active .km{font-size:clamp(72px,16vh,110px)}
+  body.active .panel .stat b{font-size:34px}
+  body.active .stats{padding-top:8px}
+  body.active #livePanel{gap:8px}
+  body.active #route{min-height:96px;flex-basis:120px}
+  body.active .splits{display:none}
+  body.active .controls .btn{min-height:64px}
+  body.active{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  body.active .wrap{min-height:calc(100vh - 104px - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 104px - env(safe-area-inset-bottom,0px))}
+}
+
+/* modo sol: fundo claro, texto quase preto, bordas fortes (contraste AA) */
+body.sun{--bg:#FFFFFF;--surface:#F0F3F6;--fg:#0A1620;--muted:#34495A;--line:#6B7C8A;--line2:#1E2D38;--accent:#2E6A00;--accent-fg:#FFFFFF;--cool:#00609A;--hot:#A33A00;--pink:#AD005B;--ok:#2E6A00;--warn:#A33A00;--bad:#B0003C;color-scheme:light}
+html:has(body.sun){background:#FFFFFF}
+body.sun .panel,body.sun .banner,body.sun .result,body.sun details,body.sun .rec,body.sun #history li,body.sun .chal .ch{border-width:2px}
+body.sun .panel.live{background:var(--surface);box-shadow:none;border-color:var(--line2)}
+body.sun .panel.live .km,body.sun .resbig b{background:none;color:var(--fg);-webkit-text-fill-color:var(--fg)}
+body.sun .route,body.sun .thumb{--bg:#0B1C2B;--line:#203A50;--muted:#B5C7D6;--accent:#A6F20D;--cool:#1FB8F2}
+body.sun .emblem{border-radius:8px}
+body.sun .tabbar{background:rgba(255,255,255,.98);border-top:2px solid var(--line2)}
+body.sun .gps{border:2px solid var(--line2);color:var(--fg)}
+body.sun input[type=checkbox]{background:var(--line)}
+body.sun input[type=checkbox]::after{background:#FFFFFF}
+body.sun input[type=checkbox]:checked{background:var(--accent)}
+body.sun .chart .bar-day{fill:var(--cool)}
+body.sun .chart .bar-today{fill:var(--accent)}
+body.sun .btn{border-width:2px}
+body.sun .btn.primary.go{box-shadow:none}
+body.sun .weekdots .ball i{background:linear-gradient(135deg,#00609A,#2E6A00)}
+body.sun .badge:not(.on) .medal{background:radial-gradient(circle at 35% 30%,#FFFFFF,#D5DEE6 70%)}
+body.sun dialog.sheet{border-top:2px solid var(--line2)}
+body.sun dialog.sheet::backdrop{background:rgba(10,22,32,.45)}
+body.sun.active .controls{border-top:2px solid var(--line2);box-shadow:none}
+.sunbox{display:flex;flex-direction:column;gap:10px}
+.sunbox select:disabled{opacity:.55}
+/* compartilhar: escolha do estilo da imagem (Neon, Pôster, Recibo) */
+#shareBox .seg.styles{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+#shareBox .seg.styles button{min-height:44px;padding:10px 2px}
 </style>
 </head>
 <body data-tab="run">
@@ -348,7 +494,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     </div>
     <div class="gps"><span class="dot" id="gpsDot"></span><span id="gpsText">Pronto para iniciar</span><span class="sr" id="gpsSr" role="status"></span></div>
   </header>
-  <div class="stripe" aria-hidden="true"></div>
+  <div class="stripe" id="goalStripe" role="progressbar" aria-label="Meta da semana" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 
   <section class="banner" id="draftBox" hidden data-tab="run" aria-label="Atividade não salva">
     <h2>Atividade não salva</h2>
@@ -390,6 +536,11 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     <div class="seg" role="group" aria-label="Formato da imagem">
       <button type="button" data-fmt="story" aria-pressed="true">Story</button>
       <button type="button" data-fmt="post" aria-pressed="false">Post</button>
+    </div>
+    <div class="seg styles" role="group" aria-label="Estilo da imagem">
+      <button type="button" data-style="neon" aria-pressed="true">Neon</button>
+      <button type="button" data-style="poster" aria-pressed="false">Pôster</button>
+      <button type="button" data-style="receipt" aria-pressed="false">Recibo</button>
     </div>
     <label class="check"><input type="checkbox" id="shareHide" checked> Esconder início e fim do percurso</label>
     <p class="msg">Protege o lugar de onde você saiu, que costuma ser a sua casa.</p>
@@ -549,6 +700,13 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     <div class="badges" id="badges"></div>
   </section>
 
+  <section aria-label="Tela" data-tab="perfil">
+    <h2>Tela</h2>
+    <div class="sunbox">
+      <label class="check"><input type="checkbox" id="sunOn"> Modo sol (tela clara, mais fácil de ler no sol forte)</label>
+      <label>Usar o modo sol<select id="sunWhen"><option value="always">Sempre</option><option value="run">Só durante a atividade</option></select></label>
+    </div>
+  </section>
   <section aria-label="Tênis" data-tab="perfil">
     <h2>Tênis</h2>
     <ul class="list" id="shoes"></ul>
@@ -620,7 +778,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
   /* precisa vir antes da leitura dos ajustes: cleanPl usa esta lista */
   var MUSIC_HOSTS = ["open.spotify.com", "music.youtube.com", "www.youtube.com", "youtube.com", "youtu.be", "www.deezer.com", "deezer.com", "link.deezer.com", "music.apple.com", "soundcloud.com", "on.soundcloud.com", "tidal.com", "listen.tidal.com", "music.amazon.com", "music.amazon.com.br", "spotify.link", "m.youtube.com"];
   var settings = {voice:false, countdown:true, autoPause:false, targetPace:0,
-    interval:{on:false, runSec:60, walkSec:120, rounds:6, warm:0, cool:0}, weight:0, shoes:[], shoe:null, playlists:[], goalWeek:10, goalMonth:40, plan:{on:false, week:1, session:1}, lastAct:"run", lastBackup:0};
+    interval:{on:false, runSec:60, walkSec:120, rounds:6, warm:0, cool:0}, weight:0, shoes:[], shoe:null, playlists:[], goalWeek:10, goalMonth:40, plan:{on:false, week:1, session:1}, lastAct:"run", lastBackup:0, sun:false, sunRun:false};
   /* valida os ajustes vindos do aparelho ou de um backup; com merge, junta tênis e playlists em vez de trocar */
   function applySettings(sv, merge){
     if (!sv || typeof sv !== "object") return;
@@ -629,6 +787,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
       if (typeof sv.countdown === "boolean") settings.countdown = sv.countdown;
       if (typeof sv.autoPause === "boolean") settings.autoPause = sv.autoPause;
       if (sv.targetPace >= 120 && sv.targetPace <= 1200) settings.targetPace = +sv.targetPace;
+      if (sv.shareStyle === "neon" || sv.shareStyle === "poster" || sv.shareStyle === "receipt") settings.shareStyle = sv.shareStyle;
       if (sv.interval) {
         var iv = sv.interval;
         if (typeof iv.on === "boolean") settings.interval.on = iv.on;
@@ -664,6 +823,8 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
       if (typeof sv.shoe === "string") settings.shoe = shoeMap[sv.shoe.slice(0, 40)] || sv.shoe.slice(0, 40);
       if (typeof sv.goalWeek === "number" && sv.goalWeek > 0 && sv.goalWeek <= 100000) settings.goalWeek = sv.goalWeek;
       if (typeof sv.goalMonth === "number" && sv.goalMonth > 0 && sv.goalMonth <= 100000) settings.goalMonth = sv.goalMonth;
+      if (typeof sv.sun === "boolean") settings.sun = sv.sun;
+      if (typeof sv.sunRun === "boolean") settings.sunRun = sv.sunRun;
       return shoeMap;
     }
   }
@@ -1414,6 +1575,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     document.querySelectorAll("#livePanel .seg button").forEach(function(b){ b.disabled = locked; });
     var pn = $("livePanel"); if (pn) pn.className = "panel" + (st === "running" || st === "auto" ? " live" : "") + (st === "paused" || st === "auto" ? " paused" : "");
     try { document.body.classList[st === "idle" ? "remove" : "add"]("active"); } catch(e) {}
+    applySun();
   }
   function renderLive(){
     if (document.hidden) return;
@@ -1422,6 +1584,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     $("time").textContent = fmtTime(sec);
     $("pace").textContent = paceOrSpeed(km, sec, act);
     $("paceLabel").textContent = act === "bike" ? "Velocidade (km/h)" : "Ritmo (min/km)";
+    stripeUpd();
   }
   var GSTOPS = [[31,184,242],[166,242,13],[255,106,31],[255,46,148]];
   function gradCol(t){
@@ -1990,6 +2153,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     $("tMonth").textContent = fmtKm(s.m,1); $("tAll").textContent = fmtKm(s.a,1);
     renderGoal(s.w, settings.goalWeek, $("gwText"), $("gwBar"));
     renderGoal(s.m, settings.goalMonth, $("gmText"), $("gmBar"));
+    stripeWeek = s.w; stripeUpd();
     renderWeekDots(); renderChallenges(); renderEvo();
     renderChart(); renderHistory(); renderRecords(); renderBadges(); renderShoes(); renderPlan(); renderSug();
   }
@@ -2010,7 +2174,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     var more = $("histMore"), rest = sorted.length - histLimit;
     if (more) { more.hidden = rest <= 0; more.textContent = "Mostrar mais (" + Math.max(0, rest) + (rest === 1 ? " atividade)" : " atividades)"); }
     sorted.slice(0, histLimit).forEach(function(r){
-      var li = document.createElement("li");
+      var li = document.createElement("li"); li.setAttribute("data-act", ACT[r.act] ? r.act : "run");
       if (r.route && r.route.length > 1) {
         li.className = "has-thumb";
         var th = document.createElement("div"); th.className = "thumb";
@@ -2019,62 +2183,24 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
       }
       var main = document.createElement("div"); main.className = "li-main";
       var b = document.createElement("b"); b.textContent = fmtKm(r.km, 2) + " km";
+      var ty = document.createElement("span"); ty.className = "hact"; ty.textContent = ACT[r.act] || "Atividade";
       var d = document.createElement("div");
-      var date = new Date(r.ts).toLocaleDateString("pt-BR", {weekday:"short", day:"numeric", month:"short"});
-      var sp = r.act === "bike" ? paceOrSpeed(r.km, r.sec, r.act) + " km/h" : paceOrSpeed(r.km, r.sec, r.act) + " /km";
-      var txt = (ACT[r.act] || "Atividade") + " · " + date + " · " + fmtTime(r.sec) + " · " + sp;
-      if (r.act !== "bike" && r.sa !== "bike" && r.splits && r.splits.length) txt += " · melhor km " + fmtPaceSec(Math.min.apply(null, r.splits));
-      if (r.cal) txt += " · cerca de " + r.cal + " kcal";
-      var shoe = r.shoe ? shoeById(r.shoe) : null;
-      if (shoe) txt += " · " + shoe.name;
-      d.textContent = txt;
-      main.appendChild(b); main.appendChild(d);
+      d.textContent = histLine(r, true);
+      main.appendChild(b); main.appendChild(ty); main.appendChild(d);
       if (r.note) { var n = document.createElement("div"); n.className = "note"; n.textContent = r.note; main.appendChild(n); }
       li.appendChild(main);
 
+      /* cartão compacto: Compartilhar à vista; GPX, tipo, nota e excluir no menu "Mais opções" */
       var box = document.createElement("div"); box.className = "actions";
-      function link(label, fn){
-        var x = document.createElement("button"); x.type = "button"; x.className = "link"; x.textContent = label;
-        x.setAttribute("aria-label", label + ": atividade de " + fmtKm(r.km, 2) + " km em " + shortDate(r.ts));
-        x.addEventListener("click", fn); box.appendChild(x);
-      }
-      link("Compartilhar", function(){ shareTrip(r); });
-      if (r.route && r.route.length > 1) link("GPX", function(){ exportGpx(r); });
-      link("Mudar tipo", function(){
-        var ks = ["run","walk","bike"], old = {act:r.act, cal:r.cal, shoe:r.shoe, sa:r.sa};
-        r.act = ks[(ks.indexOf(r.act)+1) % 3];
-        /* calorias do novo tipo; pedal não gasta tênis; guarda o tipo da gravação para as parciais */
-        var kc = kcalFor(r.act, r.km, r.sec, settings.weight); if (kc) r.cal = kc; else delete r.cal;
-        if (r.act === "bike") r.shoe = null;
-        if (r.splits && r.splits.length && !r.sa) r.sa = old.act;
-        if (!persist()) { ["act","cal","shoe","sa"].forEach(function(k){ if (old[k] === undefined) delete r[k]; else r[k] = old[k]; }); histMsg("Não foi possível salvar no celular. Libere espaço e tente de novo.", true); }
-        else histMsg("Tipo alterado para " + ACT[r.act] + ".");
-        renderStats();
-      });
-      link(r.note ? "Editar nota" : "Nota", function(){ editingNote = editingNote === r.id ? null : r.id; renderHistory(); });
-      var del = document.createElement("button");
-      del.type = "button"; del.className = "del";
-      del.textContent = pendingDel === r.id ? "Confirmar" : "Excluir";
-      del.setAttribute("aria-label", (pendingDel === r.id ? "Confirmar exclusão" : "Excluir") + ": atividade de " + fmtKm(r.km, 2) + " km em " + shortDate(r.ts));
-      del.addEventListener("click", function(){
-        if (pendingDel === r.id) {
-          if (mono() - pendingAt < 600) return; /* evita excluir com um toque duplo sem querer */
-          var keep = trips;
-          trips = trips.filter(function(x){ return x.id !== r.id; });
-          pendingDel = null;
-          if (!persist()) { trips = keep; histMsg("Não foi possível salvar no celular. Libere espaço e tente de novo.", true); }
-          else {
-            histMsg("Atividade excluída.");
-            if (r.id === lastTripId) { lastTripId = null; $("resBox").hidden = true; $("shareLast").hidden = true; $("noteBox").hidden = true; }
-            if (shareState.r === r) closeShare();
-          }
-          renderStats();
-        } else {
-          pendingDel = r.id; pendingAt = mono(); renderHistory();
-          setTimeout(function(){ if (pendingDel === r.id) { pendingDel = null; renderHistory(); } }, 6000);
-        }
-      });
-      box.appendChild(del);
+      var what = ": atividade de " + fmtKm(r.km, 2) + " km em " + shortDate(r.ts);
+      var shb = document.createElement("button"); shb.type = "button"; shb.className = "hbtn share"; shb.setAttribute("data-share", r.id);
+      shb.setAttribute("aria-label", "Compartilhar" + what);
+      shb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+      var mo = document.createElement("button"); mo.type = "button"; mo.className = "hbtn more"; mo.setAttribute("data-more", r.id);
+      mo.setAttribute("aria-label", "Mais opções" + what); mo.setAttribute("aria-haspopup", "dialog");
+      mo.setAttribute("aria-expanded", sheetTrip === r.id ? "true" : "false");
+      mo.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+      box.appendChild(shb); box.appendChild(mo);
       li.appendChild(box);
 
       if (editingNote === r.id) {
@@ -2092,6 +2218,128 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
       ul.appendChild(li);
     });
   }
+  /* ---------- modo sol: tela clara e de alto contraste para usar no sol forte ---------- */
+  function applySun(){
+    var on = !!settings.sun && (!settings.sunRun || isActive());
+    try { document.body.classList.toggle("sun", on); } catch(e) {}
+    try { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", on ? "#FFFFFF" : "#0B1C2B"); } catch(e) {}
+    var c = $("sunOn"), w = $("sunWhen");
+    if (c) c.checked = !!settings.sun;
+    if (w) { w.value = settings.sunRun ? "run" : "always"; w.disabled = !settings.sun; }
+  }
+  $("sunOn").addEventListener("change", function(){ settings.sun = $("sunOn").checked; saveSettings(); applySun(); });
+  $("sunWhen").addEventListener("change", function(){ settings.sunRun = $("sunWhen").value === "run"; saveSettings(); applySun(); });
+  /* ---------- histórico: linha compacta e menu "Mais opções" (folha que sobe da parte de baixo) ---------- */
+  var sheetTrip = null, sheetEl = null;
+  function tripById(id){ for (var i = 0; i < trips.length; i++) if (trips[i].id === id) return trips[i]; return null; }
+  function histLine(r, short){
+    var dt = new Date(r.ts), date = short ? dt.getDate() + " " + dt.toLocaleDateString("pt-BR", {month:"short"}).replace(".", "") : dt.toLocaleDateString("pt-BR", {weekday:"short", day:"numeric", month:"short"});
+    var sp = r.act === "bike" ? paceOrSpeed(r.km, r.sec, r.act) + " km/h" : paceOrSpeed(r.km, r.sec, r.act) + " /km";
+    return date + " · " + fmtTime(r.sec) + " · " + sp;
+  }
+  function histExtra(r){
+    var x = [];
+    if (r.act !== "bike" && r.sa !== "bike" && r.splits && r.splits.length) x.push("melhor km " + fmtPaceSec(Math.min.apply(null, r.splits)));
+    if (r.cal) x.push("cerca de " + r.cal + " kcal");
+    var shoe = r.shoe ? shoeById(r.shoe) : null;
+    if (shoe) x.push(shoe.name);
+    return x.join(" · ");
+  }
+  function histChangeType(r){
+    var ks = ["run","walk","bike"], old = {act:r.act, cal:r.cal, shoe:r.shoe, sa:r.sa};
+    r.act = ks[(ks.indexOf(r.act)+1) % 3];
+    /* calorias do novo tipo; pedal não gasta tênis; guarda o tipo da gravação para as parciais */
+    var kc = kcalFor(r.act, r.km, r.sec, settings.weight); if (kc) r.cal = kc; else delete r.cal;
+    if (r.act === "bike") r.shoe = null;
+    if (r.splits && r.splits.length && !r.sa) r.sa = old.act;
+    var ok = persist();
+    if (!ok) { ["act","cal","shoe","sa"].forEach(function(k){ if (old[k] === undefined) delete r[k]; else r[k] = old[k]; }); histMsg("Não foi possível salvar no celular. Libere espaço e tente de novo.", true); }
+    else histMsg("Tipo alterado para " + ACT[r.act] + ".");
+    renderStats();
+    return ok;
+  }
+  function histDelete(r){
+    var keep = trips;
+    trips = trips.filter(function(x){ return x.id !== r.id; });
+    pendingDel = null;
+    var ok = persist();
+    if (!ok) { trips = keep; histMsg("Não foi possível salvar no celular. Libere espaço e tente de novo.", true); }
+    else {
+      histMsg("Atividade excluída.");
+      if (r.id === lastTripId) { lastTripId = null; $("resBox").hidden = true; $("shareLast").hidden = true; $("noteBox").hidden = true; }
+      if (shareState.r === r) closeShare();
+    }
+    renderStats();
+    return ok;
+  }
+  function moreBtn(id){ return id ? document.querySelector('#history [data-more="' + String(id).replace(/["\\]/g, "") + '"]') : null; }
+  function sheetItem(cls, label, sub, fn){
+    var bt = document.createElement("button"); bt.type = "button"; bt.className = "sh-it" + (cls ? " " + cls : "");
+    var t = document.createElement("span"); t.textContent = label; bt.appendChild(t);
+    if (sub) { var u = document.createElement("small"); u.textContent = sub; bt.appendChild(u); }
+    bt.addEventListener("click", fn);
+    return bt;
+  }
+  function fillSheet(r){
+    var box = sheetEl.firstChild; box.textContent = "";
+    var hd = document.createElement("div"); hd.className = "sh-hd";
+    var h = document.createElement("h2"); h.id = "sheetHead"; h.textContent = fmtKm(r.km, 2) + " km · " + (ACT[r.act] || "Atividade");
+    var p1 = document.createElement("p"); p1.textContent = histLine(r);
+    hd.appendChild(h); hd.appendChild(p1);
+    var ex = histExtra(r); if (ex) { var p2 = document.createElement("p"); p2.textContent = ex; hd.appendChild(p2); }
+    box.appendChild(hd);
+    var ks = ["run","walk","bike"], nx = ks[(ks.indexOf(r.act)+1) % 3];
+    if (r.route && r.route.length > 1) box.appendChild(sheetItem("", "Salvar GPX", "Arquivo do percurso para outros apps", function(){ closeSheet(); exportGpx(r); }));
+    box.appendChild(sheetItem("", "Mudar tipo", (ACT[r.act] || "Atividade") + " → " + ACT[nx], function(){ if (histChangeType(r)) { fillSheet(r); focusIn(".sh-it.type"); } }));
+    box.lastChild.classList.add("type");
+    box.appendChild(sheetItem("", r.note ? "Editar nota" : "Adicionar nota", r.note || "Clima, sensação, local", function(){
+      closeSheet(true); editingNote = r.id; renderHistory();
+      try { var inp = document.querySelector("#history li .row input"); if (inp) inp.focus(); } catch(e) {}
+    }));
+    var armed = pendingDel === r.id;
+    var del = sheetItem("bad" + (armed ? " armed" : ""), armed ? "Confirmar exclusão" : "Excluir atividade", armed ? "Toque de novo para excluir. Não dá para desfazer." : "", function(){
+      if (pendingDel === r.id) {
+        if (mono() - pendingAt < 600) return; /* evita excluir com um toque duplo sem querer */
+        var all = trips.slice().sort(function(a,b){ return b.ts - a.ts; }), i = all.indexOf(r), nb = all[i+1] || all[i-1];
+        if (histDelete(r)) { closeSheet(true); var f = moreBtn(nb && nb.id); if (f) f.focus(); }
+      } else {
+        pendingDel = r.id; pendingAt = mono(); fillSheet(r); focusIn(".sh-it.bad");
+        setTimeout(function(){ if (pendingDel === r.id) { pendingDel = null; renderHistory(); if (sheetTrip === r.id) fillSheet(r); } }, 6000);
+      }
+    });
+    del.setAttribute("aria-label", (armed ? "Confirmar exclusão" : "Excluir") + ": atividade de " + fmtKm(r.km, 2) + " km em " + shortDate(r.ts));
+    box.appendChild(del);
+    box.appendChild(sheetItem("cancel", "Fechar", "", function(){ closeSheet(); }));
+  }
+  function focusIn(sel){ try { var e = sheetEl.querySelector(sel); if (e) e.focus(); } catch(e) {} }
+  function openSheet(r){
+    if (!sheetEl) {
+      sheetEl = document.createElement("dialog"); sheetEl.className = "sheet"; sheetEl.setAttribute("aria-labelledby", "sheetHead");
+      sheetEl.appendChild(document.createElement("div")); sheetEl.firstChild.className = "sh-box";
+      /* toque fora da folha (no fundo escuro) fecha */
+      sheetEl.addEventListener("click", function(ev){ if (ev.target === sheetEl) closeSheet(); });
+      sheetEl.addEventListener("close", function(){ var id = sheetTrip, keep = sheetEl.getAttribute("data-keep") === "1"; sheetEl.removeAttribute("data-keep"); sheetTrip = null; if (pendingDel === id) pendingDel = null; var mb = moreBtn(id); if (mb) { mb.setAttribute("aria-expanded", "false"); if (!keep) mb.focus(); } });
+      document.body.appendChild(sheetEl);
+    }
+    if (sheetTrip && sheetTrip !== r.id) closeSheet(true);
+    sheetTrip = r.id; fillSheet(r);
+    var mb = moreBtn(r.id); if (mb) mb.setAttribute("aria-expanded", "true");
+    try { if (sheetEl.showModal) sheetEl.showModal(); else sheetEl.setAttribute("open", ""); } catch(e) { sheetEl.setAttribute("open", ""); }
+    focusIn(".sh-it");
+  }
+  /* keep: não devolve o foco ao botão (quando outra ação vai pôr o foco em outro lugar) */
+  function closeSheet(keep){
+    if (!sheetEl || !sheetEl.hasAttribute("open")) return;
+    if (keep) sheetEl.setAttribute("data-keep", "1");
+    try { if (sheetEl.close) sheetEl.close(); else { sheetEl.removeAttribute("open"); sheetEl.dispatchEvent(new Event("close")); } } catch(e) { sheetEl.removeAttribute("open"); }
+  }
+  $("history").addEventListener("click", function(ev){
+    var t = ev.target && ev.target.closest ? ev.target.closest("button[data-share],button[data-more]") : null;
+    if (!t) return;
+    var r = tripById(t.getAttribute("data-share") || t.getAttribute("data-more"));
+    if (!r) return;
+    if (t.hasAttribute("data-share")) shareTrip(r); else openSheet(r);
+  });
   function spUrl(q){ return "https://open.spotify.com/search/" + encodeURIComponent(q) + "/playlists"; }
   function bpmFor(sec){ return sec <= 270 ? 180 : sec <= 330 ? 172 : sec <= 390 ? 165 : sec <= 480 ? 155 : 145; }
   function musicText(){
@@ -2202,159 +2450,455 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     var eg = elevGain(r.route); if (eg >= 10) out.push("Subida: " + eg + " m");
     return out.join("   ·   ");
   }
-  function drawShare(r, fmt, hide){
+  /* cores de cada atividade nas imagens: corrida verde-limão → laranja, caminhada ciano → verde-limão, pedal rosa → laranja */
+  var SHARE_PAL = {run:[[166,242,13],[255,106,31]], walk:[[31,184,242],[166,242,13]], bike:[[255,46,148],[255,106,31]]};
+  /* tinta do carimbo do Recibo: mais escura, para ler no papel claro */
+  var SHARE_INK = {run:"#D9480B", walk:"#0A7FB0", bike:"#D3166F"};
+  var SHARE_STYLES = {neon:"Neon", poster:"Pôster", receipt:"Recibo"};
+  function drawShare(r, fmt, hide, style){
     var story = fmt !== "post";
     var W = 1080, H = story ? 1920 : 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
     var x = c.getContext("2d");
-    /* posições de cada bloco nos dois formatos */
-    var L = story
-      ? {logoY:110, logoW:280, nameY:0, sub:0, card:[80, 510, 920, 720], km:1450, kmSize:230, unit:1540, stats:1590, statH:150, hi:1812, url:1880}
-      : {logoY:46, logoW:230, nameY:0, sub:0, card:[80, 372, 920, 420], km:968, kmSize:180, unit:1050, stats:1090, statH:126, hi:1262, url:1318};
-    var FONT = "'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif", MUTED = "#9DB2C4", WHITE = "#F2F7FB";
+    var FONT = "'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif", MUTED = "#9DB2C4", WHITE = "#F2F7FB", NAVY = "#0B1C2B";
+    var MONO = "ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace";
     var STOPS = [[31,184,242],[166,242,13],[255,106,31],[255,46,148]];
+    var PAL = SHARE_PAL[r.act] || SHARE_PAL.run;
     function col(t, al){
       var f = t*(STOPS.length-1), i = Math.min(STOPS.length-2, Math.floor(f)), u = f-i, v = [];
       for (var k = 0; k < 3; k++) v.push(Math.round(STOPS[i][k] + (STOPS[i+1][k]-STOPS[i][k])*u));
       return "rgba(" + v.join(",") + "," + (al == null ? 1 : al) + ")";
+    }
+    /* cor da atividade: t de 0 (primeira cor) a 1 (segunda) */
+    function acol(t, al){
+      t = Math.max(0, Math.min(1, t || 0)); var v = [];
+      for (var k = 0; k < 3; k++) v.push(Math.round(PAL[0][k] + (PAL[1][k]-PAL[0][k])*t));
+      return "rgba(" + v.join(",") + "," + (al == null ? 1 : al) + ")";
+    }
+    function actGrad(x0, y0, x1, y1, al){
+      var g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, acol(0, al)); g.addColorStop(1, acol(1, al)); return g;
+    }
+    function brandGrad(x0, x1){
+      var g = x.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, "#1FB8F2"); g.addColorStop(0.35, "#A6F20D"); g.addColorStop(0.7, "#FF6A1F"); g.addColorStop(1, "#FF2E94"); return g;
     }
     function rr(px, py, pw, ph, rad){
       x.beginPath(); x.moveTo(px+rad, py); x.arcTo(px+pw, py, px+pw, py+ph, rad); x.arcTo(px+pw, py+ph, px, py+ph, rad);
       x.arcTo(px, py+ph, px, py, rad); x.arcTo(px, py, px+pw, py, rad); x.closePath();
     }
     function spaced(px){ if ("letterSpacing" in x) x.letterSpacing = px + "px"; }
-    /* fundo: azul-marinho, brilho atrás do percurso e faixas de luz só nos cantos */
-    x.fillStyle = "#0B1C2B"; x.fillRect(0, 0, W, H);
-    var cd = L.card, rg = x.createRadialGradient(W/2, cd[1] + cd[3]/2, 60, W/2, cd[1] + cd[3]/2, 760);
-    rg.addColorStop(0, "rgba(31,184,242,0.20)"); rg.addColorStop(1, "rgba(31,184,242,0)");
-    x.fillStyle = rg; x.fillRect(0, 0, W, H);
-    var rg2 = x.createRadialGradient(W/2, L.km - 60, 40, W/2, L.km - 60, 520);
-    rg2.addColorStop(0, "rgba(166,242,13,0.10)"); rg2.addColorStop(1, "rgba(166,242,13,0)");
-    x.fillStyle = rg2; x.fillRect(0, 0, W, H);
-    x.save(); x.lineCap = "round";
-    [[W+40, 40, W-200, 300, 0.0, 10], [W+40, 130, W-130, 370, 0.4, 16], [W+40, 230, W-70, 420, 0.75, 7],
-     [-40, H-260, 170, H-470, 0.1, 10], [-40, H-150, 110, H-320, 0.55, 16], [-40, H-50, 60, H-170, 0.9, 7]].forEach(function(t){
-      x.strokeStyle = col(t[4], 0.5); x.lineWidth = t[5]; x.beginPath(); x.moveTo(t[0], t[1]); x.lineTo(t[2], t[3]); x.stroke();
-    });
-    x.restore();
-    var g = x.createLinearGradient(0, 0, W, 0);
-    g.addColorStop(0, "#1FB8F2"); g.addColorStop(0.35, "#A6F20D"); g.addColorStop(0.7, "#FF6A1F"); g.addColorStop(1, "#FF2E94");
-    x.fillStyle = g; x.fillRect(0, 0, W, 14);
-    /* marca */
-    var y = L.logoY, ih = 0;
-    if (emblemImg.complete && emblemImg.naturalWidth) {
-      var iw = L.logoW; ih = iw * emblemImg.naturalHeight / emblemImg.naturalWidth;
-      x.save(); x.globalCompositeOperation = "lighten"; x.drawImage(emblemImg, (W-iw)/2, y, iw, ih); x.restore();
+    /* diminui a letra até o texto caber na largura; devolve o tamanho usado */
+    function fit(txt, pre, size, maxW, min, fam){
+      x.font = pre + " " + size + "px " + (fam || FONT);
+      while (size > min && x.measureText(txt).width > maxW) { size -= 2; x.font = pre + " " + size + "px " + (fam || FONT); }
+      return size;
     }
-    y += ih + (story ? 70 : 58);
-    x.textBaseline = "alphabetic"; x.textAlign = "left";
-    x.font = "italic 800 " + (story ? 72 : 60) + "px " + FONT;
-    var a = "CROMO ", b = "RUN", wa = x.measureText(a).width, wb = x.measureText(b).width, sx = (W - wa - wb)/2;
-    x.fillStyle = WHITE; x.fillText(a, sx, y);
-    x.fillStyle = "#A6F20D"; x.fillText(b, sx + wa, y);
-    /* etiqueta com atividade e data */
-    var date = new Date(r.ts).toLocaleDateString("pt-BR", {day:"numeric", month:"long", year:"numeric"});
-    var tag = (ACT[r.act] || "Atividade").toUpperCase() + "  ·  " + date.toUpperCase();
-    x.font = "700 " + (story ? 28 : 26) + "px " + FONT; spaced(3);
-    var tw = x.measureText(tag).width + 56, th = story ? 60 : 54, ty = y + (story ? 34 : 26);
-    rr((W-tw)/2, ty, tw, th, th/2); x.fillStyle = "rgba(31,184,242,0.12)"; x.fill();
-    x.strokeStyle = "rgba(31,184,242,0.55)"; x.lineWidth = 2; x.stroke();
-    x.textAlign = "center"; x.fillStyle = "#7FD8FA"; x.fillText(tag, W/2, ty + th/2 + 10); spaced(0);
-    /* cartão do percurso */
-    var cx0 = cd[0], cy0 = cd[1], cw = cd[2], ch = cd[3];
-    rr(cx0, cy0, cw, ch, 32); x.fillStyle = "rgba(6,17,28,0.86)"; x.fill();
-    x.strokeStyle = "rgba(157,178,196,0.26)"; x.lineWidth = 2; x.stroke();
-    x.save(); rr(cx0, cy0, cw, ch, 32); x.clip();
-    x.strokeStyle = "rgba(157,178,196,0.08)"; x.lineWidth = 1.5;
-    for (var gx = cx0 + 92; gx < cx0 + cw; gx += 92) { x.beginPath(); x.moveTo(gx, cy0); x.lineTo(gx, cy0 + ch); x.stroke(); }
-    for (var gy = cy0 + 92; gy < cy0 + ch; gy += 92) { x.beginPath(); x.moveTo(cx0, gy); x.lineTo(cx0 + cw, gy); x.stroke(); }
+    function emblemOk(){ return emblemImg.complete && emblemImg.naturalWidth > 0; }
     var route = shareRoute(r.route, hide, r.id);
-    if (route.length > 1) {
+    var hadRoute = !!(r.route && r.route.length > 1);
+    var spBike = (r.sa || r.act) === "bike";
+    var splits = r.splits && r.splits.length ? r.splits : [];
+    var actName = ACT[r.act] || "Atividade";
+    var when = new Date(r.ts);
+    function splitTxt(s){ return spBike ? fmtKm(3600/s, 1) + " km/h" : fmtPaceSec(s) + " /km"; }
+    /* número da atividade entre as do mesmo tipo (Corrida Nº 12) */
+    function ordinal(){
+      var n = 0;
+      trips.forEach(function(t){ if (t.act === r.act && (t.ts < r.ts || (t.ts === r.ts && t.id <= r.id))) n++; });
+      return Math.max(1, n);
+    }
+    /* encaixa o percurso numa caixa, sem distorcer; percursos curtos ficam com pelo menos 40 m de lado */
+    function project(bx, by, bw, bh, pad){
       var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
       route.forEach(function(p){ minLat = Math.min(minLat,p[0]); maxLat = Math.max(maxLat,p[0]); minLon = Math.min(minLon,p[1]); maxLon = Math.max(maxLon,p[1]); });
       var kx = Math.cos(((minLat+maxLat)/2) * Math.PI/180), MIN = 40/111320;
       var rw = (maxLon-minLon)*kx, rh = maxLat-minLat, w = Math.max(rw, MIN), h = Math.max(rh, MIN);
-      var pad = 70, sc = Math.min((cw-2*pad)/w, (ch-2*pad)/h);
-      var ox = cx0 + (cw - rw*sc)/2, oy = cy0 + (ch - rh*sc)/2, pts = [];
+      var sc = Math.min((bw-2*pad)/w, (bh-2*pad)/h);
+      var ox = bx + (bw - rw*sc)/2, oy = by + (bh - rh*sc)/2, pts = [];
       route.forEach(function(p){ pts.push([ox + (p[1]-minLon)*kx*sc, oy + (maxLat-p[0])*sc, !!p[2]]); });
+      return pts;
+    }
+    /* traço do percurso com a cor da atividade indo do começo ao fim */
+    function strokeRoute(pts, lw, al){
       var n = pts.length - 1;
-      x.lineCap = "round"; x.lineJoin = "round";
-      for (var pass = 0; pass < 3; pass++) {
-        for (var i = 0; i < n; i++) {
-          if (pts[i+1][2]) continue;
-          x.strokeStyle = col(i/Math.max(1, n-1), pass === 0 ? 0.14 : pass === 1 ? 0.3 : 1);
-          x.lineWidth = pass === 0 ? 46 : pass === 1 ? 24 : 12;
-          x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[i+1][0], pts[i+1][1]); x.stroke();
-        }
-      }
-      var s0 = pts[0], e0 = pts[n];
-      if (!hide) {
-        x.fillStyle = "#0B1C2B"; x.strokeStyle = "#1FB8F2"; x.lineWidth = 7; x.beginPath(); x.arc(s0[0], s0[1], 15, 0, Math.PI*2); x.fill(); x.stroke();
-      }
-      x.fillStyle = "rgba(255,46,148,0.28)"; x.beginPath(); x.arc(e0[0], e0[1], 32, 0, Math.PI*2); x.fill();
-      x.fillStyle = "#FF2E94"; x.strokeStyle = "#0B1C2B"; x.lineWidth = 6; x.beginPath(); x.arc(e0[0], e0[1], 16, 0, Math.PI*2); x.fill(); x.stroke();
-    } else {
-      /* sem percurso para mostrar: ritmo de cada km em barras, ou uma pista estilizada */
-      var sp = r.act !== "bike" && r.splits && r.splits.length >= 2 ? r.splits.slice(0, 42) : null;
-      x.textAlign = "center";
-      if (sp) {
-        var smax = Math.max.apply(null, sp), smin = Math.min.apply(null, sp), bx = cx0 + 70, bw = cw - 140, by = cy0 + ch - 110, bh = ch - 260;
-        var step = bw / sp.length, bwid = Math.min(90, step * 0.7);
-        x.fillStyle = MUTED; x.font = "700 26px " + FONT; spaced(4); x.fillText("RITMO POR KM", W/2, cy0 + 80); spaced(0);
-        sp.forEach(function(v, k){
-          var hh = bh * (0.35 + 0.65 * (smax > smin ? (smax - v) / (smax - smin) : 1)), px = bx + k*step + (step - bwid)/2;
-          rr(px, by - hh, bwid, hh, Math.min(14, bwid/2)); x.fillStyle = col(k / Math.max(1, sp.length - 1), v === smin ? 1 : 0.75); x.fill();
-          if (sp.length <= 12) { x.fillStyle = MUTED; x.font = "600 22px " + FONT; x.fillText(String(k + 1), px + bwid/2, by + 40); }
-        });
-        x.fillStyle = WHITE; x.font = "700 28px " + FONT; x.fillText("Melhor km: " + fmtPaceSec(smin) + " /km", W/2, by + 86);
-      } else {
-        var mx = W/2, my = cy0 + ch/2 - 30, rad = Math.min(cw, ch) * 0.26;
-        x.lineCap = "round";
-        for (var ring = 0; ring < 3; ring++) {
-          x.strokeStyle = col(ring / 2, 0.9 - ring*0.25); x.lineWidth = 16 - ring*4;
-          x.beginPath(); x.arc(mx, my, rad - ring*34, Math.PI*0.75, Math.PI*2.25); x.stroke();
-        }
-        x.fillStyle = WHITE; x.font = "italic 800 54px " + FONT; x.fillText((ACT[r.act] || "Atividade").toUpperCase(), mx, my + 18);
-        x.fillStyle = MUTED; x.font = "500 30px " + FONT;
-        x.fillText(r.route && r.route.length > 1 ? "Percurso escondido para proteger sua privacidade" : "Atividade registrada manualmente", W/2, cy0 + ch - 60);
+      x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = lw;
+      for (var i = 0; i < n; i++) {
+        if (pts[i+1][2]) continue;
+        x.strokeStyle = acol(i/Math.max(1, n-1), al);
+        x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[i+1][0], pts[i+1][1]); x.stroke();
       }
     }
-    x.restore();
-    /* distância em degradê */
-    x.textAlign = "center"; x.font = "italic 800 " + L.kmSize + "px " + FONT;
-    var kmTxt = fmtKm(r.km, 2), kw = x.measureText(kmTxt).width;
-    var kg = x.createLinearGradient(W/2 - kw/2, 0, W/2 + kw/2, 0);
-    kg.addColorStop(0, "#1FB8F2"); kg.addColorStop(0.55, "#A6F20D"); kg.addColorStop(1, "#FF6A1F");
-    x.fillStyle = kg; x.fillText(kmTxt, W/2, L.km);
-    x.fillStyle = MUTED; x.font = "700 " + (story ? 36 : 32) + "px " + FONT; spaced(12);
-    x.fillText("QUILÔMETROS", W/2 + 6, L.unit); spaced(0);
-    /* números */
-    var stats = [[fmtTime(r.sec), "TEMPO"], [paceOrSpeed(r.km, r.sec, r.act), r.act === "bike" ? "KM/H" : "RITMO /KM"]];
-    if (r.cal > 0) stats.push([String(r.cal), "KCAL"]);
-    var gap = 24, sw = (920 - gap*(stats.length-1)) / stats.length, sh = L.statH;
-    stats.forEach(function(t, i){
-      var px = 80 + i*(sw+gap);
-      rr(px, L.stats, sw, sh, 24); x.fillStyle = "rgba(6,17,28,0.86)"; x.fill();
+    function hiddenMsg(){ return hadRoute ? "Percurso escondido para proteger sua privacidade" : "Atividade registrada manualmente"; }
+
+    /* ---------- Neon: o cartão com brilho ---------- */
+    function drawNeon(){
+      var L = story
+        ? {logoY:110, logoW:280, card:[80, 510, 920, 720], km:1450, kmSize:230, unit:1540, stats:1590, statH:150, hi:1812, url:1880}
+        : {logoY:46, logoW:230, card:[80, 372, 920, 420], km:968, kmSize:180, unit:1050, stats:1090, statH:126, hi:1262, url:1318};
+      x.fillStyle = NAVY; x.fillRect(0, 0, W, H);
+      var cd = L.card, rg = x.createRadialGradient(W/2, cd[1] + cd[3]/2, 60, W/2, cd[1] + cd[3]/2, 760);
+      rg.addColorStop(0, "rgba(31,184,242,0.20)"); rg.addColorStop(1, "rgba(31,184,242,0)");
+      x.fillStyle = rg; x.fillRect(0, 0, W, H);
+      var rg2 = x.createRadialGradient(W/2, L.km - 60, 40, W/2, L.km - 60, 520);
+      rg2.addColorStop(0, acol(0, 0.12)); rg2.addColorStop(1, acol(0, 0));
+      x.fillStyle = rg2; x.fillRect(0, 0, W, H);
+      x.save(); x.lineCap = "round";
+      [[W+40, 40, W-200, 300, 0.0, 10], [W+40, 130, W-130, 370, 0.4, 16], [W+40, 230, W-70, 420, 0.75, 7],
+       [-40, H-260, 170, H-470, 0.1, 10], [-40, H-150, 110, H-320, 0.55, 16], [-40, H-50, 60, H-170, 0.9, 7]].forEach(function(t){
+        x.strokeStyle = col(t[4], 0.5); x.lineWidth = t[5]; x.beginPath(); x.moveTo(t[0], t[1]); x.lineTo(t[2], t[3]); x.stroke();
+      });
+      x.restore();
+      x.fillStyle = brandGrad(0, W); x.fillRect(0, 0, W, 14);
+      /* marca */
+      var y = L.logoY, ih = 0;
+      if (emblemOk()) {
+        var iw = L.logoW; ih = iw * emblemImg.naturalHeight / emblemImg.naturalWidth;
+        x.save(); x.globalCompositeOperation = "lighten"; x.drawImage(emblemImg, (W-iw)/2, y, iw, ih); x.restore();
+      }
+      y += ih + (story ? 70 : 58);
+      x.textBaseline = "alphabetic"; x.textAlign = "left";
+      x.font = "italic 800 " + (story ? 72 : 60) + "px " + FONT;
+      var a = "CROMO ", b = "RUN", wa = x.measureText(a).width, wb = x.measureText(b).width, sx = (W - wa - wb)/2;
+      x.fillStyle = WHITE; x.fillText(a, sx, y);
+      x.fillStyle = "#A6F20D"; x.fillText(b, sx + wa, y);
+      /* etiqueta com atividade e data, na cor da atividade */
+      var date = when.toLocaleDateString("pt-BR", {day:"numeric", month:"long", year:"numeric"});
+      var tag = actName.toUpperCase() + "  ·  " + date.toUpperCase();
+      spaced(3); fit(tag, "700", story ? 28 : 26, 860, 18);
+      var tw = x.measureText(tag).width + 56, th = story ? 60 : 54, ty = y + (story ? 34 : 26);
+      rr((W-tw)/2, ty, tw, th, th/2); x.fillStyle = acol(0, 0.12); x.fill();
+      x.strokeStyle = acol(0, 0.6); x.lineWidth = 2; x.stroke();
+      x.textAlign = "center"; x.fillStyle = acol(0); x.fillText(tag, W/2, ty + th/2 + 10); spaced(0);
+      /* cartão do percurso */
+      var cx0 = cd[0], cy0 = cd[1], cw = cd[2], ch = cd[3];
+      rr(cx0, cy0, cw, ch, 32); x.fillStyle = "rgba(6,17,28,0.86)"; x.fill();
       x.strokeStyle = "rgba(157,178,196,0.26)"; x.lineWidth = 2; x.stroke();
-      var fs = story ? 64 : 56; x.font = "800 " + fs + "px " + FONT;
-      while (fs > 28 && x.measureText(t[0]).width > sw - 28) { fs -= 2; x.font = "800 " + fs + "px " + FONT; }
-      x.fillStyle = WHITE; x.fillText(t[0], px + sw/2, L.stats + sh*0.55);
-      x.fillStyle = MUTED; x.font = "700 24px " + FONT; spaced(2); x.fillText(t[1], px + sw/2, L.stats + sh*0.82); spaced(0);
-    });
-    /* destaque: recorde, melhor km, subida */
-    var hl = shareHighlight(r);
-    if (hl) { x.fillStyle = "#A6F20D"; x.font = "700 " + (story ? 34 : 30) + "px " + FONT; x.fillText(hl, W/2, L.hi); }
-    x.fillStyle = MUTED; x.font = "600 26px " + FONT; spaced(2);
-    x.fillText("www.cromorun.com.br", W/2, story ? L.url : (hl ? L.url : L.url - 20)); spaced(0);
+      x.save(); rr(cx0, cy0, cw, ch, 32); x.clip();
+      x.strokeStyle = "rgba(157,178,196,0.08)"; x.lineWidth = 1.5;
+      for (var gx = cx0 + 92; gx < cx0 + cw; gx += 92) { x.beginPath(); x.moveTo(gx, cy0); x.lineTo(gx, cy0 + ch); x.stroke(); }
+      for (var gy = cy0 + 92; gy < cy0 + ch; gy += 92) { x.beginPath(); x.moveTo(cx0, gy); x.lineTo(cx0 + cw, gy); x.stroke(); }
+      if (route.length > 1) {
+        var pts = project(cx0, cy0, cw, ch, 70), n = pts.length - 1;
+        strokeRoute(pts, 46, 0.14); strokeRoute(pts, 24, 0.3); strokeRoute(pts, 12, 1);
+        var s0 = pts[0], e0 = pts[n];
+        if (!hide) {
+          x.fillStyle = NAVY; x.strokeStyle = acol(0); x.lineWidth = 7; x.beginPath(); x.arc(s0[0], s0[1], 15, 0, Math.PI*2); x.fill(); x.stroke();
+        }
+        x.fillStyle = acol(1, 0.28); x.beginPath(); x.arc(e0[0], e0[1], 32, 0, Math.PI*2); x.fill();
+        x.fillStyle = acol(1); x.strokeStyle = NAVY; x.lineWidth = 6; x.beginPath(); x.arc(e0[0], e0[1], 16, 0, Math.PI*2); x.fill(); x.stroke();
+      } else {
+        /* sem percurso para mostrar: ritmo de cada km em barras, ou uma pista estilizada */
+        var sp = !spBike && splits.length >= 2 ? splits.slice(0, 42) : null;
+        x.textAlign = "center";
+        if (sp) {
+          var smax = Math.max.apply(null, sp), smin = Math.min.apply(null, sp), bx = cx0 + 70, bw = cw - 140, by = cy0 + ch - 110, bh = ch - 260;
+          var step = bw / sp.length, bwid = Math.min(90, step * 0.7);
+          x.fillStyle = MUTED; x.font = "700 26px " + FONT; spaced(4); x.fillText("RITMO POR KM", W/2, cy0 + 80); spaced(0);
+          sp.forEach(function(v, k){
+            var hh = bh * (0.35 + 0.65 * (smax > smin ? (smax - v) / (smax - smin) : 1)), px = bx + k*step + (step - bwid)/2;
+            rr(px, by - hh, bwid, hh, Math.min(14, bwid/2)); x.fillStyle = acol(k / Math.max(1, sp.length - 1), v === smin ? 1 : 0.7); x.fill();
+            if (sp.length <= 12) { x.fillStyle = MUTED; x.font = "600 22px " + FONT; x.fillText(String(k + 1), px + bwid/2, by + 40); }
+          });
+          x.fillStyle = WHITE; x.font = "700 28px " + FONT; x.fillText("Melhor km: " + fmtPaceSec(smin) + " /km", W/2, by + 86);
+        } else {
+          var mx = W/2, my = cy0 + ch/2 - 30, rad = Math.min(cw, ch) * 0.26;
+          x.lineCap = "round";
+          for (var ring = 0; ring < 3; ring++) {
+            x.strokeStyle = actGrad(mx - rad, my - rad, mx + rad, my + rad, 0.9 - ring*0.25); x.lineWidth = 16 - ring*4;
+            x.beginPath(); x.arc(mx, my, rad - ring*34, Math.PI*0.75, Math.PI*2.25); x.stroke();
+          }
+          x.fillStyle = WHITE; fit(actName.toUpperCase(), "italic 800", 54, (rad - 70) * 2, 30); x.fillText(actName.toUpperCase(), mx, my + 18);
+          x.fillStyle = MUTED; fit(hiddenMsg(), "500", 30, cw - 60, 20);
+          x.fillText(hiddenMsg(), W/2, cy0 + ch - 60);
+        }
+      }
+      x.restore();
+      /* distância em degradê */
+      x.textAlign = "center";
+      var kmTxt = fmtKm(r.km, 2); fit(kmTxt, "italic 800", L.kmSize, 900, 100);
+      var kw = x.measureText(kmTxt).width;
+      x.fillStyle = actGrad(W/2 - kw/2, 0, W/2 + kw/2, 0); x.fillText(kmTxt, W/2, L.km);
+      x.fillStyle = MUTED; x.font = "700 " + (story ? 36 : 32) + "px " + FONT; spaced(12);
+      x.fillText("QUILÔMETROS", W/2 + 6, L.unit); spaced(0);
+      /* números */
+      var stats = [[fmtTime(r.sec), "TEMPO"], [paceOrSpeed(r.km, r.sec, r.act), r.act === "bike" ? "KM/H" : "RITMO /KM"]];
+      if (r.cal > 0) stats.push([String(r.cal), "KCAL"]);
+      var gap = 24, sw = (920 - gap*(stats.length-1)) / stats.length, sh = L.statH;
+      stats.forEach(function(t, i){
+        var px = 80 + i*(sw+gap);
+        rr(px, L.stats, sw, sh, 24); x.fillStyle = "rgba(6,17,28,0.86)"; x.fill();
+        x.strokeStyle = "rgba(157,178,196,0.26)"; x.lineWidth = 2; x.stroke();
+        fit(t[0], "800", story ? 64 : 56, sw - 28, 28);
+        x.fillStyle = WHITE; x.fillText(t[0], px + sw/2, L.stats + sh*0.55);
+        x.fillStyle = MUTED; x.font = "700 24px " + FONT; spaced(2); x.fillText(t[1], px + sw/2, L.stats + sh*0.82); spaced(0);
+      });
+      /* destaque: recorde, melhor km, subida */
+      var hl = shareHighlight(r);
+      if (hl) { x.fillStyle = acol(0); fit(hl, "700", story ? 34 : 30, 920, 20); x.fillText(hl, W/2, L.hi); }
+      x.fillStyle = MUTED; x.font = "600 26px " + FONT; spaced(2);
+      x.fillText("www.cromorun.com.br", W/2, story ? L.url : (hl ? L.url : L.url - 20)); spaced(0);
+    }
+
+    /* ---------- Pôster: tipografia enorme, o percurso como um traço só e muito respiro ---------- */
+    function drawPoster(){
+      var M = 90, IW = W - 2*M;
+      var L = story
+        ? {top:136, rule:180, box:[M, 250, IW, 760], num:1420, numSize:420, bar:1470, lbl:1540, stLbl:1640, stVal:1722, hi:1800, foot:1860}
+        : {top:88, rule:124, box:[M, 168, IW, 452], num:916, numSize:300, bar:956, lbl:1014, stLbl:1084, stVal:1154, hi:1224, foot:1294};
+      x.fillStyle = NAVY; x.fillRect(0, 0, W, H);
+      /* um brilho discreto atrás do número e uma faixa de cor no canto, nada mais */
+      var gl = x.createRadialGradient(W*0.9, L.num - 140, 20, W*0.9, L.num - 140, 760);
+      gl.addColorStop(0, acol(1, 0.13)); gl.addColorStop(1, acol(1, 0));
+      x.fillStyle = gl; x.fillRect(0, 0, W, H);
+      x.fillStyle = brandGrad(0, W); x.fillRect(0, 0, W, 10);
+      /* topo: marca à esquerda, atividade e número dela à direita */
+      x.textBaseline = "alphabetic"; x.textAlign = "left";
+      x.font = "italic 800 " + (story ? 40 : 34) + "px " + FONT;
+      var wa = x.measureText("CROMO ").width;
+      x.fillStyle = WHITE; x.fillText("CROMO ", M, L.top); x.fillStyle = "#A6F20D"; x.fillText("RUN", M + wa, L.top);
+      var tag = actName.toUpperCase() + "  Nº " + ordinal();
+      x.textAlign = "right"; spaced(5); fit(tag, "700", story ? 26 : 24, IW - wa - 140, 16);
+      x.fillStyle = acol(0); x.fillText(tag, W - M, L.top); spaced(0);
+      x.fillStyle = "rgba(242,247,251,0.16)"; x.fillRect(M, L.rule, IW, 2);
+      x.fillStyle = actGrad(M, 0, M + 180, 0); x.fillRect(M, L.rule - 3, 180, 8);
+      /* a arte: percurso, ritmo de cada km ou uma pista */
+      var b = L.box;
+      if (route.length > 1) {
+        var pts = project(b[0], b[1], b[2], b[3], 36), n = pts.length - 1, lw = story ? 24 : 18;
+        x.save(); x.shadowColor = "rgba(0,0,0,0.45)"; x.shadowBlur = 30; x.shadowOffsetY = 14;
+        strokeRoute(pts, lw, 1); x.restore();
+        strokeRoute(pts, lw, 1);
+        if (!hide) { x.fillStyle = NAVY; x.strokeStyle = acol(0); x.lineWidth = 8; x.beginPath(); x.arc(pts[0][0], pts[0][1], lw*0.75, 0, Math.PI*2); x.fill(); x.stroke(); }
+        x.fillStyle = WHITE; x.beginPath(); x.arc(pts[n][0], pts[n][1], lw*0.42, 0, Math.PI*2); x.fill();
+      } else if (splits.length >= 2) {
+        /* muitos km: junta em até 24 trechos (média) para o traço ficar limpo */
+        var grp = Math.max(1, Math.ceil(splits.length / 24)), sp = [], k, raw = Math.min.apply(null, splits), bi = 0;
+        for (k = 0; k < splits.length; k += grp) { var ch = splits.slice(k, k + grp), sm = 0; ch.forEach(function(v){ sm += v; }); if (ch.indexOf(raw) >= 0) bi = sp.length; sp.push(sm / ch.length); }
+        if (sp.length < 2) sp.push(sp[0]);
+        var smax = Math.max.apply(null, sp), smin = Math.min.apply(null, sp);
+        var bx = b[0] + 30, bw = b[2] - 60, by = b[1] + (story ? 130 : 96), bh = b[3] - (story ? 300 : 210), pp = [];
+        for (k = 0; k < sp.length; k++) pp.push([bx + bw * k / (sp.length - 1), by + bh * (smax > smin ? (sp[k] - smin) / (smax - smin) : 0.5)]);
+        x.textAlign = "left"; x.fillStyle = MUTED; x.font = "700 " + (story ? 24 : 22) + "px " + FONT; spaced(5);
+        x.fillText(spBike ? "VELOCIDADE EM CADA KM" : "RITMO EM CADA KM", b[0], b[1] + 34); spaced(0);
+        x.fillStyle = "rgba(242,247,251,0.10)";
+        for (k = 0; k < sp.length; k++) x.fillRect(pp[k][0] - 1, by + bh + 46, 2, 18);
+        x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = story ? 22 : 16; x.strokeStyle = actGrad(bx, 0, bx + bw, 0);
+        x.beginPath(); x.moveTo(pp[0][0], pp[0][1]);
+        for (k = 1; k < pp.length - 1; k++) x.quadraticCurveTo(pp[k][0], pp[k][1], (pp[k][0] + pp[k+1][0])/2, (pp[k][1] + pp[k+1][1])/2);
+        x.lineTo(pp[pp.length-1][0], pp[pp.length-1][1]); x.stroke();
+        var bp = pp[grp > 1 ? sp.indexOf(smin) : bi]; /* com trechos juntados, marca o trecho mais rápido */
+        x.fillStyle = WHITE; x.beginPath(); x.arc(bp[0], bp[1], story ? 18 : 14, 0, Math.PI*2); x.fill();
+        x.fillStyle = NAVY; x.beginPath(); x.arc(bp[0], bp[1], story ? 7 : 5, 0, Math.PI*2); x.fill();
+        var bl = "melhor km  " + splitTxt(raw);
+        x.font = "700 " + (story ? 30 : 26) + "px " + FONT; var blw = x.measureText(bl).width;
+        x.textAlign = "center"; x.fillStyle = WHITE;
+        x.fillText(bl, Math.max(b[0] + blw/2, Math.min(b[0] + b[2] - blw/2, bp[0])), by - (story ? 46 : 34));
+        x.fillStyle = MUTED; x.font = "600 22px " + FONT; x.textAlign = "left"; x.fillText("KM 1", bx - 20, by + bh + 98);
+        x.textAlign = "right"; x.fillText("KM " + splits.length, bx + bw + 20, by + bh + 98);
+      } else {
+        var tw = b[2] * (story ? 0.8 : 0.72), th = Math.min(b[3] * 0.62, tw * 0.52), tx = W/2 - tw/2, tyy = b[1] + (b[3] - th)/2 - (story ? 30 : 20);
+        x.lineWidth = story ? 24 : 18; x.strokeStyle = actGrad(tx, tyy, tx + tw, tyy + th);
+        rr(tx, tyy, tw, th, th/2); x.stroke();
+        x.lineWidth = 3; x.strokeStyle = "rgba(242,247,251,0.12)"; rr(tx + 44, tyy + 44, tw - 88, th - 88, (th - 88)/2); x.stroke();
+        x.fillStyle = WHITE; x.textAlign = "center"; fit(actName.toUpperCase(), "italic 800", story ? 64 : 52, tw - 200, 28);
+        x.fillText(actName.toUpperCase(), W/2, tyy + th/2 + (story ? 22 : 18));
+        x.fillStyle = MUTED; fit(hiddenMsg(), "500", story ? 28 : 24, IW, 18); x.fillText(hiddenMsg(), W/2, tyy + th + (story ? 90 : 70));
+      }
+      /* a distância, enorme; a vírgula e os decimais na cor da atividade */
+      var kmTxt = fmtKm(r.km, 2), cut = kmTxt.lastIndexOf(","), p1 = cut > 0 ? kmTxt.slice(0, cut) : kmTxt, p2 = cut > 0 ? kmTxt.slice(cut) : "";
+      x.textAlign = "left"; spaced(story ? -10 : -8);
+      var ns = fit(kmTxt, "800", L.numSize, IW + 10, 120);
+      var w1 = x.measureText(p1).width, w2 = x.measureText(p2).width, ny = L.bar - Math.round(ns*0.2);
+      x.fillStyle = WHITE; x.fillText(p1, M - ns*0.03, ny);
+      x.fillStyle = actGrad(M + w1, 0, M + w1 + w2, 0); x.fillText(p2, M - ns*0.03 + w1, ny); spaced(0);
+      x.fillStyle = actGrad(M, 0, W - M, 0); x.fillRect(M, L.bar, IW, story ? 10 : 8);
+      x.fillStyle = MUTED; x.font = "700 " + (story ? 28 : 24) + "px " + FONT; spaced(10);
+      x.fillText("QUILÔMETROS", M, L.lbl); var lw2 = x.measureText("QUILÔMETROS").width; spaced(0);
+      /* legenda sem lugar: "Corrida da manhã" */
+      var hr = when.getHours(), part = hr < 5 ? "de madrugada" : hr < 12 ? "da manhã" : hr < 18 ? "da tarde" : "da noite";
+      var cap = actName + " " + part;
+      x.textAlign = "right"; x.fillStyle = WHITE; fit(cap, "italic 600", story ? 34 : 30, IW - lw2 - 50, 18); x.fillText(cap, W - M, L.lbl);
+      /* tempo, ritmo e calorias em colunas finas */
+      var stats = [["TEMPO", fmtTime(r.sec)], [r.act === "bike" ? "KM/H" : "RITMO /KM", paceOrSpeed(r.km, r.sec, r.act)]];
+      if (r.cal > 0) stats.push(["KCAL", String(r.cal)]);
+      var cw = IW / stats.length;
+      stats.forEach(function(t, i){
+        var x0 = M + i*cw, tx0 = x0 + (i ? 30 : 0);
+        if (i) { x.fillStyle = "rgba(242,247,251,0.16)"; x.fillRect(x0, L.stLbl - 30, 2, L.stVal - L.stLbl + 46); }
+        x.textAlign = "left"; x.fillStyle = MUTED; x.font = "700 " + (story ? 25 : 22) + "px " + FONT; spaced(4); x.fillText(t[0], tx0, L.stLbl); spaced(0);
+        x.fillStyle = WHITE; fit(t[1], "800", story ? 72 : 62, cw - (i ? 30 : 0) - 20, 28); x.fillText(t[1], tx0, L.stVal);
+      });
+      var hl = shareHighlight(r);
+      if (hl) { x.textAlign = "left"; x.fillStyle = acol(0); fit(hl, "700", story ? 28 : 24, IW, 16); x.fillText(hl, M, L.hi); }
+      /* rodapé: data por extenso e o site */
+      var date = when.toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+      date = date.charAt(0).toUpperCase() + date.slice(1);
+      x.textAlign = "right"; x.fillStyle = MUTED; x.font = "600 " + (story ? 24 : 22) + "px " + FONT; spaced(2);
+      x.fillText("cromorun.com.br", W - M, L.foot); var uw = x.measureText("cromorun.com.br").width; spaced(0);
+      x.textAlign = "left"; x.fillStyle = WHITE; fit(date, "500", story ? 26 : 22, IW - uw - 40, 16); x.fillText(date, M, L.foot);
+    }
+
+    /* ---------- Recibo: um cupom de papel com cada km como item ---------- */
+    function drawReceipt(){
+      var PAPER = "#F3EFE4", INK = "#17212B", INK2 = "#6B7480";
+      var pw = story ? 800 : 720, px0 = (W - pw)/2, DEP = 14, TOOTH = pw / Math.round(pw / 28);
+      var ROW = story ? 52 : 44, FS = story ? 30 : 26, PADX = story ? 56 : 48;
+      var L0 = px0 + PADX, R0 = px0 + pw - PADX, IW = R0 - L0;
+      var maxH = story ? 1720 : 1270;
+      var items = [["ATIVIDADE", actName.toUpperCase()], ["DISTÂNCIA", fmtKm(r.km, 2) + " km"], ["TEMPO", fmtTime(r.sec)],
+        r.act === "bike" ? ["VELOC. MÉDIA", paceOrSpeed(r.km, r.sec, r.act) + " km/h"] : ["RITMO MÉDIO", paceOrSpeed(r.km, r.sec, r.act) + " /km"]];
+      if (r.cal > 0) items.push(["KCAL", String(r.cal)]);
+      var eg = elevGain(r.route); if (eg >= 10) items.push(["SUBIDA", eg + " m"]);
+      var smin = splits.length ? Math.min.apply(null, splits) : 0;
+      var BAR = story ? 120 : 80, BADGE = story ? 92 : 64;
+      /* altura de tudo menos as linhas das parciais */
+      function baseH(nsp){
+        var h = DEP + (story ? 128 : 104) + (story ? 40 : 34) + 46 + 46 + 26 + items.length*ROW + 34;
+        if (nsp) h += ROW + 6 + nsp*ROW + 34;
+        h += 20 + (story ? 70 : 60) + ROW + 40 + BAR + 46 + 54 + 34 + BADGE + 48 + DEP + 20;
+        return h;
+      }
+      var room = splits.length ? Math.max(0, Math.floor((maxH - baseH(1)) / ROW) + 1) : 0;
+      var nsp = Math.min(splits.length, room), more = 0;
+      if (nsp < splits.length) { more = splits.length - (nsp - 1); nsp = Math.max(0, nsp - 1); }
+      var rows = nsp + (more ? 1 : 0);
+      /* papel curto (sem parciais) fica maior, para não sobrar fundo demais */
+      var ph = baseH(rows), zoom = Math.max(1, Math.min(1000 / pw, maxH / ph)), py0 = (H - ph)/2;
+      /* fundo: azul-marinho com listras finas e a luz da atividade atrás do papel */
+      x.fillStyle = NAVY; x.fillRect(0, 0, W, H);
+      var gl = x.createRadialGradient(W/2, H/2, 60, W/2, H/2, H*0.6);
+      gl.addColorStop(0, acol(0, 0.16)); gl.addColorStop(1, acol(1, 0));
+      x.fillStyle = gl; x.fillRect(0, 0, W, H);
+      x.save(); x.strokeStyle = "rgba(157,178,196,0.06)"; x.lineWidth = 3;
+      for (var dx = -H; dx < W; dx += 44) { x.beginPath(); x.moveTo(dx, H); x.lineTo(dx + H, 0); x.stroke(); }
+      x.restore();
+      x.fillStyle = brandGrad(0, W); x.fillRect(0, 0, W, 12);
+      /* o papel, um pouco torto, com a borda picotada em cima e embaixo */
+      x.save();
+      x.translate(W/2, H/2); x.rotate(-0.02); x.scale(zoom, zoom); x.translate(-W/2, -H/2);
+      function paper(){
+        var i, n = Math.round(pw / TOOTH);
+        x.beginPath(); x.moveTo(px0, py0 + DEP);
+        for (i = 0; i < n; i++) { x.lineTo(px0 + i*TOOTH + TOOTH/2, py0); x.lineTo(px0 + (i+1)*TOOTH, py0 + DEP); }
+        x.lineTo(px0 + pw, py0 + ph - DEP);
+        for (i = n; i > 0; i--) { x.lineTo(px0 + i*TOOTH - TOOTH/2, py0 + ph); x.lineTo(px0 + (i-1)*TOOTH, py0 + ph - DEP); }
+        x.closePath();
+      }
+      x.save(); x.shadowColor = "rgba(0,0,0,0.55)"; x.shadowBlur = 60; x.shadowOffsetY = 28;
+      paper(); x.fillStyle = PAPER; x.fill(); x.restore();
+      paper(); x.clip();
+      var pg = x.createLinearGradient(0, py0, 0, py0 + ph); pg.addColorStop(0, "rgba(255,255,255,0.5)"); pg.addColorStop(1, "rgba(120,100,60,0.08)");
+      x.fillStyle = pg; x.fillRect(px0, py0, pw, ph);
+      x.fillStyle = brandGrad(px0, px0 + pw); x.fillRect(px0, py0 + DEP + 12, pw, 10);
+      var y = py0 + DEP + (story ? 128 : 104);
+      x.textBaseline = "alphabetic"; x.textAlign = "center"; x.fillStyle = INK;
+      x.font = "italic 800 " + (story ? 62 : 52) + "px " + FONT; x.fillText("CROMO RUN", W/2, y);
+      y += story ? 40 : 34; x.fillStyle = INK2; x.font = "700 " + (story ? 20 : 18) + "px " + MONO; spaced(12); x.fillText("SPORTIVO", W/2 + 6, y); spaced(0);
+      y += 46; var head = "CUPOM DE ATIVIDADE  Nº " + ("00000" + ordinal()).slice(-6);
+      fit(head, "600", story ? 22 : 20, IW, 14, MONO); x.fillText(head, W/2, y);
+      y += 46; x.fillStyle = INK; x.font = "600 " + FS + "px " + MONO;
+      x.textAlign = "left"; x.fillText(pad(when.getDate()) + "/" + pad(when.getMonth()+1) + "/" + when.getFullYear(), L0, y);
+      x.textAlign = "right"; x.fillText(pad(when.getHours()) + ":" + pad(when.getMinutes()), R0, y);
+      function dashed(yy, solid){
+        x.save(); x.strokeStyle = solid ? INK : INK2; x.lineWidth = solid ? 3 : 2; if (!solid) x.setLineDash([12, 9]);
+        x.beginPath(); x.moveTo(L0, yy); x.lineTo(R0, yy); x.stroke(); x.restore();
+      }
+      /* uma linha do cupom: nome, pontinhos e valor */
+      function line(label, val, bold, size){
+        var fs = size || FS;
+        x.font = (bold ? "800 " : "500 ") + fs + "px " + MONO; x.fillStyle = INK;
+        var vw = x.measureText(val).width, lmax = IW - vw - 30;
+        x.textAlign = "right"; x.fillText(val, R0, y);
+        x.textAlign = "left"; fit(label, bold ? "800" : "500", fs, lmax, 14, MONO); x.fillText(label, L0, y);
+        var lw = x.measureText(label).width;
+        x.fillStyle = INK2;
+        for (var dx2 = L0 + lw + 14; dx2 < R0 - vw - 12; dx2 += 13) x.fillRect(dx2, y - 5, 3, 3);
+      }
+      y += 26; dashed(y);
+      items.forEach(function(it){ y += ROW; line(it[0], it[1]); });
+      y += 34;
+      if (rows) {
+        dashed(y); y += ROW + 6;
+        x.textAlign = "left"; x.fillStyle = INK; x.font = "800 " + FS + "px " + MONO; spaced(4);
+        x.fillText(spBike ? "PARCIAIS (VELOC.)" : "PARCIAIS", L0, y); spaced(0);
+        x.textAlign = "right"; x.fillStyle = INK2; x.font = "600 " + (FS - 6) + "px " + MONO; x.fillText(splits.length + (splits.length === 1 ? " item" : " itens"), R0, y);
+        for (var k = 0; k < nsp; k++) {
+          y += ROW;
+          var lab = "KM " + (k + 1 < 10 ? "0" : "") + (k + 1) + (k === splits.indexOf(smin) && splits.length > 1 ? " ★ MELHOR" : "");
+          line(lab, splitTxt(splits[k]), k === splits.indexOf(smin) && splits.length > 1);
+        }
+        if (more) {
+          var rest = splits.slice(nsp), avg = 0; rest.forEach(function(s){ avg += s; }); avg /= rest.length;
+          y += ROW; line("+ " + more + " KM (MÉDIA)", splitTxt(avg));
+        }
+        y += 34;
+      }
+      y += 20; dashed(y, true); x.fillStyle = INK; x.fillRect(L0, y + 6, IW, 3);
+      y += story ? 70 : 60;
+      var tval = fmtKm(r.km, 2) + " KM";
+      x.textAlign = "left"; x.fillStyle = INK; x.font = "800 " + (story ? 50 : 42) + "px " + MONO; x.fillText("TOTAL", L0, y);
+      var tlw = x.measureText("TOTAL").width;
+      x.textAlign = "right"; fit(tval, "800", story ? 50 : 42, IW - tlw - 30, 20, MONO); x.fillText(tval, R0, y);
+      y += ROW; line("PAGAMENTO", "SUOR", false);
+      /* código de barras feito das parciais (ou da distância e do tempo) */
+      y += 40;
+      var src = splits.length ? splits.slice(0, 48) : [], ds = String(Math.round(r.km*100)) + String(r.sec) + String(r.cal || 0), units = [], tot = 0, u;
+      units.push([1, 2], [0, 2], [1, 2], [0, 3]);
+      if (src.length) {
+        var lo = Math.min.apply(null, src), hi = Math.max.apply(null, src);
+        src.forEach(function(s, i){ units.push([1, 1 + Math.round(4 * (hi > lo ? (hi - s) / (hi - lo) : 0.5))], [0, 1 + (i % 3)]); });
+      }
+      for (u = 0; u < ds.length; u++) { var dg = +ds.charAt(u); units.push([1, 1 + dg % 4], [0, 1 + (dg % 3)], [1, 1 + ((dg + u) % 2)], [0, 2]); }
+      units.push([0, 1], [1, 2], [0, 2], [1, 2]);
+      units.forEach(function(t){ tot += t[1]; });
+      var ux = IW / tot, bxx = L0;
+      x.fillStyle = INK;
+      units.forEach(function(t, i){
+        if (t[0]) x.fillRect(bxx, y, Math.max(1.5, t[1]*ux - 0.6), BAR + (i < 4 || i > units.length - 4 ? 12 : 0));
+        bxx += t[1]*ux;
+      });
+      var stampY = y + BAR*0.5;
+      y += BAR + 46;
+      var code = ("CR" + ymd(when).replace(/-/g, "") + ds).replace(/(.{4})/g, "$1 ").trim();
+      x.textAlign = "center"; x.fillStyle = INK; spaced(4); fit(code, "500", story ? 22 : 20, IW, 12, MONO); x.fillText(code, W/2, y); spaced(0);
+      y += 54; x.font = "700 " + (story ? 26 : 22) + "px " + MONO;
+      var thanks = "OBRIGADO! VOLTE SEMPRE."; fit(thanks, "700", story ? 26 : 22, IW, 14, MONO); x.fillText(thanks, W/2, y);
+      /* o emblema pequeno num selo escuro */
+      y += 34;
+      var bw2 = BADGE * 400/248 + 24;
+      x.save(); rr(W/2 - bw2/2, y, bw2, BADGE, 14); x.fillStyle = NAVY; x.fill(); x.clip();
+      if (emblemOk()) { var ew = BADGE * emblemImg.naturalWidth / emblemImg.naturalHeight; x.drawImage(emblemImg, W/2 - ew/2, y, ew, BADGE); }
+      x.restore();
+      y += BADGE + 40; x.fillStyle = INK2; x.font = "600 " + (story ? 20 : 18) + "px " + MONO; spaced(2); x.fillText("www.cromorun.com.br", W/2, y); spaced(0);
+      /* carimbo na cor da atividade, por cima do código de barras */
+      var st = r.act === "bike" ? "CONCLUÍDO" : "CONCLUÍDA", ink = SHARE_INK[r.act] || SHARE_INK.run;
+      x.translate(R0 - (story ? 170 : 150), stampY + 4); x.rotate(-0.2); x.globalAlpha = 0.86;
+      x.font = "italic 900 " + (story ? 44 : 38) + "px " + FONT; spaced(6);
+      var sw2 = x.measureText(st).width + 50, sh2 = story ? 92 : 80;
+      rr(-sw2/2, -sh2/2, sw2, sh2, 14); x.fillStyle = "rgba(243,239,228,0.78)"; x.fill();
+      x.strokeStyle = ink; x.lineWidth = 5; x.stroke();
+      x.lineWidth = 2; rr(-sw2/2 + 9, -sh2/2 + 9, sw2 - 18, sh2 - 18, 9); x.stroke();
+      x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(st, 3, 2); spaced(0);
+      x.restore();
+      x.textBaseline = "alphabetic";
+    }
+
+    if (style === "poster") drawPoster(); else if (style === "receipt") drawReceipt(); else drawNeon();
     return c;
   }
   /* prévia antes de compartilhar: escolhe Story ou Post e se esconde o começo e o fim */
   var shareState = {r:null, fmt:"story", file:null, url:null, blob:null};
+  /* estilo da imagem (Neon, Pôster ou Recibo), lembrado nos ajustes */
+  function shareStyle(){ return Object.prototype.hasOwnProperty.call(SHARE_STYLES, settings.shareStyle) ? settings.shareStyle : "neon"; }
+  function syncShareStyle(){
+    var cur = shareStyle();
+    document.querySelectorAll("#shareBox [data-style]").forEach(function(o){ o.setAttribute("aria-pressed", o.getAttribute("data-style") === cur ? "true" : "false"); });
+  }
   function renderSharePrev(){
     var st = shareState, r = st.r; if (!r) return;
     st.file = null; st.blob = null; $("shareGo").disabled = true;
-    var hide = $("shareHide").checked, fmt = st.fmt;
-    drawShare(r, fmt, hide).toBlob(function(blob){
-      if (!blob || st.r !== r || st.fmt !== fmt || $("shareHide").checked !== hide) return;
+    var hide = $("shareHide").checked, fmt = st.fmt, style = shareStyle();
+    drawShare(r, fmt, hide, style).toBlob(function(blob){
+      if (!blob || st.r !== r || st.fmt !== fmt || shareStyle() !== style || $("shareHide").checked !== hide) return;
       st.blob = blob; $("shareGo").disabled = false;
       try { st.file = new File([blob], "cromo-run-" + ymd(new Date(r.ts)) + ".png", {type:"image/png"}); } catch(e) { st.file = null; }
       if (st.url) { try { URL.revokeObjectURL(st.url); } catch(e) {} }
@@ -2362,7 +2906,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     }, "image/png");
   }
   function shareTrip(r){
-    shareState.r = r;
+    shareState.r = r; syncShareStyle();
     var box = $("shareBox"); box.hidden = false;
     function go(){ renderSharePrev(); }
     if (emblemImg.complete) go(); else { emblemImg.onload = go; emblemImg.onerror = go; }
@@ -2488,6 +3032,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
     $("ivN").value = settings.interval.rounds;
     $("wIn").value = settings.weight ? String(settings.weight).replace(".", ",") : "";
     renderShoeSelect();
+    applySun();
   }
   function bindGoal(id, key){
     var el = $(id);
@@ -2511,6 +3056,7 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
   function setAct(a){
     if (!Object.prototype.hasOwnProperty.call(ACT, a)) return;
     act = a; settings.lastAct = a; saveSettings();
+    try { document.body.setAttribute("data-activity", a); } catch(e) {}
     document.querySelectorAll("#livePanel .seg button").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-act") === a ? "true" : "false"); });
     try { $("mAct").value = a; } catch(e) {}
     renderLive(); renderMusic();
@@ -2673,6 +3219,12 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
       renderSharePrev();
     });
   });
+  document.querySelectorAll("#shareBox [data-style]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      settings.shareStyle = btn.getAttribute("data-style"); saveSettings();
+      syncShareStyle(); renderSharePrev();
+    });
+  });
   $("shareHide").addEventListener("change", renderSharePrev);
   $("shareGo").addEventListener("click", shareGo);
   $("shareClose").addEventListener("click", closeShare);
@@ -2691,6 +3243,26 @@ footer .plink{display:flex;width:max-content;margin-top:6px}
   $("draftSave").addEventListener("click", recoverDraft);
   $("draftCont").addEventListener("click", continueDraft);
   $("draftDrop").addEventListener("click", function(){ clearDraft(); hideDraftBox(); });
+  /* v22 visual: faixa cromo = meta semanal; cores por atividade */
+  var stripeWeek = 0;
+  function stripeUpd(){
+    var el = $("goalStripe"); if (!el) return;
+    var live = run.state !== "idle" && run.state !== "count";
+    var km = stripeWeek + (live ? run.meters/1000 : 0), goal = settings.goalWeek;
+    var pct = goal > 0 ? Math.min(100, km/goal*100) : 0;
+    el.style.setProperty("--p", pct.toFixed(1) + "%");
+    el.classList.toggle("full", goal > 0 && km >= goal);
+    el.classList.toggle("running", run.state === "running" || run.state === "auto");
+    el.setAttribute("aria-valuenow", String(Math.round(pct)));
+    el.setAttribute("aria-valuetext", fmtKm(km, 1) + " de " + fmtKm(goal, goal % 1 ? 1 : 0) + " km nesta semana" + (km >= goal ? ", meta batida" : ""));
+  }
+  try {
+    var gd = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    gd.setAttribute("width", "0"); gd.setAttribute("height", "0"); gd.setAttribute("aria-hidden", "true"); gd.setAttribute("focusable", "false");
+    gd.style.position = "absolute";
+    gd.innerHTML = '<defs><linearGradient id="actG-run" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="76" y2="60"><stop offset="0" stop-color="#A6F20D"/><stop offset="1" stop-color="#FF6A1F"/></linearGradient><linearGradient id="actG-walk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="76" y2="60"><stop offset="0" stop-color="#1FB8F2"/><stop offset="1" stop-color="#A6F20D"/></linearGradient><linearGradient id="actG-bike" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="76" y2="60"><stop offset="0" stop-color="#FF2E94"/><stop offset="1" stop-color="#FF6A1F"/></linearGradient></defs>';
+    document.body.appendChild(gd);
+  } catch(e) {}
   syncInputs();
   try { var qa = new URLSearchParams(location.search).get("act"); if (qa && Object.prototype.hasOwnProperty.call(ACT, qa)) act = qa; } catch(e) {}
   setAct(act);
