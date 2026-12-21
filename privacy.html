@@ -33,23 +33,24 @@ a{color:var(--accent)}
 <h2>Dados que o app usa</h2>
 <ul>
 <li><strong>Localização (GPS):</strong> o app lê a localização do aparelho somente enquanto você está com um percurso em andamento, para calcular distância, ritmo e desenhar o traçado. A leitura começa na contagem regressiva, para o GPS já estar pronto na largada, continua durante a pausa automática (para perceber quando você volta a se mover) e é interrompida quando você pausa manualmente ou finaliza.</li>
-<li><strong>Histórico de atividades:</strong> data, distância, duração, tipo, parciais por quilômetro e o desenho do percurso (uma lista simplificada de pontos de GPS) de cada atividade que você salva.</li>
+<li><strong>Histórico de atividades:</strong> data, distância, duração, tipo, parciais por quilômetro, calorias estimadas, o tênis usado, a sua nota e o desenho do percurso (uma lista simplificada de pontos de GPS, cada um com o horário e, quando o GPS informa, a altitude) de cada atividade que você salva.</li>
 <li><strong>Rascunho da atividade:</strong> enquanto você está correndo, o app guarda uma cópia temporária dos pontos de GPS no celular, para não perder a atividade se o sistema do celular fechar o app. Ela é apagada quando você salva ou descarta.</li>
+<li><strong>Cópia de registros com defeito:</strong> se ao abrir o app algum registro salvo estiver danificado, o app guarda temporariamente no aparelho uma cópia só desses registros, para que nada se perca sem querer. Ela é apagada depois que você salva um backup ou cerca de 7 dias depois.</li>
 </ul>
 
 <h2>Onde os dados ficam</h2>
 <p>Tudo fica armazenado apenas no seu aparelho, no armazenamento local do app. O Cromo Run não tem conta de usuário, não envia sua localização nem seu histórico para nenhum servidor e não usa anúncios nem ferramentas de análise.</p>
 <p>Também ficam somente no aparelho os dados que você mesmo digitar, como peso (usado só para estimar calorias), nomes de tênis, links das suas playlists, notas dos percursos e ajustes de treino. Arquivos GPX, CSV e de backup só são criados quando você pede e ficam sob seu controle.</p>
-<p>Se você trouxer atividades de um arquivo exportado do Strava (ou de arquivos GPX, TCX ou FIT), a leitura e a conversão acontecem inteiramente no aparelho: o arquivo não é enviado para nenhum servidor, e o app guarda só as atividades de corrida, caminhada e pedal, no mesmo formato das demais. Fotos e outros dados do arquivo são ignorados.</p>
+<p>Se você trouxer atividades de um arquivo exportado do Strava (ou de arquivos GPX, TCX ou FIT), a leitura e a conversão acontecem inteiramente no aparelho: o arquivo não é enviado para nenhum servidor, e o app guarda só as atividades de corrida, caminhada e pedal, no mesmo formato das demais. O nome que a atividade tinha no Strava vira a nota da atividade, e as calorias podem vir do próprio arquivo do Strava. Fotos e outros dados do arquivo são ignorados.</p>
 
 <h2>Hospedagem</h2>
 <p>O app é entregue pela internet a partir do GitHub Pages. Como em qualquer site, o provedor de hospedagem pode registrar dados técnicos de acesso, como o endereço IP, ao baixar o app ou uma atualização. O Cromo Run não recebe nem guarda essas informações.</p>
 
 <h2>Compartilhamento</h2>
-<p>Não compartilhamos dados com ninguém. Você pode adicionar links de playlists de apps de música (Spotify, YouTube Music, Deezer e outros). Tocar neles abre o app ou o site correspondente, que tem a própria política de privacidade. O Cromo Run não envia nenhum dado seu nesse caminho. Quando você toca em Compartilhar, o app gera uma imagem da atividade e a envia somente para o aplicativo que você escolher, o que só acontece por ação sua. Atenção: a imagem e o arquivo GPX mostram o desenho do percurso e podem revelar o seu ponto de partida, que costuma ser a sua casa. Por isso, ao gerar a imagem ou o GPX você pode escolher esconder o início e o fim do percurso. Pense nisso antes de compartilhar. Os arquivos de exportação e de backup são salvos no seu aparelho.</p>
+<p>Não compartilhamos dados com ninguém. Você pode adicionar links de playlists de apps de música (Spotify, YouTube Music, Deezer e outros). Tocar neles abre o app ou o site correspondente, que tem a própria política de privacidade. O Cromo Run não envia nenhum dado seu nesse caminho. Quando você toca em Compartilhar, o app gera uma imagem da atividade e a envia somente para o aplicativo que você escolher, o que só acontece por ação sua. Atenção: a imagem e o arquivo GPX mostram o desenho do percurso e podem revelar o seu ponto de partida, que costuma ser a sua casa. Por isso, ao gerar a imagem ou o GPX você pode ligar a opção "Esconder início e fim", que tira do desenho os trechos dentro de um raio de 200 a 350 metros em volta da largada e da chegada. O arquivo GPX continua com o horário real de início da atividade. Pense nisso antes de compartilhar. Os arquivos de exportação e de backup são salvos no seu aparelho.</p>
 
 <h2>Como apagar seus dados</h2>
-<p>Você pode excluir atividades uma a uma na tela Histórico do app. Para apagar tudo de uma vez, use Perfil &gt; "Apagar todos os dados" no próprio app. Faça um backup antes se quiser guardar uma cópia.</p>
+<p>Você pode excluir atividades uma a uma na tela Histórico do app. Para apagar tudo de uma vez, use Perfil &gt; "Apagar todos os dados" (em "Exportar e backup") no próprio app. Faça um backup antes se quiser guardar uma cópia.</p>
 <p>Também é possível apagar pelo navegador:</p>
 <ul>
 <li><strong>Android (Chrome):</strong> abra Configurações &gt; Configurações do site &gt; Todos os sites, toque em www.cromorun.com.br e depois em Limpar e redefinir. Desinstalar o app da tela inicial, sozinho, pode não apagar os dados, porque eles ficam guardados pelo navegador.</li>

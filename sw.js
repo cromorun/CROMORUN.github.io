@@ -1,11 +1,12 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
-var CACHE = "cromo-run-v30";
+var CACHE = "cromo-run-v31";
 var PREFIX = "cromo-run-";
 var SHELL = [
   "./",
   "index.html",
   "privacy.html",
   "manifest.webmanifest",
+  "icon-96.png",
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-192.png",
@@ -47,8 +48,18 @@ function fromCache(key) {
   return caches.open(CACHE).then(function (c) { return c.match(key, {ignoreSearch: true}); }).catch(function () { return undefined; });
 }
 
+/* sem internet: a página inicial ("/" ou "/index.html", com ou sem ?parâmetros) usa o index.html guardado;
+   outro endereço desconhecido do app volta para a página inicial em vez de mostrar o app num endereço errado */
+var SCOPE_PATH = new URL("./", self.location.href).pathname;
+function isStartPath(path) { return path === SCOPE_PATH || path === SCOPE_PATH + "index.html"; }
 function shellPage(key) {
-  return fromCache(key).then(function (hit) { return hit || fromCache("index.html"); });
+  return fromCache(key).then(function (hit) {
+    if (hit) return hit;
+    var path = new URL(key.url).pathname;
+    if (isStartPath(path)) return fromCache("index.html");
+    if (path.indexOf(SCOPE_PATH) === 0) return Response.redirect(SCOPE_PATH, 302);
+    return undefined;
+  });
 }
 
 self.addEventListener("fetch", function (event) {

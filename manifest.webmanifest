@@ -51,8 +51,33 @@
       "url": "./?act=run",
       "icons": [
         {
-          "src": "icon-192.png",
-          "sizes": "192x192"
+          "src": "icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Iniciar caminhada",
+      "short_name": "Caminhada",
+      "url": "./?act=walk",
+      "icons": [
+        {
+          "src": "icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Iniciar pedal",
+      "short_name": "Pedal",
+      "url": "./?act=bike",
+      "icons": [
+        {
+          "src": "icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
         }
       ]
     }
