@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RBVdeQw4Q0N3sLXpgFJdmBBYQFzMg5BSxD4qEWqQ/co=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-pxn2qspevPqDhcV+fRXUII9fY46V4PRJ+o9NQKuDhm8=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RBVdeQw4Q0N3sLXpgFJdmBBYQFzMg5BSxD4qEWqQ/co=' 'sha256-XCu3LEWlh2MeDvkvczwp+S7dJ/T5jlcounhfJKXajzI=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-whdalIGWsZBQYAgpp6xfaO0HtiKnQeXJUppuveKTVeo=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -633,6 +633,277 @@ body.sun .seasonorn svg{filter:none}
   body.active .controls{left:auto;top:0;right:0;bottom:0;width:36vw;flex-direction:column;justify-content:center;gap:10px;box-shadow:none;border-left:1px solid var(--line);padding:12px max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) 12px}
   body.active .controls .btn,body.active .controls .btn[data-role="fin"]{flex:0 1 auto;width:100%;min-height:min(30vh,96px);font-size:19px}
 }
+/* v33 refinamento visual: escala única de espaço e tipo, superfícies calmas, cromo só como acento */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--r-sm:10px;--r-md:14px;--r-lg:20px;--surface2:#183249;--hair:rgba(181,199,214,.13);--t-xs:12px;--t-sm:13px;--t-md:15px;--t-lg:17px}
+body.sun{--surface2:#FFFFFF;--hair:rgba(10,22,32,.18)}
+.wrap{gap:var(--s5)}
+/* cabeçalho */
+header{gap:var(--s2) var(--s3)}
+.brandwrap{gap:var(--s2)}
+.emblem{height:34px}
+.brand{font-size:21px;letter-spacing:.01em}
+.gps{font-size:var(--t-sm);gap:6px;padding:5px 12px 5px 10px;border:0;background:var(--surface);margin-left:auto}
+.dot{width:8px;height:8px}
+.stripe{height:4px;border-radius:2px;margin-top:calc(var(--s5)*-1 + var(--s2))}
+/* títulos de seção: frase normal, sem caixa-alta espaçada */
+h2{font:700 var(--t-lg)/1.3 var(--body);letter-spacing:-.005em;text-transform:none;color:var(--fg);margin:0 0 var(--s3)}
+.banner h2{font-size:var(--t-md)}
+/* superfícies: sem contorno, cantos únicos */
+.panel,.banner,.result,details,.rec,.badge,#history li,#history li.has-thumb,.chal .ch,.group{border:0;border-radius:var(--r-lg)}
+.panel{padding:var(--s5) var(--s4) var(--s4);gap:var(--s4)}
+.panel.live{box-shadow:0 24px 60px -36px var(--cool)}
+.banner{background:linear-gradient(color-mix(in srgb,var(--accent) 7%,transparent),color-mix(in srgb,var(--accent) 7%,transparent)),var(--surface);padding:var(--s4);gap:var(--s3)}
+.banner h2{color:var(--accent)}
+.result{box-shadow:inset 0 0 0 1px var(--hair);gap:var(--s4)}
+.result::before{content:"";height:3px;margin:-18px -16px 0;border-radius:var(--r-lg) var(--r-lg) 0 0;background:linear-gradient(90deg,var(--cool),var(--accent),var(--hot),var(--pink))}
+.reschips div,.resbadges li{border:0;background:var(--bg);border-radius:var(--r-md)}
+/* seletor de atividade: neutro, cor só no traço */
+.seg{background:var(--bg);border-radius:var(--r-md);padding:4px;gap:4px}
+.seg button{font:600 var(--t-md)/1.2 var(--body);border-radius:var(--r-sm)}
+.seg button[aria-pressed="true"],#livePanel .seg button[aria-pressed="true"]{background:var(--surface2);color:var(--fg);font-weight:700;box-shadow:0 6px 16px -10px rgba(0,0,0,.8)}
+#livePanel .seg button::after{left:40%;right:40%;bottom:6px;height:3px;opacity:0}
+#livePanel .seg button[aria-pressed="true"]::after{opacity:1}
+/* leitura ao vivo */
+.unit{font-size:var(--t-xs);letter-spacing:.18em}
+.stats{border-top:0;padding-top:0}
+.stat b{font-size:28px}
+.stat small,.weekmini small{font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.weekmini{gap:0;border-top:1px solid var(--hair);padding-top:var(--s4)}
+.weekmini div{background:none;border-radius:0;padding:0 4px;gap:2px}
+.weekmini div+div{border-left:1px solid var(--hair)}
+.weekmini b{font-size:22px}
+.weekdots .ball{width:36px;height:36px}
+.weekdots small{font-weight:600}
+/* botões e campos */
+.btn{border:0;background:var(--surface2);border-radius:var(--r-md);font-weight:600}
+.panel .btn,.banner .btn{background:color-mix(in srgb,var(--fg) 8%,var(--surface))}
+.btn.primary,.panel .btn.primary,.banner .btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.danger,.panel .btn.danger{background:var(--bad);color:var(--accent-fg)}
+.btn.go{border-radius:var(--r-lg);font-weight:700}
+.btn.primary.go{box-shadow:0 12px 28px -18px var(--accent)}
+input,select{border-radius:var(--r-sm);background:var(--bg);border-color:var(--line2)}
+label{font-size:var(--t-sm)}
+.check{font-size:var(--t-md);flex-direction:row-reverse;justify-content:space-between;gap:var(--s4)}
+details{padding:var(--s1) var(--s4)}
+details.inner{background:var(--bg);border:0;border-radius:var(--r-md);padding:var(--s1) var(--s3)}
+details[open]{padding-bottom:var(--s4)}
+summary{font-weight:600;font-size:var(--t-md)}
+.addpl summary{color:var(--fg)}
+.addpl summary::before{content:"+";font:400 22px/1 var(--body);color:var(--accent)}
+.chips a,.chips .mine{border-color:var(--hair)}
+.chips .mine{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.msg{font-size:var(--t-sm);line-height:1.5}
+/* música */
+section[aria-label="Música"]{gap:var(--s3);padding:var(--s4)}
+/* totais */
+.totals{gap:0;background:var(--surface);border-radius:var(--r-lg);padding:var(--s4) var(--s2)}
+.tot{align-items:center;text-align:center}
+.tot+.tot{border-left:1px solid var(--hair)}
+.tot b{font-size:20px}
+.tot small{font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase}
+@media (max-width:380px){.totals{grid-template-columns:repeat(4,1fr)}.tot b{font-size:18px}}
+/* histórico */
+#history{gap:var(--s2)}
+#history li,#history li.has-thumb{background:var(--surface);padding:var(--s3) var(--s2) var(--s3) var(--s4)}
+#history li.has-thumb{padding-left:var(--s3)}
+#history li:first-child{border-top:0}
+#history .thumb,ul.list li[data-act] .thumb{border-radius:var(--r-sm);box-shadow:none;background:var(--bg)}
+ul.list li[data-act] .thumb::before{left:14px;right:14px;height:2px}
+#history .li-main b{font-size:19px}
+#history .hact{font-size:11px;letter-spacing:.12em}
+#history .li-main div{font-size:var(--t-sm)}
+.hbtn.share{color:var(--muted)}
+/* progresso */
+.chal{gap:var(--s2)}
+.chal .ch{background:var(--surface);padding:var(--s3) var(--s4);gap:var(--s4)}
+.chal svg{flex-basis:52px;width:52px;height:52px}
+.chal b{font-size:var(--t-md)}
+.chal small{font-size:var(--t-sm)}
+.chal .ok{font-weight:600}
+.recs{gap:var(--s2)}
+.rec{padding:var(--s3) var(--s4);gap:2px}
+.rec span{font-size:11px;letter-spacing:.1em;line-height:1.4}
+.rec b{font-size:22px;line-height:1.25}
+.rec small{font-size:var(--t-sm)}
+.badges{gap:var(--s2);margin-top:var(--s3)}
+.badge{padding:var(--s3);gap:var(--s3);background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
+.badge.on{background:var(--surface);box-shadow:none}
+.badge.on b{color:var(--fg)}
+.badge b{font-size:var(--t-sm);line-height:1.3}
+.badge small{font-size:var(--t-xs);color:var(--muted)}
+.badge .medal{width:40px;height:40px;font-size:16px}
+.badge .medal::before{inset:5px}
+.goal{gap:var(--s2);margin-bottom:var(--s4)}
+.goalhead{font-size:var(--t-sm)}
+.goalhead span:first-child{font-weight:600}
+.bar{height:8px;border:0;border-radius:4px;background:var(--surface2)}
+.planbox{gap:var(--s3)}
+.planbox .pt{font-size:var(--t-lg)}
+.chart text{font-size:11px}
+/* perfil: lista de ajustes agrupada */
+.group{background:var(--surface);padding:0 var(--s4);display:flex;flex-direction:column}
+.group>*+*{border-top:1px solid var(--hair)}
+.group .check,.group>label{min-height:56px;padding:var(--s2) 0}
+.sunbox{gap:0}
+.sunbox>label:not(.check){flex-direction:row;align-items:center;justify-content:space-between;gap:var(--s3);color:var(--fg);font-size:var(--t-md)}
+.sunbox select{width:auto;min-width:9.5em;min-height:40px;padding:8px 10px}
+.group ul.list li{padding:var(--s3) 0;border-top:1px solid var(--hair)}
+.group ul.list li:first-child{border-top:0}
+#shoes li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s1) var(--s2);align-items:center}
+#shoes .li-main b{font-size:var(--t-lg)}
+#shoes .bar{grid-column:1/-1}
+#shoes .actions{margin:0 -8px 0 0}
+#shoes .del{color:var(--muted);font-size:var(--t-sm)}
+.group .empty{padding:var(--s4) 0;font-size:var(--t-sm)}
+.group>.row{margin:0;padding:var(--s3) 0}
+.group>ul.list:empty{display:none}
+.group>ul.list:empty+*{border-top:0}
+.group details{background:transparent;border-radius:0;padding:0}
+.group details[open]{padding-bottom:var(--s4)}
+.group details summary{min-height:56px}
+.group details .row .btn{flex:1 1 100%}
+footer.msg{font-size:var(--t-xs);text-align:center;padding:0 var(--s4)}
+footer .plink{margin:var(--s1) auto 0}
+/* barra de abas */
+.tabbar{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid var(--hair);padding-top:4px}
+.tabbar button{font:600 var(--t-xs) var(--body);gap:2px;min-height:56px}
+.tabbar svg{width:22px;height:22px;padding:4px 18px;box-sizing:content-box;border-radius:999px;transition:background .2s}
+.tabbar button[aria-current="page"]{color:var(--fg)}
+.tabbar button[aria-current="page"] svg{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+/* folha de opções */
+dialog.sheet{border-radius:24px 24px 0 0}
+.sh-hd{border-bottom-color:var(--hair)}
+.sh-it.cancel{border:0;background:var(--bg)}
+/* modo corrida */
+body.active .stats{border-top:1px solid var(--hair);padding-top:var(--s3)}
+body.active #route{border:0;border-radius:var(--r-lg)}
+body.active .controls .btn{border-radius:var(--r-lg);font-weight:700}
+body.active .controls .btn[data-role="fin"]{background:var(--surface2)}
+body.active .controls .btn[data-role="fin"].danger{background:var(--bad)}
+/* modo sol: contornos firmes onde as superfícies encostam no branco */
+body.sun .panel,body.sun .banner,body.sun .result,body.sun details,body.sun .rec,body.sun #history li,body.sun .chal .ch,body.sun .badge.on,body.sun .group,body.sun .totals{border:1.5px solid #8796A3}
+body.sun .group details{border:0}
+body.sun .badge{box-shadow:inset 0 0 0 1.5px #8796A3}
+body.sun .gps{border:1.5px solid var(--line2)}
+body.sun .btn,body.sun .panel .btn,body.sun .banner .btn{background:#FFFFFF;border:2px solid var(--line2)}
+body.sun .btn.primary{background:var(--accent);border-color:var(--accent)}
+body.sun .btn.danger{background:var(--bad);border-color:var(--bad)}
+body.sun .seg{background:#DCE3E9}
+body.sun .seg button[aria-pressed="true"],body.sun #livePanel .seg button[aria-pressed="true"]{background:#FFFFFF;box-shadow:inset 0 0 0 1.5px var(--line2)}
+body.sun .bar{background:#FFFFFF;border:1px solid var(--line2)}
+body.sun .reschips div,body.sun .resbadges li,body.sun details.inner{background:#FFFFFF}
+body.sun .tabbar{background:rgba(255,255,255,.96);border-top:1.5px solid var(--line2)}
+body.sun .tabbar button[aria-current="page"]{color:var(--fg)}
+body.sun .weekmini{border-top-color:var(--hair)}
+body.sun.active .controls .btn[data-role="fin"]{background:#FFFFFF}
+#shoes .actions{grid-column:2;grid-row:1;align-self:start}
+#shoes .bar{grid-row:2}
+.weekmini small{text-transform:none;letter-spacing:0}
+.sunbox select{flex:none;min-width:0;width:auto}
+body.sun .gps{border-width:1px}
+body.active #route{background:var(--surface)}
+body.sun.active #route{background:var(--bg)}
+@media (forced-colors:active){.panel,.banner,.result,details,.rec,.badge,#history li,.chal .ch,.group,.totals{border:1px solid CanvasText}}
+/* refinamento visual, parte 2: mesma linguagem nos recursos novos (dica de calor, temas, prova, retrospectiva, medalhas do mês, dados) */
+.brandwrap{position:relative}
+.seasonorn{position:absolute;left:calc(100% - 2px);top:-12px;margin:0;pointer-events:none}
+.seasonorn svg{width:18px;height:18px}
+.season{margin:calc(var(--s5)*-1 + var(--s3)) 0 0;padding:var(--s2) var(--s3);gap:var(--s2);font-size:var(--t-sm);border-radius:var(--r-md);background:linear-gradient(90deg,color-mix(in srgb,var(--sa) 10%,var(--surface)),var(--surface) 75%)}
+.season svg{width:16px;height:16px}
+.heat{border:0;border-radius:var(--r-md);gap:var(--s3);padding:var(--s2) var(--s2) var(--s2) var(--s4);background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 12%,var(--surface)),var(--surface) 70%)}
+.heat svg{width:20px;height:20px}
+.heat p{font-size:var(--t-sm);line-height:1.45}
+.heatx{border:0;border-radius:999px;background:color-mix(in srgb,var(--fg) 8%,var(--surface));font:600 var(--t-sm) var(--body);padding:0 var(--s4)}
+.heatx:focus-visible{outline:3px solid var(--accent)}
+#wipedBox p{font-size:var(--t-md)}
+#draftBox .row,#wipedBox .row,#sumBox .row{margin-top:var(--s1)}
+#voiceHint{margin-top:calc(var(--s4)*-1 + var(--s1));font-size:var(--t-xs)}
+.settings{gap:var(--s3)}
+.settings>label:not(.check){gap:6px}
+.result.recglow{animation:rise .5s cubic-bezier(.2,.8,.2,1) both,recGlow 2.2s ease-out both}
+.resbadges li{border:0;padding:var(--s3) var(--s4);font-size:var(--t-md)}
+.resbadges li.rec{box-shadow:inset 3px 0 0 var(--pink)}
+.resbadges li.ach{box-shadow:inset 3px 0 0 var(--accent)}
+/* minha prova */
+.racebox{gap:var(--s4)}
+.race-top{border:0;background:var(--surface);border-radius:var(--r-lg);padding:var(--s5) var(--s4) var(--s4);gap:var(--s1)}
+.race-top::before{height:3px}
+.race-k,.mm .mmk{font-size:var(--t-xs);letter-spacing:.06em}
+.race-name{font:700 var(--t-lg)/1.3 var(--display)}
+.race-meta{font-size:var(--t-sm)}
+.race-cd{margin-top:var(--s2);font-size:28px}
+.race-tips{gap:var(--s2);font-size:var(--t-md);padding:0 var(--s1)}
+.race-goal{border-top-color:var(--hair);padding-top:var(--s3)}
+.race-goal span{font-size:var(--t-sm)}
+.race-goal b{font-size:24px}
+.race-goal small{font-size:var(--t-sm)}
+.race-form{gap:var(--s3)}
+/* retrospectiva: cartão e controles da tela cheia */
+.retrocard{border:0;border-radius:var(--r-lg);padding:var(--s5) var(--s4) var(--s4);gap:var(--s4)}
+.retrocard::after{height:4px;opacity:.7}
+.rc-head{gap:var(--s3)}
+.rc-y{font-size:48px}
+.rc-t b{font:700 var(--t-lg)/1.3 var(--display)}
+.rc-t small{font-size:var(--t-sm)}
+.retro{gap:var(--s3)}
+.rclose{width:44px;height:44px;border:0;background:rgba(255,255,255,.12);font-size:24px}
+.rnav{gap:var(--s3)}
+.rnav .btn,.rin .btn{border:0;background:rgba(255,255,255,.12);border-radius:var(--r-md);font-weight:600}
+.rnav .btn.primary,.rin .btn.primary{background:#A6F20D;color:#0B1C2B;font-weight:700}
+.rstat,.ritem{border:0;border-radius:var(--r-md)}
+/* medalha cromo do mês e estante */
+.mm{border:0;background:var(--surface);border-radius:var(--r-lg);padding:var(--s3) var(--s4);gap:var(--s4);margin-bottom:var(--s2)}
+.mm.done{box-shadow:inset 0 0 0 1.5px var(--mmc,var(--accent))}
+.mm svg.mmring{flex-basis:72px;width:72px;height:72px}
+.mm b{font-size:var(--t-md)}
+.mm small{font-size:var(--t-sm)}
+.mm small+small{font-size:var(--t-xs)}
+.mm .ok{font-weight:600}
+#mmShelf{margin-top:var(--s5)}
+.mmh{font:700 var(--t-md)/1.3 var(--body);letter-spacing:0;text-transform:none;color:var(--fg);margin:0 0 var(--s3)}
+.mmgrid{gap:var(--s2)}
+.mmi{border:0;background:var(--surface);border-radius:var(--r-md);padding:var(--s3) var(--s2)}
+.mmi svg{width:52px;height:52px}
+.mmi b{font-size:var(--t-sm)}
+.mmi small{font-size:var(--t-xs)}
+details.moreb{background:transparent;padding:0}
+#streakText{margin-top:calc(var(--s2)*-1)}
+/* seus dados: aviso de espaço, botões empilhados, importação do Strava */
+#storeWarn{margin:0 0 var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-md);background:color-mix(in srgb,var(--bad) 12%,var(--surface));color:var(--fg);box-shadow:inset 3px 0 0 var(--bad)}
+.group details .row{gap:var(--s2)}
+.group details .msg{margin-top:var(--s3)}
+#wipeBtn:not(.danger),#mapsBtn:not(.danger){color:color-mix(in srgb,var(--bad) 75%,#fff)}
+body.sun #wipeBtn:not(.danger),body.sun #mapsBtn:not(.danger){color:var(--bad)}
+#stvCancel{color:var(--fg)}
+.stvsteps{gap:var(--s2);font-size:var(--t-sm)}
+/* folha do histórico */
+.sh-box{padding:var(--s2) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px))}
+.sh-hd h2{font:700 20px/1.25 var(--display)}
+.sh-hd p{font-size:var(--t-sm)}
+.sh-it{border-radius:var(--r-md);font-size:var(--t-md)}
+.sh-it small{font-size:var(--t-sm)}
+/* modo corrida: Finalizar neutro até armar; deitado */
+body.active .actlbl{font-size:var(--t-sm);letter-spacing:.18em}
+body.active #wipedBox{display:none!important}
+.sunbox select{max-width:10em}
+body.active .panel.paused::before{border:0;background:color-mix(in srgb,var(--hot) 16%,transparent)}
+@media (orientation:landscape) and (max-height:500px){
+  body.active .controls{border-left:1px solid var(--hair);background:var(--surface)}
+  body.active .controls .btn{border-radius:var(--r-lg)}
+  body.active .stats{border-top-color:var(--hair)}
+}
+/* modo sol nos recursos novos: contornos firmes */
+body.sun .heat,body.sun .season,body.sun .race-top,body.sun .retrocard,body.sun .mm,body.sun .mmi,body.sun #storeWarn{border:1.5px solid #8796A3}
+body.sun .mm.done{border-color:var(--accent);box-shadow:none}
+body.sun .heat{background:#FFF4EC}
+body.sun .season{background:var(--surface)}
+body.sun .race-top{background:#FFFFFF}
+body.sun #storeWarn{background:#FFF0F4;border-color:var(--bad)}
+body.sun .heatx{background:#FFFFFF;border:2px solid var(--line2)}
+body.sun .resbadges li{border:1.5px solid #8796A3}
+body.sun.active .controls{background:var(--bg)}
+@media (orientation:landscape) and (max-height:500px){body.sun.active .controls{border-left:2px solid var(--line2);border-top:0;background:#FFFFFF}}
+@media (forced-colors:active){.heat,.season,.race-top,.retrocard,.mm,.mmi,#storeWarn{border:1px solid CanvasText}}
 </style>
 </head>
 <body data-tab="run">
@@ -873,7 +1144,7 @@ body.sun .seasonorn svg{filter:none}
 
   <section aria-label="Tela" data-tab="perfil">
     <h2>Tela</h2>
-    <div class="sunbox">
+    <div class="sunbox group">
       <label class="check"><input type="checkbox" id="sunOn"> Modo sol (tela clara, mais fácil de ler no sol forte)</label>
       <label>Usar o modo sol<select id="sunWhen"><option value="always">Sempre</option><option value="run">Só durante a atividade</option></select></label>
       <label class="check"><input type="checkbox" id="thOn"> Temas de datas especiais (Carnaval, Festa Junina, Natal)</label>
@@ -881,11 +1152,13 @@ body.sun .seasonorn svg{filter:none}
   </section>
   <section aria-label="Tênis" data-tab="perfil">
     <h2>Tênis</h2>
+    <div class="group">
     <ul class="list" id="shoes"></ul>
     <p class="empty" id="shoesEmpty">Cadastre seu tênis para somar os km de cada par e saber a hora de trocar.</p>
     <div class="row">
       <input id="shoeName" maxlength="30" placeholder="Nome do tênis" aria-label="Nome do tênis" autocomplete="off">
       <button type="button" class="btn small" id="shoeAdd">Adicionar</button>
+    </div>
     </div>
   </section>
 
@@ -901,8 +1174,11 @@ body.sun .seasonorn svg{filter:none}
     </form>
   </details>
 
+  <section aria-label="Dados" data-tab="perfil">
+  <h2>Seus dados</h2>
   <p class="msg err" id="storeWarn" data-tab="perfil" hidden></p>
-  <details data-tab="perfil">
+  <div class="group">
+  <details>
     <summary>Exportar e backup</summary>
     <div class="row">
       <button type="button" class="btn" id="expCsv">Exportar planilha (CSV)</button>
@@ -914,7 +1190,7 @@ body.sun .seasonorn svg{filter:none}
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <p class="msg" id="dataMsg">O backup guarda suas atividades, tênis e ajustes em um arquivo. Para trocar de celular, salve o backup e restaure no outro. O GPX de cada atividade fica no Histórico.</p>
   </details>
-  <details data-tab="perfil" id="stvBox">
+  <details id="stvBox">
     <summary>Trazer do Strava</summary>
     <p class="msg">Dá para trazer suas corridas, caminhadas e pedais do arquivo exportado do Strava. Tudo é lido aqui no celular; nada é enviado para a internet.</p>
     <ol class="msg stvsteps">
@@ -930,6 +1206,8 @@ body.sun .seasonorn svg{filter:none}
     <input type="file" id="stvFile" accept=".zip,.gpx,.tcx,.fit,.gz,application/zip,application/gzip,application/gpx+xml" multiple hidden>
     <p class="msg" id="stvMsg" role="status" aria-live="polite">Também aceita arquivos GPX, TCX e FIT soltos. Atividades que já estão no app não são duplicadas.</p>
   </details>
+  </div>
+  </section>
 
   <footer class="msg" data-tab="perfil">Seus dados ficam só neste aparelho. Faça um backup de vez em quando para não perder nada. O Cromo Run não substitui orientação médica, e as calorias são estimativas. <a href="privacy.html" class="plink">Política de privacidade</a></footer>
 </main>
