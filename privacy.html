@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-C9RyuWmBmg/EJL5fVUutSrxqVog/7OiqdV2Ql0VIbq4='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidade do Cromo Run</title>
 <style>
@@ -19,7 +20,7 @@ a{color:var(--accent)}
 <body>
 <main>
 <h1>Política de privacidade do Cromo Run</h1>
-<p class="muted">Última atualização: 20 de dezembro de 2026</p>
+<p class="muted">Última atualização: 21 de dezembro de 2026</p>
 
 <p>O Cromo Run é um aplicativo que mede e registra a distância de corridas, caminhadas e passeios de bicicleta. Esta política explica quais dados o app usa e o que acontece com eles.</p>
 
@@ -29,24 +30,28 @@ a{color:var(--accent)}
 <h2>Dados que o app usa</h2>
 <ul>
 <li><strong>Localização (GPS):</strong> o app lê a localização do aparelho somente enquanto você está com um percurso em andamento, para calcular distância, ritmo e desenhar o traçado. Quando você pausa ou finaliza, a leitura para.</li>
-<li><strong>Histórico de percursos:</strong> data, distância, duração e tipo de atividade de cada percurso que você salva.</li>
+<li><strong>Histórico de atividades:</strong> data, distância, duração, tipo, parciais por quilômetro e o desenho do percurso (uma lista simplificada de pontos de GPS) de cada atividade que você salva.</li>
+<li><strong>Rascunho da atividade:</strong> enquanto você está correndo, o app guarda uma cópia temporária dos pontos de GPS no celular, para não perder a atividade se o Android fechar o app. Ela é apagada quando você salva ou descarta.</li>
 </ul>
 
 <h2>Onde os dados ficam</h2>
 <p>Tudo fica armazenado apenas no seu aparelho, no armazenamento local do app. O Cromo Run não tem conta de usuário, não envia sua localização nem seu histórico para nenhum servidor e não usa anúncios nem ferramentas de análise.</p>
 <p>Também ficam somente no aparelho os dados que você mesmo digitar, como peso (usado só para estimar calorias), nomes de tênis, links das suas playlists, notas dos percursos e ajustes de treino. Arquivos GPX, CSV e de backup só são criados quando você pede e ficam sob seu controle.</p>
 
+<h2>Hospedagem</h2>
+<p>O app é entregue pela internet a partir do GitHub Pages. Como em qualquer site, o provedor de hospedagem pode registrar dados técnicos de acesso, como o endereço IP, ao baixar o app ou uma atualização. O Cromo Run não recebe nem guarda essas informações.</p>
+
 <h2>Compartilhamento</h2>
-<p>Não compartilhamos dados com ninguém. O botão "Abrir Spotify" apenas abre o site ou o app do Spotify com uma busca genérica, como "playlist de corrida". Nenhum dado seu é enviado nesse atalho. O Spotify tem a própria política de privacidade. Quando você toca em Compartilhar, o app gera uma imagem do percurso e a envia somente para o aplicativo que você escolher, o que só acontece por ação sua. Os arquivos de exportação e de backup são salvos no seu aparelho.</p>
+<p>Não compartilhamos dados com ninguém. Você pode adicionar links de playlists de apps de música (Spotify, YouTube Music, Deezer e outros). Tocar neles abre o app ou o site correspondente, que tem a própria política de privacidade. O Cromo Run não envia nenhum dado seu nesse caminho. Quando você toca em Compartilhar, o app gera uma imagem da atividade e a envia somente para o aplicativo que você escolher, o que só acontece por ação sua. Atenção: a imagem e o arquivo GPX mostram o desenho do percurso e podem revelar o seu ponto de partida, que costuma ser a sua casa. Pense nisso antes de compartilhar. Os arquivos de exportação e de backup são salvos no seu aparelho.</p>
 
 <h2>Como apagar seus dados</h2>
-<p>Você pode excluir percursos um a um na tela Histórico do app. Para apagar tudo de uma vez, limpe os dados do app nas configurações do Android ou desinstale o app.</p>
+<p>Você pode excluir atividades uma a uma na tela Histórico do app. Para apagar tudo de uma vez, limpe os dados do app nas configurações do Android (Apps > Cromo Run > Armazenamento).</p>
 
 <h2>Permissões</h2>
-<p>O app pede permissão de localização para funcionar. Você pode negar ou retirar essa permissão a qualquer momento nas configurações do aparelho. Sem ela, ainda é possível cadastrar percursos manualmente.</p>
+<p>O app pede permissão de localização para funcionar. Você pode negar ou retirar essa permissão a qualquer momento nas configurações do aparelho. Sem ela, ainda é possível cadastrar atividades manualmente.</p>
 
 <h2>Crianças</h2>
-<p>O Cromo Run não é direcionado a crianças menores de 13 anos e não coleta dados de ninguém em servidores.</p>
+<p>O Cromo Run não é direcionado a crianças e não coleta dados de ninguém em servidores.</p>
 
 <h2>Seus direitos</h2>
 <p>Como os dados ficam só no seu aparelho, você já tem controle total sobre eles. Se tiver dúvidas sobre esta política ou sobre a Lei Geral de Proteção de Dados (LGPD), escreva para o contato acima.</p>

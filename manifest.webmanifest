@@ -1,19 +1,70 @@
 {
   "name": "Cromo Run",
   "short_name": "Cromo Run",
-  "description": "Marque os quilômetros da sua corrida, caminhada ou pedal com GPS.",
+  "description": "Registre os quilômetros da sua corrida, caminhada ou pedal com GPS.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "id": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0B1926",
+  "background_color": "#0B1C2B",
   "theme_color": "#0B1C2B",
-  "categories": ["health", "fitness", "sports"],
+  "categories": [
+    "health",
+    "fitness",
+    "sports"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "shortcuts": [
+    {
+      "name": "Iniciar corrida",
+      "short_name": "Corrida",
+      "url": "./?act=run",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/1-inicio.png",
+      "sizes": "1080x2154",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Tela inicial"
+    },
+    {
+      "src": "screenshots/2-correndo.png",
+      "sizes": "1080x2154",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Durante a atividade"
+    }
   ]
 }

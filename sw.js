@@ -1,25 +1,21 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
-var CACHE = "cromo-run-v18";
+var CACHE = "cromo-run-v19";
 var SHELL = [
   "./",
   "index.html",
   "privacy.html",
   "manifest.webmanifest",
   "icon-192.png",
-  "icon-512.png",
-  "icon-maskable-512.png",
-  "apple-touch-icon.png",
   "emblem.png",
+  "emblem-s.png",
   "splash.jpg"
 ];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(CACHE).then(function (cache) {
-      return Promise.all(SHELL.map(function (u) {
-        return fetch(new Request(u, {cache: "reload"})).then(function (r) { if (r && r.ok) return cache.put(u, r); }).catch(function () {});
-      }));
-    }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE)
+      .then(function (cache) { return cache.addAll(SHELL.map(function (u) { return new Request(u, {cache: "reload"}); })); })
+      .then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -38,10 +34,10 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
   event.respondWith(
     caches.match(req, {ignoreSearch: true}).then(function (hit) {
-      var net = fetch(req).then(function (res) {
+      var net = fetch(req, {cache: "no-cache"}).then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(new Request(url.origin + url.pathname), copy); }).catch(function () {}));
         }
         return res;
       }).catch(function () { return hit || (req.mode === "navigate" ? caches.match("index.html") : undefined); });
