@@ -8,7 +8,7 @@
   "id": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0B1C2B",
+  "background_color": "#0B1926",
   "theme_color": "#0B1C2B",
   "categories": ["health", "fitness", "sports"],
   "icons": [
