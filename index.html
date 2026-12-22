@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-rHv+v4gfXrB3AIg/Ff2pNIIdy9k+xW8KaVgUFJuDr5Q=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-XLlCMpey4Ug+pAIJyQs19tbSQM1dbb3JvCDA77VkptM=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-a0JZdpxwh3e41tIK3jAXALJTaU57HSD0jwhc4zQwVqo=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-ieGmfAhMTlNIOZpUg+bH5ZED3BXszwUDzggXbMaXd0g=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -866,6 +866,64 @@ body.sun.active #route{background:var(--bg)}
 .rnav{gap:var(--s3)}
 .rnav .btn,.rin .btn{border:0;background:rgba(255,255,255,.12);border-radius:var(--r-md);font-weight:600}
 .rnav .btn.primary,.rin .btn.primary{background:#A6F20D;color:#0B1C2B;font-weight:700}
+/* retrospectiva: rajadas de cor da abertura do app e um desenho grande por tela */
+.retrocard .rcfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.retrocard>.rc-head,.retrocard>.row{position:relative;z-index:1}
+.retrocard::after{display:none}
+.retro>.rfx{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;pointer-events:none}
+.retro::before{opacity:.75}
+.rk{font:800 20px/1.25 var(--display);letter-spacing:0;text-transform:none;color:#F2F7FB}
+.rin{gap:14px}
+.rsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rnav .btn:not(.primary){background:#20384C}
+.rnav .btn:not(.primary):disabled{opacity:1;color:#8FA5B7}
+.remb{width:clamp(130px,42vw,200px);height:auto;mix-blend-mode:lighten;margin-left:-6px}
+.ryear2{display:flex;flex-direction:column;font:italic 900 min(50vw,25vh,270px)/.8 var(--display);letter-spacing:-.05em;padding:.04em 0 .06em}
+.ryear2 span{background:linear-gradient(100deg,#1FB8F2,#A6F20D 45%,#FF6A1F 78%,#FF2E94);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .12em .04em .02em;margin-bottom:-.04em;width:max-content;max-width:100%}
+.ryear2 span+span{margin-left:.16em}
+.rsvg{display:block;width:100%;height:auto;overflow:visible}
+.rsvg text{fill:#C9D7E2;font:600 11px var(--body)}
+.rsvg text.v{fill:#F2F7FB;font-weight:800;font-size:13px}
+.rsvg .up{transform-box:fill-box;transform-origin:50% 100%;animation:rUp .6s cubic-bezier(.2,.9,.25,1) backwards}
+.rsvg .pop{transform-box:fill-box;transform-origin:center;animation:rPop .4s cubic-bezier(.2,.9,.25,1) backwards}
+.rsvg .draw{stroke-dasharray:1;animation:rDraw 1.5s cubic-bezier(.4,0,.2,1) backwards}
+.rmon{font-size:clamp(46px,15vw,76px);line-height:1.05}
+.rmos{max-height:50vh}
+.rmap{max-height:27vh}
+.rhero b{display:block;font:italic 900 clamp(54px,18vw,84px)/1.14 var(--display);letter-spacing:-.03em}
+.rhero small{color:#C9D7E2;font-size:15px}
+.rduo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;border-top:2px solid rgba(255,255,255,.18);padding-top:14px}
+.rduo span,.rduo small{display:block;color:#C9D7E2;font-size:14px}
+.rduo b{display:block;font:800 30px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.rtri{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px}
+.rtri b{display:block;font:italic 900 clamp(26px,8.6vw,40px)/1.05 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.rtri small{color:#C9D7E2;font-size:14px}
+.rbar{height:clamp(30px,5.5vh,46px);border-radius:4px;transform:skewX(-18deg);margin:0 8px}
+.rbar i{border-radius:4px;transform-origin:0 50%;animation:rWide .8s cubic-bezier(.2,.9,.25,1) backwards}
+.racts{gap:clamp(18px,3.5vh,30px)}
+.racth{align-items:baseline;font-size:18px;font-weight:700;margin-bottom:8px}
+.racth b{font:800 16px var(--body)}
+.rbeast{text-align:center;align-items:center}
+.rbeast .rk{align-self:flex-start}
+.rbeast .rfera{animation:rBeast .6s cubic-bezier(.2,1.2,.3,1)}
+.rothers{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px}
+.rothers div{display:flex;flex-direction:column;align-items:center;font-size:13px;color:#C9D7E2}
+.rshelf{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.4vh,14px) 8px;justify-items:center}
+.rshelf div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:#C9D7E2}
+.rshelf svg{width:min(62px,8.2vh);height:min(62px,8.2vh);opacity:.42}
+.rshelf .on{color:#F2F7FB;font-weight:700}
+.rshelf .on svg{opacity:1;filter:drop-shadow(0 5px 8px rgba(0,0,0,.5));animation:rPop .5s cubic-bezier(.2,1.2,.3,1) backwards}
+.rmrow{display:flex;align-items:center;gap:14px}
+.rmrow .rbig{flex:none;padding-right:.08em}
+.rmrow .rmid{font-size:24px}
+.rprev img{max-height:54vh}
+@media (max-height:720px){.rin{gap:9px}.remb{width:104px}.rbeast .rmon{font-size:42px}.rmid{font-size:25px}.rsub{font-size:15px}.rsvg.rday{max-height:104px}.rbeast .rsub{line-height:1.25}}
+@keyframes rUp{from{transform:scaleY(0)}}
+@keyframes rPop{from{transform:scale(0);opacity:0}}
+@keyframes rDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes rWide{from{transform:scaleX(0)}}
+@keyframes rBeast{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.retro *{animation:none!important}}
 .rstat,.ritem{border:0;border-radius:var(--r-md)}
 /* medalha cromo do mês e estante */
 .mm{border:0;background:var(--surface);border-radius:var(--r-lg);padding:var(--s3) var(--s4);gap:var(--s4);margin-bottom:var(--s2)}
@@ -6035,14 +6093,17 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   var retroYear = null;
   function yearStats(Y){
     var a = new Date(Y, 0, 1).getTime(), b = new Date(Y + 1, 0, 1).getTime(), now = new Date();
-    var o = {y:Y, n:0, km:0, sec:0, days:0, months:[0,0,0,0,0,0,0,0,0,0,0,0], byAct:{run:0, walk:0, bike:0}, wd:[0,0,0,0,0,0,0], tod:[0,0,0,0], longest:null, k5:null, k10:null, medals:[], chal:0}, dset = {};
+    var o = {y:Y, n:0, km:0, sec:0, days:0, months:[0,0,0,0,0,0,0,0,0,0,0,0], byAct:{run:0, walk:0, bike:0}, wd:[0,0,0,0,0,0,0], tod:[0,0,0,0], longest:null, k5:null, k10:null, medals:[], chal:0, dm:[], hrs:[], routes:[]}, dset = {};
+    for (var q = 0; q < 12; q++) o.dm.push([]);
     trips.forEach(function(r){
       if (r.ts < a || r.ts >= b) return;
       var d = new Date(r.ts);
       o.n++; o.km += r.km; o.sec += r.sec; o.months[d.getMonth()] += r.km; o.byAct[r.act] += r.km; o.wd[d.getDay()]++;
       dset[ymd(d)] = 1;
       /* atividade manual entra ao meio-dia em ponto: não conta no horário preferido */
-      if (!(d.getHours() === 12 && d.getMinutes() === 0 && d.getSeconds() === 0 && !(r.route && r.route.length))) { var h = d.getHours(); o.tod[h < 5 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3]++; }
+      if (!(d.getHours() === 12 && d.getMinutes() === 0 && d.getSeconds() === 0 && !(r.route && r.route.length))) { var h = d.getHours(); o.tod[h < 5 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3]++; o.hrs.push([h + d.getMinutes() / 60, r.act]); }
+      o.dm[d.getMonth()][d.getDate()] = (o.dm[d.getMonth()][d.getDate()] || 0) + r.km;
+      if (r.route && r.route.length >= 8) o.routes.push(r);
       if (plausible(r) && (!o.longest || r.km > o.longest.km)) o.longest = r;
       if (r.act === "run" && plausible(r) && r.splits && r.splits.length && footSplits(r)) {
         var b5 = bestWindow(r.splits, 5), b10 = bestWindow(r.splits, 10);
@@ -6077,6 +6138,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     t.appendChild(mkEl("b", "", "Retrospectiva " + y));
     t.appendChild(mkEl("small", "", st.n ? fmtKm(st.km, st.km >= 100 ? 0 : 1) + " km em " + plural(st.n, "atividade", "atividades") + ". Veja o seu ano em quilômetros, recordes e medalhas." : "Seu ano no Cromo Run, em quilômetros, recordes e medalhas."));
     head.appendChild(t); box.appendChild(head);
+    var fx = mkEl("canvas", "rcfx"); fx.setAttribute("aria-hidden", "true"); box.insertBefore(fx, head); retroCardFx(fx);
     var row = mkEl("div", "row");
     if (years.length > 1) {
       var lab = mkEl("label", "rc-sel", "Ano"), sel = document.createElement("select"); sel.id = "retroYear";
@@ -6089,15 +6151,94 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     row.appendChild(ob); box.appendChild(row);
   }
   var retroState = null;
-  function retroBars(months, best){
-    var max = Math.max.apply(null, months.concat([0.001])), W = 320, H = 150, slot = W / 12, bw = slot * 0.62, out = "";
-    months.forEach(function(v, i){
-      var h = v > 0 ? Math.max(4, v / max * (H - 40)) : 2, x = i * slot + (slot - bw) / 2, y = H - 22 - h;
-      out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + (i === best && v > 0 ? "url(#rbB)" : v > 0 ? "url(#rbA)" : "rgba(255,255,255,.18)") + '"/>';
-      out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + "JFMAMJJASOND".charAt(i) + "</text>";
-      if (i === best && v > 0) out += '<text class="v" x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle">' + fmtKm(v, v < 100 ? 1 : 0) + "</text>";
+  /* rajadas da abertura do app: lascas de luz que entram pelas bordas na diagonal. p vai de 0 a 1 (entrada); k muda o desenho */
+  var RCOL = {c:"31,184,242", a:"166,242,13", h:"255,106,31", p:"255,46,148"};
+  function retroShards(x, W, H, k, p, cols, force, top){
+    var u = Math.min(W, H * 0.62), an = -0.72, r = FERA.rnd(k * 97 + 13), i;
+    /* [lado, altura na borda, comprimento, grossura] */
+    var L = [[0, .13, .34, .030], [0, .19, .22, .016], [0, .95, .34, .040], [0, 1, .40, .024], [0, .90, .15, .012], [1, .03, .50, .040], [1, .12, .66, .026], [1, .21, .34, .044], [1, .30, .22, .014], [1, .85, .26, .024], [1, .91, .18, .012]];
+    x.save(); x.globalCompositeOperation = "lighter";
+    L.forEach(function(s, j){
+      if (top && s[1] > .5) return; /* na imagem, a parte de baixo fica livre para os números */
+      var y = (s[1] + (r() - .5) * .07) * H, len = s[2] * (.75 + r() * .5) * u, th = s[3] * (.8 + r() * .5) * u, col = RCOL[cols.charAt(j % cols.length)];
+      var t = Math.max(0, Math.min(1, p * 1.7 - j * .06)); t = 1 - Math.pow(1 - t, 3); if (t <= 0) return;
+      x.save(); x.translate(s[0] ? W + th : -th, y); x.rotate(s[0] ? an + Math.PI : an); len = (len + th) * t;
+      var g = x.createLinearGradient(0, 0, len, 0); g.addColorStop(0, "rgba(" + col + "," + .62 * force + ")"); g.addColorStop(.55, "rgba(" + col + "," + .4 * force + ")"); g.addColorStop(1, "rgba(" + col + ",0)");
+      x.fillStyle = g; x.beginPath(); x.moveTo(-th, -th); x.lineTo(-th, th); x.lineTo(len, 0); x.closePath(); x.fill();
+      g = x.createLinearGradient(0, 0, len, 0); g.addColorStop(0, "rgba(" + col + "," + force + ")"); g.addColorStop(.7, "rgba(255,255,255," + .55 * force + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = g; x.beginPath(); x.moveTo(-th, -th * .2); x.lineTo(-th, th * .12); x.lineTo(len * .96, 0); x.closePath(); x.fill();
+      x.restore();
     });
-    return '<defs><linearGradient id="rbA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FB8F2"/><stop offset="1" stop-color="#1FB8F2" stop-opacity=".35"/></linearGradient><linearGradient id="rbB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6F20D"/><stop offset="1" stop-color="#FF6A1F"/></linearGradient></defs>' + out;
+    for (i = 0; i < 16; i++) { /* faíscas perto das bordas */
+      var side = r() < .5, sx = (side ? r() * .26 : 1 - r() * .26) * W, sy = (r() < .5 || top ? .05 + r() * .28 : .82 + r() * .16) * H, sl = (.006 + r() * .014) * u;
+      x.save(); x.translate(sx - (1 - p) * u * .3, sy + (1 - p) * u * .26); x.rotate(an); x.fillStyle = "rgba(" + RCOL[cols.charAt(i % cols.length)] + "," + .8 * p * force + ")"; x.fillRect(0, 0, sl, sl * .3); x.restore();
+    }
+    x.restore();
+  }
+  function retroReduce(){ try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } }
+  function retroFx(cv, W, H){ var q = Math.min(2, window.devicePixelRatio || 1), x = cv.getContext("2d"); if (cv.width !== Math.round(W * q) || cv.height !== Math.round(H * q)) { cv.width = Math.round(W * q); cv.height = Math.round(H * q); } if (x) { x.setTransform(q, 0, 0, q, 0, 0); x.clearRect(0, 0, W, H); } return x; }
+  function retroCardFx(cv){ setTimeout(function(){ if (!cv.isConnected || !cv.clientWidth) return; var W = cv.clientWidth, H = cv.clientHeight, x = retroFx(cv, W, H); if (x) retroShards(x, W, H, 5, 1, "caph", document.body.classList.contains("sun") ? .3 : .8); }, 0); }
+  /* roda só na troca de tela (menos de 1 s) e para, para não gastar bateria */
+  function retroPaint(s){
+    var t0 = mono(), still = retroReduce(), i = s.i, cols = s.slides[i].c || "caph";
+    (function frame(){
+      if (retroState !== s || s.i !== i) return;
+      var W = window.innerWidth, H = window.innerHeight, x = retroFx(s.fx, W, H), p = still ? 1 : Math.min(1, (mono() - t0) / 900);
+      if (!x) return;
+      retroShards(x, W, H, i + 1, p, cols, .85);
+      if (p < 1) rafFn(frame);
+    })();
+  }
+  /* número que sobe até o valor final */
+  function retroCount(el, v, fmt){
+    var s = retroState, t0 = mono(); el.setAttribute("aria-hidden", "true");
+    if (retroReduce()) { el.textContent = fmt(v); return; }
+    (function f(){ if (retroState !== s) return; var p = Math.min(1, (mono() - t0) / 1100); el.textContent = fmt(p < 1 ? v * (1 - Math.pow(1 - p, 3)) : v); if (p < 1 && (el.isConnected || p < .2)) rafFn(f); })();
+  }
+  function retroSvg(w, h, label, inner, cls){
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 " + w + " " + h); s.setAttribute("class", "rsvg" + (cls ? " " + cls : "")); s.setAttribute("role", "img"); s.setAttribute("aria-label", label); s.innerHTML = inner;
+    /* cada peça entra um pouco depois da outra */
+    var a = s.querySelectorAll(".up,.pop,.draw"), st = Math.min(50, 700 / Math.max(1, a.length)); Array.prototype.forEach.call(a, function(n, i){ n.style.animationDelay = Math.round(150 + i * st) + "ms"; });
+    return s;
+  }
+  var RGRAD = '<defs><linearGradient id="rbA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FB8F2"/><stop offset="1" stop-color="#1FB8F2" stop-opacity=".45"/></linearGradient><linearGradient id="rbB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6F20D"/><stop offset="1" stop-color="#FF6A1F"/></linearGradient><linearGradient id="rbC" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="0"><stop offset="0" stop-color="#1FB8F2"/><stop offset=".4" stop-color="#A6F20D"/><stop offset=".72" stop-color="#FF6A1F"/><stop offset="1" stop-color="#FF2E94"/></linearGradient></defs>';
+  /* colunas inclinadas, como as faixas do logo */
+  function retroCols(vals, labs, best, H, fmt){
+    var max = Math.max.apply(null, vals.concat([0.001])), W = 320, slot = (W - 18) / vals.length, bw = slot * 0.7, out = RGRAD;
+    vals.forEach(function(v, i){
+      var h = v > 0 ? Math.max(5, v / max * (H - 46)) : 3, x = i * slot + (slot - bw) / 2, y1 = H - 22, y0 = y1 - h, d = h * 0.12, on = i === best && v > 0;
+      out += '<path class="up" d="M' + x.toFixed(1) + " " + y1 + "h" + bw.toFixed(1) + "l" + d.toFixed(1) + " " + (-h).toFixed(1) + "h" + (-bw).toFixed(1) + 'z" fill="' + (on ? "url(#rbB)" : v > 0 ? "url(#rbA)" : "rgba(255,255,255,.2)") + '"/>';
+      out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle"' + (on ? ' class="v"' : "") + ">" + labs.charAt(i) + "</text>";
+      if (on) out += '<text class="v" x="' + (x + d + bw / 2).toFixed(1) + '" y="' + (y0 - 7).toFixed(1) + '" text-anchor="middle">' + fmt(v) + "</text>";
+    });
+    return out;
+  }
+  /* desenho de um percurso dentro de uma caixa */
+  function retroPath(route, bx, by, bw, bh){
+    var a = 90, b = -90, c = 180, d = -180; route.forEach(function(p){ a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); });
+    var cs = Math.cos((a + b) / 2 * Math.PI / 180), w = Math.max(1e-6, (d - c) * cs), h = Math.max(1e-6, b - a), k = Math.min(bw / w, bh / h), ox = bx + (bw - w * k) / 2, oy = by + (bh - h * k) / 2;
+    return route.map(function(p, i){ return (i && !p[2] ? "L" : "M") + (ox + (p[1] - c) * cs * k).toFixed(1) + " " + (oy + (b - p[0]) * k).toFixed(1); }).join("");
+  }
+  /* o ano inteiro: uma linha por mês, uma peça por dia */
+  function retroYearGrid(st){
+    var out = "", mx = 0, now = new Date(); st.dm.forEach(function(m){ m.forEach(function(v){ if (v > mx) mx = v; }); });
+    for (var m = 0; m < 12; m++) {
+      var y = m * 17; out += '<text x="0" y="' + (y + 11) + '">' + MONTHS[m].slice(0, 3) + "</text>";
+      for (var d = 1, n = new Date(st.y, m + 1, 0).getDate(); d <= n; d++) {
+        var v = st.dm[m][d] || 0, x = 30 + (d - 1) * 9.3, f = v / (mx || 1), fut = new Date(st.y, m, d) > now;
+        out += "<path" + (v ? ' class="pop"' : "") + ' d="M' + x.toFixed(1) + " " + (y + 13) + 'h6.6l2.2-12h-6.6z" fill="' + (v ? (f > .66 ? "#FF6A1F" : f > .33 ? "#A6F20D" : "#1FB8F2") : "rgba(255,255,255," + (fut ? ".05" : ".13") + ")") + '"/>';
+      }
+    }
+    return out;
+  }
+  /* o dia em arco, das 0h às 24h: cada ponto é uma atividade */
+  function retroSky(hrs){
+    var out = RGRAD, r = FERA.rnd(7), COL = {run:"#A6F20D", walk:"#1FB8F2", bike:"#FF2E94"}, cx = 160, cy = 112;
+    function P(h, R){ var a = Math.PI * (1 - h / 24); return [(cx + Math.cos(a) * R * 1.3).toFixed(1), (cy - Math.sin(a) * R).toFixed(1)]; }
+    var A = P(0, 88), B = P(24, 88); out += '<path d="M' + A.join(" ") + "A114.4 88 0 0 1 " + B.join(" ") + '" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="30"/>';
+    hrs.slice(-300).forEach(function(q){ var p = P(q[0], 77 + r() * 22); out += '<circle class="pop" cx="' + p[0] + '" cy="' + p[1] + '" r="3.4" fill="' + COL[q[1]] + '" fill-opacity=".85"/>'; });
+    [0, 6, 12, 18, 24].forEach(function(h){ var p = P(h, h === 0 || h === 24 ? 88 : 58); out += '<text x="' + p[0] + '" y="' + (+p[1] + (h === 0 || h === 24 ? 16 : 4)) + '" text-anchor="middle">' + h + "h</text>"; });
+    return out;
   }
   /* Fera do ano: conta as feras aos poucos, para não travar a tela, e entrega em st.fera */
   var FERA_NOME = {leao:"Leão", urso:"Urso", lobo:"Lobo", onca:"Onça", guara:"Lobo-guará", harpia:"Harpia", touro:"Touro"};
@@ -6118,63 +6259,80 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   }
   function retroSlides(st){
     var S = [], y = st.y;
-    function slide(glow, build){ S.push({g:glow, b:build}); }
+    function slide(glow, cols, build){ S.push({g:glow, c:cols, b:build}); }
     function big(parent, txt, cls){ parent.appendChild(mkEl("div", "rbig" + (cls ? " " + cls : ""), txt)); }
-    slide(["rgba(31,184,242,.45)", "rgba(255,46,148,.35)"], function(el){
-      el.appendChild(mkEl("span", "rk", "Retrospectiva Cromo Run"));
-      big(el, String(y), "ryear");
-      el.appendChild(mkEl("p", "rsub", st.n ? "Um ano inteiro de passos, pedaladas e quilômetros. Toque na tela ou use Próximo para avançar." : "Ainda não há atividades em " + y + "."));
+    slide(["rgba(31,184,242,.45)", "rgba(255,46,148,.35)"], "chpa", function(el){
+      var em = document.createElement("img"); em.src = "emblem.png"; em.alt = ""; em.className = "remb"; el.appendChild(em);
+      el.appendChild(mkEl("span", "rk", "Sua retrospectiva"));
+      var yy = mkEl("div", "ryear2"), ys = String(y); yy.setAttribute("role", "img"); yy.setAttribute("aria-label", ys); yy.appendChild(mkEl("span", "", ys.slice(0, 2))); yy.appendChild(mkEl("span", "", ys.slice(2))); el.appendChild(yy);
+      el.appendChild(mkEl("p", "rsub", st.n ? "Um ano inteiro de passos, pedaladas e quilômetros." : "Ainda não há atividades em " + y + "."));
     });
     if (!st.n) {
-      slide(["rgba(166,242,13,.35)", "rgba(31,184,242,.35)"], function(el){
+      slide(["rgba(166,242,13,.35)", "rgba(31,184,242,.35)"], "acca", function(el){
         el.appendChild(mkEl("span", "rk", "Tudo começa com o primeiro km"));
         el.appendChild(mkEl("p", "rmid", "Seu " + y + " ainda está em branco."));
         el.appendChild(mkEl("p", "rsub", "Quando você registrar atividades, elas aparecem aqui: quilômetros, recordes, o seu mês mais forte e as medalhas. Que tal uma caminhada curta hoje?"));
       });
       return S;
     }
-    slide(["rgba(166,242,13,.4)", "rgba(31,184,242,.35)"], function(el){
+    slide(["rgba(166,242,13,.4)", "rgba(31,184,242,.35)"], "acah", function(el){
       el.appendChild(mkEl("span", "rk", "No total, você fez"));
-      big(el, fmtKm(st.km, st.km >= 1000 ? 0 : 1));
+      big(el, ""); retroCount(el.lastChild, st.km, function(v){ return fmtKm(v, st.km >= 1000 ? 0 : 1); });
+      el.appendChild(mkEl("span", "rsr", fmtKm(st.km, st.km >= 1000 ? 0 : 1)));
       el.appendChild(mkEl("p", "rmid", "quilômetros"));
+      var fr = Math.min(1, st.km / 430), road = "M14 118C60 118 62 62 112 66S168 112 214 84S252 26 306 22";
+      el.appendChild(retroSvg(320, 146, "Caminho de São Paulo ao Rio: " + Math.round(fr * 100) + "% percorrido", RGRAD + '<path d="' + road + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="20" stroke-linecap="round"/><path class="draw" pathLength="1" d="' + road + '" fill="none" stroke="url(#rbC)" stroke-width="20"' + ' data-f="' + fr.toFixed(3) + '"/><path d="' + road + '" fill="none" stroke="#0B1C2B" stroke-opacity=".75" stroke-width="2" stroke-dasharray="8 8"/><text class="v" x="4" y="144">São Paulo</text><text class="v" x="316" y="52" text-anchor="end">Rio</text>'));
+      var rl = el.lastChild.querySelector("[data-f]"); if (fr < 1) { rl.style.strokeDasharray = fr.toFixed(3) + " 2"; rl.style.animationName = "none"; }
       var trips430 = st.km / 430;
       el.appendChild(mkEl("p", "rsub", trips430 >= 1 ? "Dá para ir de São Paulo ao Rio " + (trips430 >= 2 ? fmtKm(Math.floor(trips430), 0) + " vezes" : "uma vez") + " (uns 430 km cada viagem)." : "Isso é " + Math.max(1, Math.round(trips430 * 100)) + "% do caminho entre São Paulo e o Rio. Ano que vem, quem sabe a viagem inteira?"));
     });
-    slide(["rgba(31,184,242,.45)", "rgba(155,123,255,.35)"], function(el){
+    slide(["rgba(31,184,242,.45)", "rgba(155,123,255,.35)"], "ccap", function(el){
       el.appendChild(mkEl("span", "rk", "Constância"));
-      var g = mkEl("div", "rstats");
-      [[String(st.n), st.n === 1 ? "atividade" : "atividades"], [fmtHours(st.sec), "em movimento"], [String(st.days), st.days === 1 ? "dia ativo" : "dias ativos"]].forEach(function(x){ var c = mkEl("div", "rstat"); c.appendChild(mkEl("b", "", x[0])); c.appendChild(mkEl("small", "", x[1])); g.appendChild(c); });
+      el.appendChild(retroSvg(320, 201, plural(st.days, "dia ativo", "dias ativos") + " em " + y, retroYearGrid(st)));
+      var g = mkEl("div", "rtri");
+      [[String(st.days), st.days === 1 ? "dia ativo" : "dias ativos"], [String(st.n), st.n === 1 ? "atividade" : "atividades"], [st.sec >= 36000 ? Math.round(st.sec / 3600) + " h" : fmtHours(st.sec), "em movimento"]].forEach(function(x){ var c = mkEl("div"); c.appendChild(mkEl("b", "", x[0])); c.appendChild(mkEl("small", "", x[1])); g.appendChild(c); });
       el.appendChild(g);
       el.appendChild(mkEl("p", "rsub", st.days >= 100 ? "Mais de 100 dias se mexendo. Isso já é estilo de vida." : st.days >= 30 ? "Um mês inteiro, somando os dias ativos. Bonito de ver." : "Cada dia ativo conta. Ano que vem tem mais."));
     });
-    slide(["rgba(255,106,31,.42)", "rgba(166,242,13,.3)"], function(el){
+    slide(["rgba(255,106,31,.42)", "rgba(166,242,13,.3)"], "hpah", function(el){
       el.appendChild(mkEl("span", "rk", "Seus destaques"));
-      var l = mkEl("div", "rlist");
-      function item(k, v, s){ var d = mkEl("div", "ritem"); d.appendChild(mkEl("span", "", k)); d.appendChild(mkEl("b", "", v)); if (s) d.appendChild(mkEl("small", "", s)); l.appendChild(d); }
-      if (st.longest) item("Maior atividade", fmtKm(st.longest.km, 1) + " km", (actNm(st.longest) || "") + " · " + shortDate(st.longest.ts));
+      var l = mkEl("div", "rduo"), lg = st.longest;
+      function item(k, v, s){ var d = mkEl("div"); d.appendChild(mkEl("span", "", k)); d.appendChild(mkEl("b", "", v)); if (s) d.appendChild(mkEl("small", "", s)); l.appendChild(d); }
+      if (lg) {
+        if (lg.route && lg.route.length >= 8) el.appendChild(retroSvg(320, 170, "Desenho do percurso da maior atividade", RGRAD + '<path d="' + retroPath(lg.route, 14, 14, 292, 142) + '" fill="none" stroke="#1FB8F2" stroke-opacity=".25" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path class="draw" pathLength="1" d="' + retroPath(lg.route, 14, 14, 292, 142) + '" fill="none" stroke="url(#rbC)" stroke-width="5" stroke-linejoin="round"/>', "rmap"));
+        var hr = mkEl("div", "rhero"); hr.appendChild(mkEl("small", "", "Maior atividade")); hr.appendChild(mkEl("b", "", fmtKm(lg.km, 1) + " km")); hr.appendChild(mkEl("small", "", (actNm(lg) || "") + ", " + shortDate(lg.ts))); el.appendChild(hr);
+      }
       if (st.k5) item("Melhor 5 km", fmtTime(st.k5.v), shortDate(st.k5.r.ts));
       if (st.k10) item("Melhor 10 km", fmtTime(st.k10.v), shortDate(st.k10.r.ts));
       if (!st.k5) item("Melhor 5 km", "—", "Corra 5 km com GPS para medir");
       el.appendChild(l);
     });
-    slide(["rgba(166,242,13,.38)", "rgba(255,106,31,.35)"], function(el){
-      el.appendChild(mkEl("span", "rk", "Mês mais forte"));
-      el.appendChild(mkEl("p", "rmid", MONTHS[st.bestMonth].charAt(0).toUpperCase() + MONTHS[st.bestMonth].slice(1)));
-      el.appendChild(mkEl("p", "rsub", fmtKm(st.months[st.bestMonth], 1) + " km só nesse mês."));
-      var sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("viewBox", "0 0 320 150"); sv.setAttribute("class", "rchart"); sv.setAttribute("role", "img");
-      sv.setAttribute("aria-label", "Quilômetros por mês em " + y + ": " + st.months.map(function(v, i){ return MONTHS[i] + " " + fmtKm(v, 1); }).join("; "));
-      sv.innerHTML = retroBars(st.months, st.bestMonth); el.appendChild(sv);
+    /* todos os percursos do ano, lado a lado (só aqui na tela: não vão para a imagem de compartilhar) */
+    if (st.routes.length >= 4) slide(["rgba(31,184,242,.4)", "rgba(166,242,13,.3)"], "acph", function(el){
+      el.appendChild(mkEl("span", "rk", "Os caminhos do seu ano"));
+      var all = st.routes.slice().sort(function(a, b){ return b.km - a.km; }).slice(0, 25), n = all.length >= 25 ? 25 : all.length >= 16 ? 16 : all.length >= 9 ? 9 : 4, k = Math.sqrt(n), cs = 320 / k, out = "";
+      all = all.slice(0, n).sort(function(a, b){ return a.ts - b.ts; });
+      all.forEach(function(r, i){ out += '<path class="draw" pathLength="1" d="' + retroPath(r.route, i % k * cs + cs * .13, Math.floor(i / k) * cs + cs * .13, cs * .74, cs * .74) + '" fill="none" stroke="' + (r.act === "bike" ? "#FF2E94" : r.act === "walk" ? "#1FB8F2" : "#A6F20D") + '" stroke-width="' + (k > 3 ? 2.6 : 4) + '" stroke-linejoin="round" stroke-linecap="round"/>'; });
+      el.appendChild(retroSvg(320, 320, n + " percursos do ano desenhados", out, "rmos"));
+      el.appendChild(mkEl("p", "rsub", (st.routes.length > n ? "Os " + n + " maiores dos seus " + st.routes.length + " percursos com GPS. " : "Cada desenho é um percurso que você fez com GPS. ") + "Verde é corrida, azul é caminhada e rosa é pedal."));
     });
-    slide(["rgba(255,46,148,.38)", "rgba(31,184,242,.35)"], function(el){
+    slide(["rgba(166,242,13,.38)", "rgba(255,106,31,.35)"], "ahha", function(el){
+      el.appendChild(mkEl("span", "rk", "Mês mais forte"));
+      el.appendChild(mkEl("p", "rmid", MONTHS[st.bestMonth].charAt(0).toUpperCase() + MONTHS[st.bestMonth].slice(1))); el.lastChild.className = "rbig rmon";
+      el.appendChild(mkEl("p", "rsub", fmtKm(st.months[st.bestMonth], 1) + " km só nesse mês."));
+      el.appendChild(retroSvg(320, 250, "Quilômetros por mês em " + y + ": " + st.months.map(function(v, i){ return MONTHS[i] + " " + fmtKm(v, 1); }).join("; "), retroCols(st.months, "JFMAMJJASOND", st.bestMonth, 250, function(v){ return fmtKm(v, v < 100 ? 1 : 0); })));
+    });
+    slide(["rgba(255,46,148,.38)", "rgba(31,184,242,.35)"], "ppch", function(el){
       el.appendChild(mkEl("span", "rk", "Seus hábitos"));
-      el.appendChild(mkEl("p", "rmid", "Dia favorito: " + RETRO_WD[st.favWd]));
-      el.appendChild(mkEl("p", "rsub", plural(st.wd[st.favWd], "atividade", "atividades") + " nesse dia da semana."));
+      el.appendChild(mkEl("p", "rmid", RETRO_WD[st.favWd].charAt(0).toUpperCase() + RETRO_WD[st.favWd].slice(1) + " é o seu dia"));
+      el.appendChild(retroSvg(320, 118, "Atividades por dia da semana: " + st.wd.map(function(v, i){ return RETRO_WD[i] + " " + v; }).join("; "), retroCols(st.wd, "DSTQQSS", st.favWd, 118, String), "rday"));
       if (st.favTod >= 0) {
         el.appendChild(mkEl("p", "rmid", "Time da " + RETRO_TOD[st.favTod]));
+        el.appendChild(retroSvg(320, 132, "Horário das atividades ao longo do dia", retroSky(st.hrs), "rday"));
         el.appendChild(mkEl("p", "rsub", st.todPct + "% das atividades com horário foram " + (st.favTod === 0 ? "de madrugada" : st.favTod === 1 ? "de manhã" : st.favTod === 2 ? "à tarde" : "à noite") + "."));
       }
     });
-    slide(["rgba(31,184,242,.4)", "rgba(166,242,13,.32)"], function(el){
+    slide(["rgba(31,184,242,.4)", "rgba(166,242,13,.32)"], "cahp", function(el){
       el.appendChild(mkEl("span", "rk", "Do seu jeito"));
       var l = mkEl("div", "racts"), tot = st.km || 1;
       [["run", "Corrida"], ["walk", "Caminhada"], ["bike", "Pedal"]].forEach(function(x){
@@ -6186,32 +6344,37 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       });
       el.appendChild(l);
     });
-    if (st.n >= 3) slide(["rgba(166,242,13,.36)", "rgba(155,123,255,.38)"], function(el){
+    if (st.n >= 3) slide(["rgba(255,106,31,.4)", "rgba(166,242,13,.3)"], "haph", function(el){
+      el.classList.add("rbeast");
       var s = retroState;
       el.appendChild(mkEl("span", "rk", "A fera do seu ano"));
       var wait = mkEl("p", "rsub", "Chamando as feras…"); el.appendChild(wait);
       function fill(){
         if (!s || !s.fera || !wait.isConnected) return;
-        var f = s.fera, id = f.ids[0], px = Math.max(150, Math.min(230, Math.round(window.innerHeight*0.28))), q = Math.min(2, window.devicePixelRatio || 1), cv = mkEl("canvas", "rfera"), x = cv.getContext("2d");
+        var f = s.fera, id = f.ids[0], px = Math.max(170, Math.min(340, window.innerWidth - 40, Math.round(window.innerHeight*(window.innerHeight < 720 ? 0.31 : 0.4)))), q = Math.min(2, window.devicePixelRatio || 1), cv = mkEl("canvas", "rfera"), x = cv.getContext("2d");
         cv.width = cv.height = Math.round(px*q); cv.style.width = cv.style.height = px + "px"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", FERA_NOME[id] + ", a fera do seu ano");
         if (x) { x.scale(q, q); x.translate(px/2, px*(id === "guara" || id === "lobo" ? 0.58 : 0.52)); FERA.animal(x, id, px*0.3, 0.1, {pace:[0.7, 0.5, 0.9, 0.6, 0.8]}); }
         el.replaceChild(cv, wait);
-        el.appendChild(mkEl("p", "rmid", FERA_NOME[id]));
+        el.appendChild(mkEl("p", "rbig rmon", FERA_NOME[id]));
         el.appendChild(mkEl("p", "rsub", "Apareceu em " + f.cnt[id] + " das suas " + f.n + " atividades."));
-        el.appendChild(mkEl("p", "rsub", f.ids.length > 1 ? "Também passaram por aqui: " + f.ids.slice(1).map(function(k){ return FERA_NOME[k] + " " + f.cnt[k]; }).join(" · ") : y === new Date().getFullYear() ? "Nenhuma outra fera apareceu este ano." : "Nenhuma outra fera apareceu em " + y + "."));
+        if (f.ids.length > 1) {
+          el.appendChild(mkEl("p", "rsub", "Também passaram por aqui:")); var ot = mkEl("div", "rothers");
+          f.ids.slice(1).forEach(function(k){ var d = mkEl("div"), c2 = mkEl("canvas"), z = c2.getContext("2d"); c2.width = c2.height = Math.round(54*q); c2.style.width = c2.style.height = "54px"; c2.setAttribute("aria-hidden", "true"); if (z) { z.scale(q, q); z.translate(27, 54*(k === "guara" || k === "lobo" ? 0.58 : 0.52)); FERA.animal(z, k, 54*0.3, 0.1, {pace:[0.7, 0.5, 0.9, 0.6, 0.8]}); } d.appendChild(c2); d.appendChild(mkEl("span", "", FERA_NOME[k] + " " + f.cnt[k])); ot.appendChild(d); });
+          el.appendChild(ot);
+        } else el.appendChild(mkEl("p", "rsub", y === new Date().getFullYear() ? "Nenhuma outra fera apareceu este ano." : "Nenhuma outra fera apareceu em " + y + "."));
       }
       if (s) { s.feraFill = fill; setTimeout(fill, 0); }
     });
-    slide(["rgba(255,200,61,.35)", "rgba(255,46,148,.3)"], function(el){
+    slide(["rgba(255,200,61,.35)", "rgba(255,46,148,.3)"], "hhpa", function(el){
       el.appendChild(mkEl("span", "rk", "Medalhas do ano"));
       if (st.medals.length) {
-        big(el, String(st.medals.length), "rmed");
-        el.appendChild(mkEl("p", "rmid", st.medals.length === 1 ? "medalha cromo do mês" : "medalhas cromo do mês"));
-        var g = mkEl("div", "rmedals"); st.medals.forEach(function(x){ g.appendChild(mmSvg(mmParse(x.k).m, true)); }); el.appendChild(g);
+        var mr = mkEl("div", "rmrow"); big(mr, String(st.medals.length), "rmed"); mr.appendChild(mkEl("p", "rmid", st.medals.length === 1 ? "medalha cromo do mês" : "medalhas cromo do mês")); el.appendChild(mr);
       } else el.appendChild(mkEl("p", "rmid", "A primeira medalha cromo está te esperando."));
+      var sh = mkEl("div", "rshelf"), hv = {}; st.medals.forEach(function(x){ hv[mmParse(x.k).m] = 1; });
+      MONTHS.forEach(function(nm, i){ var d = mkEl("div", hv[i] ? "on" : ""), sg = mmSvg(i, !!hv[i]); sg.setAttribute("aria-hidden", "true"); sg.style.animationDelay = (150 + i * 45) + "ms"; d.appendChild(sg); d.appendChild(mkEl("span", "", nm.slice(0, 3))); if (hv[i]) d.appendChild(mkEl("span", "rsr", "conquistada")); sh.appendChild(d); }); el.appendChild(sh);
       el.appendChild(mkEl("p", "rsub", st.chal ? "E " + plural(st.chal, "desafio do mês completo", "desafios do mês completos") + " ao longo do ano." : "Complete o desafio do mês em Progresso para ganhar a medalha exclusiva de cada mês."));
     });
-    slide(["rgba(166,242,13,.4)", "rgba(255,46,148,.35)"], function(el){
+    slide(["rgba(166,242,13,.4)", "rgba(255,46,148,.35)"], "apch", function(el){
       el.appendChild(mkEl("span", "rk", "Leve o seu ano com você"));
       var pv = mkEl("div", "rprev"), img = document.createElement("img"); img.alt = "Imagem da retrospectiva " + y + " para compartilhar"; pv.appendChild(img); el.appendChild(pv);
       var row = mkEl("div", "row");
@@ -6262,6 +6425,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     var nav = mkEl("div", "rnav");
     var pv = mkBtnP("Voltar", "", function(){ retroGo(-1); }), nx = mkBtnP("Próximo", "primary", function(){ retroGo(1); });
     nav.appendChild(pv); nav.appendChild(nx);
+    var fx = mkEl("canvas", "rfx"); fx.setAttribute("aria-hidden", "true"); retroState.fx = fx; ov.appendChild(fx);
     ov.appendChild(bars); ov.appendChild(top); ov.appendChild(body); ov.appendChild(nav);
     ov.addEventListener("keydown", function(ev){
       if (ev.key === "Escape") { ev.preventDefault(); closeRetro(); }
@@ -6275,7 +6439,8 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       }
     });
     retroState.el = ov; retroState.body = body; retroState.bars = bars; retroState.prev = pv; retroState.next = nx;
-    document.body.appendChild(ov); document.body.classList.add("retro-open");
+    var me = retroState; me.rs = function(){ if (retroState === me) retroPaint(me); }; window.addEventListener("resize", me.rs);
+    document.body.appendChild(ov); document.body.classList.add("retro-open"); sfx("go");
     retroShow();
     try { cl.focus({preventScroll:true}); } catch(e) {}
   }
@@ -6286,6 +6451,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     var inner = mkEl("div", "rin"); sl.b(inner); s.body.appendChild(inner);
     s.el.style.setProperty("--g1", sl.g[0]); s.el.style.setProperty("--g2", sl.g[1]);
     Array.prototype.forEach.call(s.bars.children, function(b, i){ b.className = i <= s.i ? "on" : ""; });
+    s.body.scrollTop = 0; retroPaint(s);
     s.prev.disabled = s.i === 0;
     s.next.textContent = s.i === s.slides.length - 1 ? "Fechar" : "Próximo";
   }
@@ -6298,7 +6464,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   }
   function closeRetro(silent){
     var s = retroState; if (!s) return;
-    retroState = null;
+    retroState = null; window.removeEventListener("resize", s.rs);
     if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el);
     document.body.classList.remove("retro-open");
     if (s.url) { try { URL.revokeObjectURL(s.url); } catch(e) {} }
@@ -6318,13 +6484,10 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     [[140, 260, 760, "rgba(31,184,242,0.30)"], [980, 1500, 820, "rgba(255,46,148,0.22)"], [900, 520, 520, "rgba(166,242,13,0.12)"]].forEach(function(g){
       var rg = x.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]); rg.addColorStop(0, g[3]); rg.addColorStop(1, "rgba(11,28,43,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H);
     });
-    /* faixas cromadas diagonais no canto */
-    x.save(); x.translate(W, 0); x.rotate(Math.PI / 4);
-    [[-60, 26, 0.9], [-10, 10, 0.55], [26, 4, 0.35]].forEach(function(b){ x.globalAlpha = b[2]; x.fillStyle = chrome(-500, 0, 500, 0); x.fillRect(-700, 330 + b[0], 1400, b[1]); });
-    x.restore(); x.globalAlpha = 1;
+    retroShards(x, W, H, 3, 1, "acph", .7, true);
     /* topo: emblema e marca */
     var eh = 104, ew = emblemImg.naturalWidth ? eh * emblemImg.naturalWidth / emblemImg.naturalHeight : 0;
-    if (ew) { try { x.drawImage(emblemImg, 80, 84, ew, eh); } catch(e) { ew = 0; } }
+    if (ew) { x.globalCompositeOperation = "lighten"; try { x.drawImage(emblemImg, 80, 84, ew, eh); } catch(e) { ew = 0; } x.globalCompositeOperation = "source-over"; }
     x.textBaseline = "alphabetic"; x.textAlign = "left";
     x.font = "italic 800 54px " + FONT; x.fillStyle = WHITE; var bx = 80 + (ew ? ew + 22 : 0);
     x.fillText("CROMO", bx, 156); var cw = x.measureText("CROMO ").width; x.fillStyle = "#A6F20D"; x.fillText("RUN", bx + cw, 156);
@@ -6334,8 +6497,8 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     x.strokeStyle = "rgba(255,255,255,0.35)"; x.lineWidth = 2; x.strokeText(String(st.y), 64, 560);
     /* km do ano */
     x.fillStyle = WHITE; x.font = "800 180px " + FONT;
-    var kmTxt = fmtKm(st.km, st.km >= 1000 ? 0 : 1); x.fillText(kmTxt, 80, 790);
-    var kw = x.measureText(kmTxt).width; x.font = "700 56px " + FONT; x.fillStyle = "#A6F20D"; x.fillText("km", 80 + kw + 20, 790);
+    var kmTxt = fmtKm(st.km, st.km >= 1000 ? 0 : 1); x.fillText(kmTxt, 80, 772);
+    var kw = x.measureText(kmTxt).width; x.font = "700 56px " + FONT; x.fillStyle = "#A6F20D"; x.fillText("km", 80 + kw + 20, 772);
     x.fillStyle = MUTED; x.font = "600 34px " + FONT; x.fillText(st.n ? "no ano, somando corrida, caminhada e pedal" : "o seu ano começa no primeiro km", 82, 850);
     /* três números */
     var stats = [[String(st.n), st.n === 1 ? "atividade" : "atividades"], [fmtKm(st.sec / 3600, st.sec >= 36000 ? 0 : 1) + " h", "em movimento"], [String(st.days), st.days === 1 ? "dia ativo" : "dias ativos"]];
