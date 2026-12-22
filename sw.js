@@ -1,7 +1,7 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
 /* O APK do Android também se atualiza por este arquivo: ele lê o número da versão aqui e baixa os arquivos listados em SHELL e EXTRA.
    Aumente o número a cada versão, nunca diminua, e escreva os nomes dos arquivos por inteiro. */
-var CACHE = "cromo-run-v49";
+var CACHE = "cromo-run-v50";
 var PREFIX = "cromo-run-";
 var SHELL = [
   "./",

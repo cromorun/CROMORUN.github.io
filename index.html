@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-e8miYm3UWe2xjiWgscpFB7K/xEUqg7irYp4rHaBAvik=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-ieGmfAhMTlNIOZpUg+bH5ZED3BXszwUDzggXbMaXd0g=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-IyZ5UZsQDoIJAj3iY4zGmeGcM5129JP5DL8sdcU6NZY=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-eOVRWAmGrjTrWR4u0sYEt5WgkoXQMQdTmb/KrGKJc90=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -866,6 +866,8 @@ body.sun.active #route{background:var(--bg)}
 .rnav{gap:var(--s3)}
 .rnav .btn,.rin .btn{border:0;background:rgba(255,255,255,.12);border-radius:var(--r-md);font-weight:600}
 .rnav .btn.primary,.rin .btn.primary{background:#A6F20D;color:#0B1C2B;font-weight:700}
+#backTip{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);z-index:1100;max-width:calc(100vw - 32px);width:max-content;padding:12px 18px;border-radius:12px;background:#F2F7FB;color:#0B1C2B;font:700 15px/1.35 var(--body);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility .15s}
+#backTip.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 /* retrospectiva: rajadas de cor da abertura do app e um desenho grande por tela */
 .retrocard .rcfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .retrocard>.rc-head,.retrocard>.row{position:relative;z-index:1}
@@ -5737,15 +5739,58 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     if (a) a.addEventListener("click", function(){ try { sessionStorage.setItem(K, "perfil"); } catch(e) {} });
     window.addEventListener("pageshow", function(e){ if (e.persisted) take(); });
     v = take();
+    /* veio pelo link "Voltar ao app": volta no histórico em vez de empilhar outra página */
+    try {
+      var nv = performance.getEntriesByType("navigation")[0];
+      if (v && nv && nv.type === "navigate" && /\/privacy\.html$/.test(document.referrer) && history.length > 2) { sessionStorage.setItem(K, v); history.go(-2); return; }
+    } catch(e) {}
     if (v === "perfil" && run.state === "idle") { showTab("perfil"); setTimeout(function(){ try { a.scrollIntoView({block:"center"}); } catch(e) {} }, 60); }
   })();
-  /* botão de voltar do celular no APK: fecha o que estiver aberto por cima. Devolve true se fechou algo; se não, o app minimiza */
-  window.__crBack = function(){
+  /* botão de voltar do celular: fecha o que está aberto por cima, depois volta para Correr, e em Correr só sai com dois toques.
+     No APK, o Android chama __crBack (true = a página já resolveu). No app instalado pelo Chrome, usa o histórico do navegador. */
+  var backTimer = null, backAt = -1e9;
+  function backTip(){
+    var t = $("backTip");
+    if (!t) { t = mkEl("div"); t.id = "backTip"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = run.state === "idle" ? "Aperte voltar de novo para sair" : "Atividade em andamento. Aperte voltar de novo para sair"; t.className = "on"; backAt = mono();
+    clearTimeout(backTimer); backTimer = setTimeout(function(){ t.className = ""; }, 2500);
+  }
+  function backStep(){
     var d = document.querySelectorAll("dialog[open]"), l = d[d.length - 1];
     if (l) { if (l.close) l.close(); else l.removeAttribute("open"); return true; }
     if (retroState) { closeRetro(); return true; }
+    if (document.body.getAttribute("data-tab") !== "run") { showTab("run"); return true; }
     return false;
+  }
+  window.__crBack = function(){
+    if (document.body.classList.contains("pocket")) return true; /* Modo bolso: toque sem querer não sai */
+    if (backStep()) return true;
+    if (mono() - backAt < 2500) { backAt = -1e9; clearTimeout(backTimer); $("backTip").className = ""; return false; }
+    backTip(); return true;
   };
+  (function(){
+    if (window.CromoApp || !inApp() || !window.history || !history.pushState) return;
+    var skip = false;
+    function have(){ return history.state && history.state.cr || 0; }
+    function want(){ return 1 + (document.body.getAttribute("data-tab") !== "run" ? 1 : 0) + (retroState || document.querySelector("dialog[open]") ? 1 : 0); }
+    function sync(){
+      if (skip) return;
+      var a = have(), b = want();
+      if (a > b) { skip = true; history.go(b - a); return; }
+      while (a < b) { a++; history.pushState({cr:a}, ""); }
+    }
+    window.addEventListener("popstate", function(){
+      if (skip) { skip = false; return; }
+      var to = have(), was = want(), n = 0;
+      if (to >= was) return;
+      while (want() > Math.max(1, to) && n++ < 4 && backStep()) {}
+      if (to === 0) { if (was === 1) backTip(); else sync(); }
+    });
+    /* o Chrome só conta passos criados logo depois de um toque da pessoa */
+    document.addEventListener("click", function(){ setTimeout(sync, 0); }, true);
+    document.addEventListener("close", function(){ setTimeout(sync, 0); }, true);
+    if (have() > want()) sync();
+  })();
   document.querySelectorAll("#shareBox [data-fmt]").forEach(function(btn){
     btn.addEventListener("click", function(){
       shareState.fmt = btn.getAttribute("data-fmt");
