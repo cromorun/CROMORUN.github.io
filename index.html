@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-67RHNq8NZnqS3weGob8F/jgECTgrfM13WTQh0ude8yk=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Wiwwu3jhLC1AWDKz//csrOOdAN+zdiRIyRM8XrUPX2s=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-k5yKOTFpcRjIof7P0BF3y1Sz5ut+mJu4ibYi6mjytWg=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Wiwwu3jhLC1AWDKz//csrOOdAN+zdiRIyRM8XrUPX2s=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1266,6 +1266,12 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       <label class="check"><input type="checkbox" id="thOn"> Temas de datas especiais (Carnaval, Páscoa, Festa Junina, Natal, Ano Novo)</label>
     </div>
   </section>
+  <section aria-label="Sons" data-tab="perfil">
+    <h2>Sons</h2>
+    <div class="group">
+      <label class="check"><input type="checkbox" id="sndOn"> Sons nos botões (iniciar, pausar, finalizar e toques)</label>
+    </div>
+  </section>
   <section aria-label="Tênis" data-tab="perfil">
     <h2>Tênis</h2>
     <div class="group">
@@ -1627,6 +1633,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       if (typeof sv.sunRun === "boolean") settings.sunRun = sv.sunRun;
       if (sv.voiceStyle === "padrao" || sv.voiceStyle === "parceiro" || sv.voiceStyle === "narrador") settings.voiceStyle = sv.voiceStyle;
       if (typeof sv.themes === "boolean") settings.themes = sv.themes;
+      if (typeof sv.sounds === "boolean") settings.sounds = sv.sounds;
       return shoeMap;
     }
   }
@@ -1753,6 +1760,56 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     } catch(e) {}
   }
   function buzzPattern(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch(e) {} }
+  /* sons dos botões: feitos na hora com Web Audio (sem arquivo, funciona sem internet).
+     Cada nota: [começo s, frequência inicial, frequência final, duração s, volume, onda] */
+  /* assinatura própria do Cromo Run: duas passadas graves (tum-tum) e uma arrancada que sobe. Os outros sons são pedaços dela.
+     SFX_VOL é o volume geral: bem baixo, para a música ficar sempre por cima */
+  var SFX_VOL = .4;
+  var SFX = {
+    tap:[[0, 200, 125, .05, .2, "sine"], [.01, 480, 540, .05, .12, "sine"]],
+    count:[[0, 190, 95, .1, .3, "sine"], [.02, 440, 466, .13, .14, "sine"]],
+    go:[[0, 190, 95, .1, .3, "sine"], [.14, 215, 105, .1, .3, "sine"], [.27, 311, 698, .22, .14, "sine"], [.46, 698, 698, .4, .12, "sine"], [.46, 466, 466, .4, .1, "sine"]],
+    pause:[[0, 622, 311, .22, .14, "sine"], [.2, 190, 95, .13, .3, "sine"]],
+    resume:[[0, 190, 95, .1, .3, "sine"], [.11, 311, 622, .22, .14, "sine"]],
+    cancel:[[0, 466, 233, .19, .15, "sine"]],
+    ask:[[0, 215, 105, .09, .3, "sine"], [.13, 215, 105, .09, .3, "sine"], [.13, 466, 466, .12, .12, "sine"]],
+    done:[[0, 190, 95, .1, .3, "sine"], [.13, 215, 105, .1, .3, "sine"], [.26, 311, 622, .18, .13, "sine"], [.42, 622, 622, .14, .12, "sine"], [.55, 554, 784, .16, .12, "sine"], [.7, 932, 932, .6, .09, "sine"], [.7, 622, 622, .6, .1, "sine"], [.7, 311, 311, .55, .08, "sine"]]
+  };
+  var sfxCtx = null, sfxOff = null, sfxN = 0;
+  function sfxNotes(c, list, t0){
+    list.forEach(function(n){
+      var o = c.createOscillator(), g = c.createGain(), t = t0 + n[0];
+      o.type = n[5]; o.frequency.setValueAtTime(n[1], t); if (n[2] !== n[1]) o.frequency.exponentialRampToValueAtTime(n[2], t + n[3]);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(n[4] * SFX_VOL, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + n[3]);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + n[3] + .02);
+    });
+  }
+  /* liga o áudio dentro do toque (o navegador exige) e desliga depois de uns segundos parado, para não gastar bateria */
+  function sfxWake(){
+    if (settings.sounds === false) return null;
+    try {
+      if (!sfxCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+        try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch(e) {} /* iPhone: toca junto com a música, sem parar ela */
+        sfxCtx = new AC();
+      }
+      if (sfxCtx.state !== "running") sfxCtx.resume().catch(function(){});
+      clearTimeout(sfxOff); sfxOff = setTimeout(function(){ try { sfxCtx.suspend().catch(function(){}); } catch(e) {} }, 4000);
+      return sfxCtx;
+    } catch(e) { return null; }
+  }
+  function sfx(name){
+    sfxN++;
+    var c = sfxWake(); if (!c) return;
+    try { sfxNotes(c, SFX[name], c.currentTime + .01); } catch(e) {}
+  }
+  /* clique padrão em qualquer botão; se o botão já tocou um som próprio (iniciar, pausar...), não toca os dois */
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!ev.isTrusted || !t || !t.closest || !t.closest("button,a[href],summary,select,input[type=checkbox],input[type=radio]")) return;
+    var n = sfxN; sfxWake();
+    setTimeout(function(){ if (sfxN === n) sfx("tap"); }, 0);
+  }, true);
   function buzz(){ buzzPattern([250]); }
   function buzzKm(){ buzzPattern([150, 80, 150]); }
   function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
@@ -2154,12 +2211,12 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     run.refM = 0; run.refT = 0; run.lastE = 0; run.cand = []; run.goodAt = [];
     setMsg(runMsg(), false);
     if (settings.voice) coachSay(settings.countdown ? "start" : "startNoCd", null, true);
-    buzz();
+    buzz(); sfx("go");
     renderControls(); renderLive();
   }
   function runCountdown(n){
     run.cd = n; renderLive();
-    if (settings.voice) speak(String(n), true);
+    if (settings.voice) speak(String(n), true); else sfx("count");
     run.cdTimer = setTimeout(function(){
       run.cdTimer = null;
       if (run.state !== "count") return;
@@ -2205,7 +2262,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   function cancelCount(){
     stopWatch(); run.state = "idle"; resetRun();
     setGps("", "Pronto para iniciar");
-    setMsg("Contagem cancelada.", false);
+    setMsg("Contagem cancelada.", false); sfx("cancel");
     renderControls(); renderLive();
   }
   function pause(){
@@ -2213,7 +2270,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     run.acc = elapsed(); run.state = "paused"; run.last = null; run.brk = true; run.cand = [];
     stopWatch(); setGps("", "Em pausa");
     setMsg(runMsg(), false);
-    buzzPattern([120]); if (settings.voice) coachSay("pause");
+    buzzPattern([120]); sfx("pause"); if (settings.voice) coachSay("pause");
     saveDraft();
     renderControls(); renderLive();
   }
@@ -2221,7 +2278,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     run.segStart = mono(); run.wallSeg = Date.now(); run.state = "running";
     run.refM = run.meters; run.refT = elapsed(); run.lastE = run.refT; run.cand = []; run.goodAt = [];
     startWatch(); setMsg(runMsg(), false);
-    buzzPattern([80, 60, 80]); if (settings.voice) coachSay("resume");
+    buzzPattern([80, 60, 80]); sfx("resume"); if (settings.voice) coachSay("resume");
     renderControls(); renderLive();
   }
   /* simplificação do traçado (Douglas-Peucker): guarda as curvas com poucos pontos */
@@ -2331,7 +2388,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     flushCand();
     saveDraft(); /* rascunho atualizado, caso o celular esteja sem espaço para salvar no histórico */
     var sec = elapsed(), km = run.meters/1000, hid = run.hiddenSec;
-    stopWatch(); run.state = "idle"; lastFinishAt = mono();
+    stopWatch(); run.state = "idle"; lastFinishAt = mono(); sfx("done");
     setGps("", "Pronto para iniciar");
     $("ivInfo").hidden = true; $("paceHint").hidden = true;
     var sync = true;
@@ -2385,7 +2442,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     if (finishArmed && mono() - finishArmed > 900 && mono() - finishArmed < 8000) { disarmFinish(); finish(); return; }
     if (finishArmed && mono() - finishArmed <= 900) return;
     finishArmed = mono();
-    buzzPattern([60, 40, 60]);
+    buzzPattern([60, 40, 60]); sfx("ask");
     setMsg("Toque em Confirmar para encerrar e salvar. Se foi sem querer, aguarde e a atividade continua.", false);
     renderControls();
     finishTimer = setTimeout(function(){
@@ -5645,11 +5702,13 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   function xSync(){
     var vs = $("vStyle"); if (vs) vs.value = voiceStyle();
     var th = $("thOn"); if (th) th.checked = settings.themes !== false;
+    var sn = $("sndOn"); if (sn) sn.checked = settings.sounds !== false;
   }
   (function(){
     var vs = $("vStyle"), th = $("thOn"), ho = $("heatOk");
     if (vs) vs.addEventListener("change", function(){ settings.voiceStyle = COACH[vs.value] ? vs.value : "padrao"; saveSettings(); if (settings.voice) coachSay("sample", null, true); });
     if (th) th.addEventListener("change", function(){ settings.themes = th.checked; saveSettings(); seasonApply(); });
+    var sn = $("sndOn"); if (sn) sn.addEventListener("change", function(){ settings.sounds = sn.checked; saveSettings(); });
     if (ho) ho.addEventListener("click", function(){ try { localStorage.setItem("cromorun.heat.v1", ymd(new Date())); } catch(e) {} heatUpd(); });
   })();
 
