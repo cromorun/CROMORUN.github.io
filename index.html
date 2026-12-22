@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-IyZ5UZsQDoIJAj3iY4zGmeGcM5129JP5DL8sdcU6NZY=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-/ToHPv/mObP0MOHEPEVfLDXg37hlm44epz/vX+RvTxE=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-i9Cy3oIh6eesvJPXPrfT9ujxuie07+iFbQiYGgGFok0=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-/ToHPv/mObP0MOHEPEVfLDXg37hlm44epz/vX+RvTxE=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1228,7 +1228,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
 
   <section class="banner" id="locBox" hidden data-tab="run" aria-label="Permissão de localização">
     <h2 id="locHead" tabindex="-1">Antes de começar</h2>
-    <p>O Cromo Run vai pedir a sua localização. Ela é usada só enquanto a atividade está em andamento, para medir a distância e desenhar o percurso. Nada sai do seu celular.</p>
+    <p id="locMsg">O Cromo Run vai pedir a sua localização. Ela é usada só enquanto a atividade está em andamento, para medir a distância e desenhar o percurso. Nada sai do seu celular.</p>
     <div class="row"><button type="button" class="btn primary" id="locOk">Continuar</button><button type="button" class="btn" id="locNo">Agora não</button></div>
   </section>
 
@@ -1527,6 +1527,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   /* versão nova já baixada pelo app: mostra o mesmo aviso do site */
   window.__crUpd = function(){ var b = document.getElementById("updBox"); if (b) b.hidden = false; };
   var g = document.getElementById("updGo"); if (g) g.addEventListener("click", function(){ A.reload(); });
+  var lp = document.getElementById("locMsg"); if (lp) lp.textContent = "O Cromo Run vai usar a sua localização, inclusive com a tela desligada ou com o app minimizado, só enquanto uma atividade estiver em andamento. Serve para medir a distância e desenhar o percurso, e um aviso fica nas notificações. Nada sai do seu celular.";
   var tip = document.getElementById("locTip"); if (tip) tip.textContent = "Seus dados ficam só neste celular. Durante a atividade com GPS você pode desligar a tela.";
 })();
 (function(){
