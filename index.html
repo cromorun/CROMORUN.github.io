@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-cLFKoW+3Jelva2UZNnDvzUrJHOrfjn3UQRlFCrbV87s=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-j1PbA7YEJTNZWVzFcC+wgHAUrLyT3kx5CyYHRD1c23o=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-leFFqn2nn89aHBoTbagcFEuhbeIwUBAd3FRsG3rn2WI=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-JuGA9UwDNNqT3QCFgv9pzjOnPRLcgePOGWNOkX5yGN4=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1022,6 +1022,13 @@ ul.list li[data-tm]{--g1:var(--cool)!important;--g2:var(--pink)!important}
 .tmchips button{min-height:44px;min-width:0;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:700 16px var(--body);cursor:pointer}
 .tmchips button[aria-pressed="true"]{border-color:var(--cool);color:var(--cool)}
 .tmstep button:focus-visible,.tmchips button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tmsync{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.tmsync p{margin:0;text-align:center;font-size:14px;line-height:1.35;color:var(--muted)}
+.tmsync b{color:var(--fg)}
+.tmsync button{min-height:48px;padding:0;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--fg);font:700 16px var(--body);cursor:pointer;touch-action:manipulation}
+.tmsync button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body:not(.active) .tmsync{display:none}
+@media (max-height:700px){body.active .tmq{display:none}body.active .tmbox{gap:8px;padding:8px 12px}body.active .tmsync{padding-top:8px}}
 .tmbelt{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--line2) 0 14px,var(--line) 14px 28px);animation:tmbelt var(--bd,.4s) linear infinite;animation-play-state:paused}
 .panel.live .tmbelt{animation-play-state:running}
 body:not(.active) .tmbelt{display:none}
@@ -1169,6 +1176,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
       <p class="tmq" id="tmQ">Coloque a mesma velocidade da esteira</p>
       <div class="tmstep"><button type="button" id="tmLess" aria-label="Diminuir 0,1 km/h">−</button><div aria-live="polite"><b id="tmV">6,0</b><small>km/h</small></div><button type="button" id="tmMore" aria-label="Aumentar 0,1 km/h">+</button></div>
       <div class="tmchips" id="tmChips"></div>
+      <div class="tmsync" id="tmSync" hidden><button type="button" id="tmBack" aria-label="Atrasar o celular 1 segundo">−1 s</button><p id="tmSyncT" role="status"><b>Tempo diferente da esteira?</b><br>Iguale aqui, os km acompanham</p><button type="button" id="tmFwd" aria-label="Adiantar o celular 1 segundo">+1 s</button></div>
     </div>
     <div class="tmfix" id="tmFix" hidden>
       <h3 id="tmFixH" tabindex="-1">Quanto a esteira marcou?</h3>
@@ -1911,40 +1919,73 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     lastE:0, lastCb:0, rejects:0, cand:[], goodAt:[], hiddenAt:0, hiddenSec:0, brk:false, draftAt:0, wallSeg:0, ivE:0, splitsShown:-1};
   var lastTripId = null, finishArmed = 0, finishTimer = null;
   /* ---------- esteira: km = velocidade x tempo. tmSp guarda as trocas de velocidade: [segundo, km/h] ---------- */
-  var tm = false, tmV = 6, tmSp = [], TMKEY = "cromorun.esteira.v1", TM_MIN = 0.5, TM_MAX = 25;
-  try { var tms = JSON.parse(localStorage.getItem(TMKEY)) || {}; if (tms.v >= TM_MIN && tms.v <= TM_MAX) tmV = tms.v; tm = !!tms.on; } catch(e) {}
-  function tmSave(){ try { localStorage.setItem(TMKEY, JSON.stringify({on:tm ? 1 : 0, v:tmV})); } catch(e) {} }
+  var tm = false, tmV = 6, tmSp = [], tmD = 4, tmPz = false, TMKEY = "cromorun.esteira.v1", TM_MIN = 0.5, TM_MAX = 25;
+  try { var tms = JSON.parse(localStorage.getItem(TMKEY)) || {}; if (tms.v >= TM_MIN && tms.v <= TM_MAX) tmV = tms.v; if (tms.d >= -3 && tms.d <= 12) tmD = Math.round(tms.d); tm = !!tms.on; } catch(e) {}
+  function tmSave(){ try { localStorage.setItem(TMKEY, JSON.stringify({on:tm ? 1 : 0, v:tmV, d:tmD})); } catch(e) {} }
   function tmKind(v){ return v >= 7 ? "run" : "walk"; } /* define calorias e grupo no Progresso */
   function actNm(t){ return t.tm ? "Esteira" : ACT[t.act]; }
-  function tmDist(sp, t){ var m = 0; for (var i = 0; i < sp.length; i++) { var a = sp[i][0], b = i + 1 < sp.length ? Math.min(sp[i+1][0], t) : t; if (b > a) m += (b - a) * sp[i][1] / 3.6; } return m; }
+  /* trechos [início, fim, km/h médio]. Na partida a lona sai do zero e ganha TM_ACC km/h por segundo até a velocidade marcada */
+  var TM_ACC = 0.8, tmSaid = 0;
+  function tmSegs(sp, t){
+    var out = [], v = 0, up = true;
+    for (var i = 0; i < sp.length; i++) {
+      var a = Math.min(sp[i][0], t), b = i + 1 < sp.length ? Math.min(sp[i+1][0], t) : t, g = sp[i][1];
+      while (up && b > a) {
+        if (v >= g - 1e-9) { up = false; break; }
+        var s = Math.min(1, b - a, (g - v) / TM_ACC), w = v + s * TM_ACC;
+        out.push([a, a + s, (v + w) / 2]); a += s; v = w; if (s < 1e-9) break;
+      }
+      if (b > a) out.push([a, b, g]);
+    }
+    return out;
+  }
+  function tmDist(sp, t){ return tmSegs(sp, t).reduce(function(m, s){ return m + (s[1] - s[0]) * s[2] / 3.6; }, 0); }
   function tmSplits(sp, t, k){
     var out = [], m = 0, mark = 0;
-    for (var i = 0; i < sp.length; i++) {
-      var a = sp[i][0], b = i + 1 < sp.length ? sp[i+1][0] : t, v = sp[i][1] / 3.6 * k; if (!(b > a)) continue;
-      var m1 = m + (b - a) * v;
-      while ((out.length + 1) * 1000 <= m1 + 1e-6) { var tc = a + ((out.length + 1) * 1000 - m) / v; out.push(Math.max(1, Math.round(tc - mark))); mark = tc; }
+    tmSegs(sp, t).forEach(function(s){
+      var v = s[2] / 3.6 * k, m1 = m + (s[1] - s[0]) * v;
+      while ((out.length + 1) * 1000 <= m1 + 1e-6) { var tc = s[0] + ((out.length + 1) * 1000 - m) / v; out.push(Math.max(1, Math.round(tc - mark))); mark = tc; }
       m = m1;
-    }
+    });
     return out;
   }
   function tmAdvance(){
     if (!tm || run.state !== "running") return;
-    var e = elapsed(), d = e - run.lastE; if (!(d > 0)) return;
-    var m0 = run.meters, e0 = run.lastE;
-    run.meters = m0 + d * tmV / 3.6; run.lastE = e;
+    var e = elapsed(), e0 = run.lastE, m0 = run.meters; if (!(e > e0)) return;
+    run.meters = Math.max(m0, tmDist(tmSp, e)); run.lastE = e;
     addSplits(m0, run.meters, e0, e);
     if (run.splits.length !== run.splitsShown) renderSplits();
+  }
+  function tmRedo(e){
+    run.meters = tmDist(tmSp, e); run.splits = tmSplits(tmSp, e, 1);
+    run.splitMark = run.splits.reduce(function(a, b){ return a + b; }, 0); renderSplits();
+  }
+  /* a esteira demora para dar a partida: a contagem do celular espera tmD segundos a mais (padrão 4) */
+  function tmWait(){ return Math.max(0, 3 + tmD); }
+  /* iguala o relógio ao da esteira: tira ou põe 1 s no começo do treino, refaz os km e guarda o ajuste para a próxima vez */
+  function tmShift(d){
+    if (!tm || !isActive()) return;
+    tmAdvance();
+    var e = elapsed() + d; if (e < 0) return;
+    run.acc += d; run.lastE = e;
+    tmSp = tmSp.map(function(p, i){ return i ? [Math.max(0, p[0] + d), p[1]] : p; });
+    tmRedo(e);
+    run.samples = []; run.refT = Math.min(run.refT, e); run.refM = Math.min(run.refM, run.meters);
+    if (!tmPz) { tmD = Math.max(-3, Math.min(12, tmD - d)); tmSave(); }
+    $("tmSyncT").innerHTML = "<b>Ajustado</b><br>" + (tmPz ? "Compare com a esteira" : "O próximo treino já começa assim");
+    renderLive(); drawRoute();
   }
   function tmSet(v){
     v = Math.min(TM_MAX, Math.max(TM_MIN, Math.round(v * 10) / 10)); if (v === tmV) return;
     tmAdvance();
     if (isActive()) { var t = run.state === "running" ? run.lastE : run.acc, l = tmSp[tmSp.length - 1]; if (l && t - l[0] < 3) l[1] = v; else tmSp.push([t, v]);
-      if (l && t - l[0] < 3) { run.meters = tmDist(tmSp, t); } }
+      if (l && t - l[0] < 3) tmRedo(t); }
     tmV = v; tmSave(); if (tm) act = tmKind(v); tmRender(); renderLive(); if (isActive()) drawRoute();
   }
   function tmRender(){
     document.body.classList.toggle("tm", tm);
     $("tmBox").hidden = $("tmBelt").hidden = !tm;
+    $("tmSync").hidden = !(run.state === "running" || run.state === "paused");
     $("tmV").textContent = fmtKm(tmV, 1);
     $("tmBelt").style.setProperty("--bd", (1.8 / tmV).toFixed(2) + "s");
     $("tmQ").textContent = isActive() ? "Mudou na esteira? Mude aqui também" : "Coloque a mesma velocidade da esteira";
@@ -1956,7 +1997,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   function tmOn(on){
     if (!MSG0) MSG0 = $("msg").textContent;
     tm = on; tmSave(); if (on) act = tmKind(tmV);
-    setMsg(on ? "Suba na esteira, ajuste a velocidade e toque em Iniciar. Não usa GPS nem localização." : MSG0, false);
+    setMsg(on ? "Aperte Iniciar na esteira e aqui ao mesmo tempo. O celular espera a esteira dar a partida. Não usa GPS nem localização." : MSG0, false);
     tmRender(); heatUpd(); renderLive();
   }
   /* gráfico da velocidade (no lugar do percurso) */
@@ -2063,6 +2104,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
       f = Math.min(1, Math.max(0, f));
       var tc = e0 + f*(e1 - e0), t = Math.max(1, Math.round(tc - run.splitMark));
       run.splits.push(t); run.splitMark = tc;
+      if (tm) { if (n <= tmSaid) continue; tmSaid = n; } /* igualar o relógio não repete o aviso do mesmo km */
       if (act === "bike") say.push(coachLine("kmBike", {n:n, v:Math.round(3600/t)}));
       else say.push(coachLine("km", {n:n, p:spokenDuration(t)}));
     }
@@ -2341,7 +2383,8 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     run.meters = 0; run.last = null; run.weakSince = 0; run.weakSaid = false; run.points = []; run.acc = 0; run.splits = []; run.splitMark = 0;
     run.refM = 0; run.refT = 0; run.phaseKey = ""; run.samples = []; run.paceSpokenAt = -100;
     run.lastE = 0; run.rejects = 0; run.hiddenAt = 0; run.hiddenSec = 0; run.brk = false; run.draftAt = mono();
-    run.ivE = 0; run.ivOff = 0; run.wallSeg = 0; tmSp = [];
+    run.ivE = 0; run.ivOff = 0; run.wallSeg = 0; tmSp = []; tmPz = false; tmSaid = 0;
+    $("tmSyncT").innerHTML = "<b>Tempo diferente da esteira?</b><br>Iguale aqui, os km acompanham";
     disarmFinish();
   }
   function beginRun(){
@@ -2385,14 +2428,15 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     resetRun(); clearDraft(); hideDraftBox();
     lastTripId = null; $("shareLast").hidden = true; $("noteBox").hidden = true; if ($("resBox")) $("resBox").hidden = true;
     $("ivInfo").hidden = true; $("paceHint").hidden = true;
-    run.state = settings.countdown ? "count" : "running";
+    var cdN = tm ? tmWait() : settings.countdown ? 3 : 0;
+    run.state = cdN ? "count" : "running";
     run.startTs = Date.now(); run.segStart = mono();
     if (!startWatch()) { run.state = "idle"; drawRoute(); renderSplits(); renderControls(); renderLive(); return; }
     drawRoute(); renderSplits();
-    if (settings.countdown) {
-      setMsg(tm ? prevMsg + "Ligue a esteira. Comece quando a contagem chegar a zero." : prevMsg + "Preparando o GPS. Comece quando a contagem chegar a zero. Quer música? Abra seu app de música e volte para cá.", false);
+    if (cdN) {
+      setMsg(tm ? prevMsg + "Aperte Iniciar na esteira agora. O celular começa a contar junto com ela." : prevMsg + "Preparando o GPS. Comece quando a contagem chegar a zero. Quer música? Abra seu app de música e volte para cá.", false);
       renderControls();
-      runCountdown(3);
+      runCountdown(cdN);
     } else {
       if (settings.voice) speak("Vamos lá", true); /* fala ainda dentro do toque: o iPhone só libera a voz assim */
       beginRun();
@@ -2405,7 +2449,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     renderControls(); renderLive();
   }
   function pause(){
-    flushCand(); tmAdvance();
+    flushCand(); tmAdvance(); tmPz = true;
     run.acc = elapsed(); run.state = "paused"; run.last = null; run.brk = true; run.cand = [];
     stopWatch(); setGps("", "Em pausa");
     setMsg(runMsg(), false);
@@ -2612,8 +2656,8 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   function continueDraft(){
     var d = readDraft();
     if (!d || run.state !== "idle" || !draftRecent(d)) { showDraftBox(); return; }
-    resetRun(); setAct(d.act); tmOn(!!d.tm);
-    if (d.tm) { tmSp = Array.isArray(d.sp) ? d.sp.filter(function(p){ return Array.isArray(p) && isFinite(p[0]) && p[1] > 0; }) : []; if (tmSp.length) { tmV = tmSp[tmSp.length-1][1]; act = tmKind(tmV); tmRender(); } }
+    resetRun(); setAct(d.act); tmOn(!!d.tm); tmPz = true;
+    if (d.tm) { tmSp = Array.isArray(d.sp) ? d.sp.filter(function(p){ return Array.isArray(p) && isFinite(p[0]) && p[1] > 0; }) : []; if (tmSp.length) { tmV = tmSp[tmSp.length-1][1]; act = tmKind(tmV); tmRender(); } else tmSp = [[0, Math.max(TM_MIN, d.meters / Math.max(1, d.sec) * 3.6)]]; tmSaid = (d.splits || []).length; }
     run.meters = d.meters; run.startTs = d.startTs;
     run.splits = (d.splits || []).filter(function(n){ return isFinite(n) && n > 0; });
     run.points = draftPoints(d);
@@ -5327,6 +5371,8 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
     b.addEventListener("click", function(){ if (held) { held = false; return; } tmSet(tmV + x[1]); });
   });
+  $("tmBack").addEventListener("click", function(){ tmShift(-1); });
+  $("tmFwd").addEventListener("click", function(){ tmShift(1); });
   $("tmFixNo").addEventListener("click", function(){ tmAskClose(); renderControls(); });
   $("tmFixOk").addEventListener("click", function(){
     var s = $("tmFixIn").value.trim().replace(",", "."), k = /^\d{1,3}(\.\d{1,3})?$/.test(s) ? +s : 0, h = run.acc / 3600;
