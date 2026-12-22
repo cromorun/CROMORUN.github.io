@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-mODEpsqdRzfmTiKreEvZAz/1wW4i7kAkD9j7d5E/y1o=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-XLlCMpey4Ug+pAIJyQs19tbSQM1dbb3JvCDA77VkptM=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-rHv+v4gfXrB3AIg/Ff2pNIIdy9k+xW8KaVgUFJuDr5Q=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-XLlCMpey4Ug+pAIJyQs19tbSQM1dbb3JvCDA77VkptM=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1180,7 +1180,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
       <button type="button" class="btn" id="obBike">Pedalar</button>
       <button type="button" class="btn" id="obTm">Esteira</button>
     </div>
-    <p class="msg">Seus dados ficam só neste celular. Deixe o app aberto e a tela ligada durante a atividade.</p>
+    <p class="msg" id="locTip">Seus dados ficam só neste celular. Deixe o app aberto e a tela ligada durante a atividade.</p>
     <details><summary>Aviso de saúde</summary><p class="msg">O Cromo Run não substitui orientação médica. Se você tem alguma condição de saúde ou está sem se exercitar há muito tempo, converse com um profissional antes de começar. Pare e procure atendimento se sentir dor no peito, tontura ou falta de ar fora do normal.</p></details>
     <div class="row"><button type="button" class="btn" id="obOk">Decidir depois</button></div>
   </section>
@@ -1438,6 +1438,34 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
 /* sem zoom também no iPhone, que ignora o viewport */
 ["gesturestart","gesturechange"].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); }, {passive:false}); });
 document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, {passive:false});
+/* app Android (APK): liga a página ao GPS, à voz e aos arquivos do sistema. No navegador não faz nada.
+   Não remova: o APK baixa esta página do site e só aceita versões que tenham esta parte. */
+(function(){
+  var A = window.CromoApp; if (!A) return;
+  function def(o, k, v){ try { Object.defineProperty(o, k, {value:v, configurable:true, writable:true}); } catch(e) {} }
+  var w = null, n = 0;
+  def(navigator, "geolocation", {
+    watchPosition:function(ok, err){ w = {id:++n, ok:ok, err:err}; A.gpsOn(); return w.id; },
+    clearWatch:function(id){ if (w && w.id === id) { w = null; A.gpsOff(); } },
+    getCurrentPosition:function(ok, err){ if (err) err({code:2}); }
+  });
+  window.__crPos = function(a, o, c, h, s, t){ if (w) w.ok({coords:{latitude:a, longitude:o, accuracy:c, altitude:h, altitudeAccuracy:null, heading:null, speed:s}, timestamp:t}); };
+  window.__crErr = function(code){ if (w && w.err) w.err({code:code, PERMISSION_DENIED:1, POSITION_UNAVAILABLE:2, TIMEOUT:3}); };
+  window.__crGo = function(){ if (w) A.gpsOn(); }; /* permissão dada: só liga se a atividade ainda está esperando */
+  def(navigator, "wakeLock", {request:function(){ A.screen(true); return Promise.resolve({release:function(){ A.screen(false); return Promise.resolve(); }, addEventListener:function(){}}); }});
+  var flush = false;
+  def(window, "SpeechSynthesisUtterance", function(t){ this.text = String(t); });
+  def(window, "speechSynthesis", {paused:false, resume:function(){}, addEventListener:function(){}, getVoices:function(){ return [{lang:"pt-BR", name:"Android"}]; },
+    cancel:function(){ flush = true; A.hush(); }, speak:function(u){ A.say(u.text, flush); flush = false; }});
+  function b64(blob){ return new Promise(function(ok, no){ var r = new FileReader(); r.onload = function(){ ok(String(r.result).split(",")[1] || ""); }; r.onerror = no; r.readAsDataURL(blob); }); }
+  window.__crSave = function(name, blob){ b64(blob).then(function(s){ A.file(false, name, String(blob.type || "application/octet-stream").split(";")[0], s, ""); }); };
+  def(navigator, "canShare", function(d){ return !!(d && d.files && d.files.length === 1); });
+  def(navigator, "share", function(d){ var f = d.files[0]; return b64(f).then(function(s){ A.file(true, f.name, f.type || "image/png", s, d.text || ""); }); });
+  /* versão nova já baixada pelo app: mostra o mesmo aviso do site */
+  window.__crUpd = function(){ var b = document.getElementById("updBox"); if (b) b.hidden = false; };
+  var g = document.getElementById("updGo"); if (g) g.addEventListener("click", function(){ A.reload(); });
+  var tip = document.getElementById("locTip"); if (tip) tip.textContent = "Seus dados ficam só neste celular. Durante a atividade com GPS você pode desligar a tela.";
+})();
 (function(){
   "use strict";
   var KEY = "cromorun.v1", SKEY = "cromorun.settings.v1";
@@ -1830,6 +1858,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     return 2*R*Math.asin(Math.sqrt(x));
   }
   function download(name, blob){
+    if (window.__crSave) { window.__crSave(name, blob); return; }
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
@@ -1946,7 +1975,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   /* ---------- modo bolso ---------- */
   var pkOn = false, pkDark = null, pkHold = null, pkCheck = null;
   function pkShow(){ $("pocket").classList.remove("dark"); clearTimeout(pkDark); pkDark = setTimeout(function(){ if (pkOn) $("pocket").classList.add("dark"); }, 6000); }
-  function pkText(ok){ $("pkText").innerHTML = ok ? "<b>Pode guardar no bolso</b>A tela vai ficar preta e o GPS continua contando. Não aperte o botão de desligar a tela." : "<b>Atenção</b>Seu celular não deixou manter a tela acesa, e o GPS pode parar. Desligue a economia de bateria ou aumente o tempo de tela nas configurações."; }
+  function pkText(ok){ $("pkText").innerHTML = ok ? "<b>Pode guardar no bolso</b>A tela vai ficar preta e o GPS continua contando. " + (window.CromoApp ? "Se preferir, desligue a tela." : "Não aperte o botão de desligar a tela.") : "<b>Atenção</b>Seu celular não deixou manter a tela acesa, e o GPS pode parar. Desligue a economia de bateria ou aumente o tempo de tela nas configurações."; }
   function pkOpen(){
     if (pkOn || !isActive()) return;
     pkOn = true; requestWake(); pkText(true);
@@ -2088,6 +2117,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     if (run.state === "paused") return "Em pausa. Toque em Retomar para continuar de onde parou.";
     if (tm) return "Pode deixar o celular no painel da esteira.";
     if (run.state === "auto") return "Pausa automática. Volte a se mover para continuar.";
+    if (window.CromoApp) return "Pode desligar a tela: o app continua contando.";
     return "Não aperte o botão de desligar a tela, senão o GPS para. Vai guardar o celular? Use o Modo bolso.";
   }
 
@@ -2454,7 +2484,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   }
   var lastFinishAt = -99999, startPrev = "";
   function locSeen(){ try { return localStorage.getItem("cromorun.loc.v1") === "1"; } catch(e) { return true; } }
-  function inApp(){ try { return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); } catch(e) { return false; } }
+  function inApp(){ if (window.CromoApp) return true; try { return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); } catch(e) { return false; } }
   function start(){
     if (mono() - lastFinishAt < 900) return;
     if (!tm && !locSeen()) { $("locBox").hidden = false; try { window.scrollTo(0, 0); $("locHead").focus(); } catch(e) {} return; }
@@ -6792,7 +6822,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
 })();
 </script>
 <script>
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && !window.CromoApp) {
   window.addEventListener("load", function () {
     var had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register("sw.js").catch(function () {});
