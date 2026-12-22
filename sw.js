@@ -1,5 +1,5 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
-var CACHE = "cromo-run-v36";
+var CACHE = "cromo-run-v37";
 var PREFIX = "cromo-run-";
 var SHELL = [
   "./",
@@ -14,7 +14,13 @@ var SHELL = [
   "apple-touch-icon.png",
   "emblem.png",
   "emblem-s.png",
-  "splash.jpg"
+  "splash.jpg",
+  "splash-natal.svg",
+  "splash-reveillon.svg",
+  "splash-carnaval.svg",
+  "splash-pascoa.svg",
+  "splash-junina.svg",
+  "splash-criancas.svg"
 ];
 var NAV_TIMEOUT = 3000;
 
