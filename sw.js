@@ -1,5 +1,5 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
-var CACHE = "cromo-run-v41";
+var CACHE = "cromo-run-v42";
 var PREFIX = "cromo-run-";
 var SHELL = [
   "./",
@@ -14,26 +14,25 @@ var SHELL = [
   "apple-touch-icon.png",
   "emblem.png",
   "emblem-s.png",
-  "splash.jpg",
-  "splash-natal.svg",
-  "splash-reveillon.svg",
-  "splash-carnaval.svg",
-  "splash-pascoa.svg",
-  "splash-junina.svg",
-  "splash-criancas.svg",
-  "share-natal.svg",
-  "share-reveillon.svg",
-  "share-carnaval.svg",
-  "share-pascoa.svg",
-  "share-junina.svg",
-  "share-criancas.svg"
+  "splash.jpg"
 ];
+/* artes de época: ficam num cache próprio, que não é baixado de novo a cada versão e pode falhar sem travar a atualização */
+var EXTRA = ["natal", "reveillon", "carnaval", "pascoa", "junina", "criancas"].reduce(function (a, k) { return a.concat("splash-" + k + ".svg", "share-" + k + ".svg"); }, []);
+var EXTRA_CACHE = PREFIX + "epoca-1"; /* mude o número só quando um desses arquivos mudar */
+function extras() {
+  return caches.open(EXTRA_CACHE).then(function (c) {
+    return Promise.all(EXTRA.map(function (u) {
+      return c.match(u).then(function (hit) { return hit || c.add(new Request(u, {cache: "reload"})); }).catch(function () {});
+    }));
+  }).catch(function () {});
+}
 var NAV_TIMEOUT = 3000;
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE)
       .then(function (cache) { return cache.addAll(SHELL.map(function (u) { return new Request(u, {cache: "reload"}); })); })
+      .then(extras)
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -41,7 +40,7 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE && k !== EXTRA_CACHE; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -57,7 +56,8 @@ function store(key, res) {
 }
 
 function fromCache(key) {
-  return caches.open(CACHE).then(function (c) { return c.match(key, {ignoreSearch: true}); }).catch(function () { return undefined; });
+  return caches.open(CACHE).then(function (c) { return c.match(key, {ignoreSearch: true}); })
+    .then(function (hit) { return hit || caches.open(EXTRA_CACHE).then(function (c) { return c.match(key, {ignoreSearch: true}); }); }).catch(function () { return undefined; });
 }
 
 /* sem internet: a página inicial ("/" ou "/index.html", com ou sem ?parâmetros) usa o index.html guardado;

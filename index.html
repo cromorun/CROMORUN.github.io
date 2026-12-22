@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-O8Lo5zPNXyhbeDhiIl4BiBTg4vtRRbKjTnOb4KSnHqs=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-sXGYZYg9RPTEZQGgQR90Zr58mNMcevgb/iklHitU7qw=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-g5Kt4FQgSyPDOgffAZX3YFjvGt85MZwqbF5xdQKTR6Q=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-sPbugjAY9LZUuISsf1b/hqiDLMwqiTAq2buHvgPPeJo=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -136,7 +136,7 @@ h2{font:700 14px var(--body);letter-spacing:.14em;text-transform:uppercase;color
 .rec span{display:block;color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .rec b{display:block;font:700 22px/1.3 var(--display);font-variant-numeric:tabular-nums}
 .rec small{display:block;color:var(--muted);font-size:13px}
-.badges{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin-top:10px}
 .badge{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;color:var(--muted)}
 .badge b{display:block;font-size:14px}
 .badge small{display:block;font-size:13px}
@@ -287,7 +287,7 @@ body.active .panel .stat b{font-size:44px}
 body.active #route{height:96px}
 .controls .btn[data-role="fin"]{flex:0 0 36%}
 .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
-.seg button{padding:12px 2px;overflow-wrap:anywhere}
+.seg button{padding:12px 2px;overflow-wrap:normal}
 .li-main b{overflow-wrap:anywhere}
 .chips .mine{max-width:100%}
 .chips .mine a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -479,6 +479,7 @@ body.sun dialog.sheet{border-top:2px solid var(--line2)}
 body.sun dialog.sheet::backdrop{background:rgba(10,22,32,.45)}
 body.sun.active .controls{border-top:2px solid var(--line2);box-shadow:none}
 body.active .controls .btn{min-width:0;overflow-wrap:anywhere}
+body.active .controls .btn.danger{overflow-wrap:normal;font-size:clamp(14px,4.6vw,19px);padding-left:4px;padding-right:4px}
 @media (max-width:300px){body.active .controls{flex-direction:column;gap:8px}body.active .controls .btn,body.active .controls .btn[data-role="fin"]{flex:none;width:100%;min-height:56px}}
 .sunbox{display:flex;flex-direction:column;gap:10px}
 .sunbox select:disabled{opacity:.55}
@@ -489,8 +490,11 @@ body.active .controls .btn{min-width:0;overflow-wrap:anywhere}
 #feraCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ferabt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;width:min(440px,calc(100% - 32px))}
 .ferabt .btn{flex:1;min-height:52px}
-/* compartilhar: escolha do estilo da imagem (Neon, Pôster, Recibo) */
-#shareBox .seg.styles{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
+@media (orientation:landscape) and (max-height:500px){.ferabt{bottom:calc(6px + env(safe-area-inset-bottom))}.ferabt .btn{min-height:44px}}
+/* compartilhar: escolha do estilo da imagem (Neon, Pôster, Recibo, Fera, Rastro) */
+#shareBox .seg.styles{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:8px}
+#shareBox .seg.styles button{grid-column:span 2}
+#shareBox .seg.styles button:nth-child(n+4){grid-column:span 3}
 #shareBox .seg.styles button{min-height:44px;padding:10px 2px}
 .shtheme{display:block;margin-top:10px}.shtheme select{margin-top:6px;width:100%}
 /* v32: minha prova, retrospectiva do ano e medalha cromo do mês */
@@ -542,6 +546,7 @@ body.active .controls .btn{min-width:0;overflow-wrap:anywhere}
 body.retro-open{overflow:hidden}
 .retro{position:fixed;inset:0;z-index:1000;background:#0B1C2B;color:#F2F7FB;display:flex;flex-direction:column;gap:10px;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));color-scheme:dark}
 .retro::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 55% at 0% 0%,var(--g1,rgba(31,184,242,.4)),transparent 70%),radial-gradient(80% 55% at 100% 100%,var(--g2,rgba(255,46,148,.3)),transparent 70%)}
+.rfera{display:block;margin:0 auto}
 .retro>*{position:relative;max-width:520px;width:100%;margin-left:auto;margin-right:auto}
 .rbars{display:flex;gap:4px}
 .rbars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
@@ -667,6 +672,7 @@ h2{font:700 var(--t-lg)/1.3 var(--body);letter-spacing:-.005em;text-transform:no
 .reschips div,.resbadges li{border:0;background:var(--bg);border-radius:var(--r-md)}
 /* seletor de atividade: neutro, cor só no traço */
 .seg{background:var(--bg);border-radius:var(--r-md);padding:4px;gap:4px}
+@media (max-width:340px){#livePanel .seg{grid-template-columns:repeat(3,auto)}}
 .seg button{font:600 var(--t-md)/1.2 var(--body);border-radius:var(--r-sm)}
 .seg button[aria-pressed="true"],#livePanel .seg button[aria-pressed="true"]{background:var(--surface2);color:var(--fg);font-weight:700;box-shadow:0 6px 16px -10px rgba(0,0,0,.8)}
 #livePanel .seg button::after{left:40%;right:40%;bottom:6px;height:3px;opacity:0}
@@ -803,7 +809,7 @@ body.sun .reschips div,body.sun .resbadges li,body.sun details.inner{background:
 body.sun .tabbar{background:rgba(255,255,255,.96);border-top:1.5px solid var(--line2)}
 body.sun .tabbar button[aria-current="page"]{color:var(--fg)}
 body.sun .weekmini{border-top-color:var(--hair)}
-body.sun.active .controls .btn[data-role="fin"]{background:#FFFFFF}
+body.sun.active .controls .btn[data-role="fin"]:not(.danger){background:#FFFFFF}
 #shoes .actions{grid-column:2;grid-row:1;align-self:start}
 #shoes .bar{grid-row:2}
 .weekmini small{text-transform:none;letter-spacing:0}
@@ -993,12 +999,12 @@ body.active .szdeco{display:none}
 @media print{.szdeco{display:none}}
 /* v33b: gorro/chapéu de época em cima do número de km (desenho parado, sem custo de bateria) */
 .km::before{content:none}
-body[class*="season-"]:not(.active) .km{padding-top:.16em}
-body.season-natal .km::before{content:"";display:inline-block;width:.62em;height:.47em;margin-right:-.62em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18' width='22' height='16.5' class='szhat'%3E%3Cpath d='M20.5 13C20.2 6.5 16.6 2.6 12.3 3c-3.6.4-6.1 2.4-7.8 4.8 2.6-.4 5 .6 6 2.6-.6.9-1.3 1.8-1.7 2.6z' fill='%23E0283C'/%3E%3Cpath d='M12.3 3c2.4.4 4.6 3.6 5 9.6l3.2.4C20.2 6.5 16.6 2.6 12.3 3z' fill='%23A8102A'/%3E%3Crect x='7.3' y='11.6' width='14.4' height='4.8' rx='2.4' fill='%23F7F4EE'/%3E%3Ccircle cx='4.4' cy='8' r='2.6' fill='%23F7F4EE'/%3E%3Cpath d='M8.6 13.2h12' stroke='%23D9D3C8' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(-.02em,-.30em) rotate(-16deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
-body.season-reveillon .km::before{content:"";display:inline-block;width:.44em;height:.44em;margin-right:-.44em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' width='17' height='17'%3E%3Cpath d='M10 2.5 16 17H4z' fill='%23F2C14E'/%3E%3Cpath d='M8.2 6.9 11.4 5.6l.8 2-5 2.1zM6.4 11.3l6.9-2.8.9 2.1-8.8 3.6zM4.6 15.7l10.7-4.3.8 2-12 4.7z' fill='%23E8EEF3'/%3E%3Cpath d='M3.4 16.6h13.2' stroke='%23C99A2E' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M10 .2l.9 1.6 1.7.4-1.2 1.2.2 1.8-1.6-.8-1.6.8.2-1.8L7.4 2.2l1.7-.4z' fill='%23FFE6A8'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.04em,-.34em) rotate(-12deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
-body.season-carnaval .km::before{content:"";display:inline-block;width:.42em;height:.42em;margin-right:-.42em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' width='16' height='16'%3E%3Cpath d='M9 16.5C6 12 3.5 8.5 1.5 3c4 1.6 6.8 5.4 8.6 11.6z' fill='%23FF2E94'/%3E%3Cpath d='M10 16.5c-.4-5.4.4-10.4 3-15 1.4 5 .4 10.2-1.6 15z' fill='%23FFD23F'/%3E%3Cpath d='M10.8 16.6c2.2-4.6 4.8-7.6 8.2-9.4-.8 4.2-3.6 7.8-7.2 10z' fill='%231FB8F2'/%3E%3Crect x='6.4' y='15.4' width='7.8' height='3.2' rx='1.6' fill='%23B66BFF'/%3E%3Ccircle cx='10.3' cy='17' r='1' fill='%23FFE6A8'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.06em,-.36em) rotate(-10deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
-body.season-pascoa .km::before{content:"";display:inline-block;width:.5em;height:.46em;margin-right:-.5em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20' width='23' height='21'%3E%3Cg transform='rotate(-24 7 19)'%3E%3Cpath d='M7 19.5C4.4 15 4.2 6 6.4 1.6 8.8 6 9.6 15 7.6 19.5z' fill='%23F7F4EE' stroke='%238796A3' stroke-width='.7'/%3E%3Cpath d='M6.8 16c-1-3.6-1-8 .1-11.2 1 3.2 1 7.6.3 11.2z' fill='%23FFB3C7'/%3E%3C/g%3E%3Cg transform='rotate(-6 13 19)'%3E%3Cpath d='M13 19.5c-2.6-4.4-2.6-12.6-.3-16.6 2.4 4 2.8 12 .9 16.6z' fill='%23F7F4EE' stroke='%238796A3' stroke-width='.7'/%3E%3Cpath d='M12.8 16.2c-1-3.4-1-7.4.1-10.2 1 2.8 1 6.8.3 10.2z' fill='%23FFB3C7'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.02em,-.38em) rotate(-8deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
-body.season-junina .km::before{content:"";display:inline-block;width:.66em;height:.38em;margin-right:-.66em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14' width='20' height='12'%3E%3Cellipse cx='12' cy='10.6' rx='11' ry='2.8' fill='%23E2B862' stroke='%239A6A24' stroke-width='.8'/%3E%3Cpath d='M6.2 10.2C6.4 4.4 8.6 2 12 2s5.6 2.4 5.8 8.2z' fill='%23EDCB7A' stroke='%239A6A24' stroke-width='.8'/%3E%3Cpath d='M6.4 8.4c3.6 1 7.6 1 11.2 0l.2 1.8c-3.8 1-7.8 1-11.6 0z' fill='%23E0283C'/%3E%3Crect x='13.2' y='3.8' width='2.8' height='2.6' rx='.4' fill='%231FB8F2' transform='rotate(14 14.6 5.1)'/%3E%3Cpath d='M2.4 11.6l1.4-1M20.2 11.8l1.4-1.2M9 12.8l.6-1.2M15 12.8l-.4-1.2' stroke='%239A6A24' stroke-width='.6'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(-.04em,-.24em) rotate(-10deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
+body[class*="season-"]:not(.active) #km{padding-top:.16em}
+body.season-natal #km::before{content:"";display:inline-block;width:.62em;height:.47em;margin-right:-.62em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18' width='22' height='16.5' class='szhat'%3E%3Cpath d='M20.5 13C20.2 6.5 16.6 2.6 12.3 3c-3.6.4-6.1 2.4-7.8 4.8 2.6-.4 5 .6 6 2.6-.6.9-1.3 1.8-1.7 2.6z' fill='%23E0283C'/%3E%3Cpath d='M12.3 3c2.4.4 4.6 3.6 5 9.6l3.2.4C20.2 6.5 16.6 2.6 12.3 3z' fill='%23A8102A'/%3E%3Crect x='7.3' y='11.6' width='14.4' height='4.8' rx='2.4' fill='%23F7F4EE'/%3E%3Ccircle cx='4.4' cy='8' r='2.6' fill='%23F7F4EE'/%3E%3Cpath d='M8.6 13.2h12' stroke='%23D9D3C8' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(-.02em,-.30em) rotate(-16deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
+body.season-reveillon #km::before{content:"";display:inline-block;width:.44em;height:.44em;margin-right:-.44em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' width='17' height='17'%3E%3Cpath d='M10 2.5 16 17H4z' fill='%23F2C14E'/%3E%3Cpath d='M8.2 6.9 11.4 5.6l.8 2-5 2.1zM6.4 11.3l6.9-2.8.9 2.1-8.8 3.6zM4.6 15.7l10.7-4.3.8 2-12 4.7z' fill='%23E8EEF3'/%3E%3Cpath d='M3.4 16.6h13.2' stroke='%23C99A2E' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M10 .2l.9 1.6 1.7.4-1.2 1.2.2 1.8-1.6-.8-1.6.8.2-1.8L7.4 2.2l1.7-.4z' fill='%23FFE6A8'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.04em,-.34em) rotate(-12deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
+body.season-carnaval #km::before{content:"";display:inline-block;width:.42em;height:.42em;margin-right:-.42em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' width='16' height='16'%3E%3Cpath d='M9 16.5C6 12 3.5 8.5 1.5 3c4 1.6 6.8 5.4 8.6 11.6z' fill='%23FF2E94'/%3E%3Cpath d='M10 16.5c-.4-5.4.4-10.4 3-15 1.4 5 .4 10.2-1.6 15z' fill='%23FFD23F'/%3E%3Cpath d='M10.8 16.6c2.2-4.6 4.8-7.6 8.2-9.4-.8 4.2-3.6 7.8-7.2 10z' fill='%231FB8F2'/%3E%3Crect x='6.4' y='15.4' width='7.8' height='3.2' rx='1.6' fill='%23B66BFF'/%3E%3Ccircle cx='10.3' cy='17' r='1' fill='%23FFE6A8'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.06em,-.36em) rotate(-10deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
+body.season-pascoa #km::before{content:"";display:inline-block;width:.5em;height:.46em;margin-right:-.5em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20' width='23' height='21'%3E%3Cg transform='rotate(-24 7 19)'%3E%3Cpath d='M7 19.5C4.4 15 4.2 6 6.4 1.6 8.8 6 9.6 15 7.6 19.5z' fill='%23F7F4EE' stroke='%238796A3' stroke-width='.7'/%3E%3Cpath d='M6.8 16c-1-3.6-1-8 .1-11.2 1 3.2 1 7.6.3 11.2z' fill='%23FFB3C7'/%3E%3C/g%3E%3Cg transform='rotate(-6 13 19)'%3E%3Cpath d='M13 19.5c-2.6-4.4-2.6-12.6-.3-16.6 2.4 4 2.8 12 .9 16.6z' fill='%23F7F4EE' stroke='%238796A3' stroke-width='.7'/%3E%3Cpath d='M12.8 16.2c-1-3.4-1-7.4.1-10.2 1 2.8 1 6.8.3 10.2z' fill='%23FFB3C7'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.02em,-.38em) rotate(-8deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
+body.season-junina #km::before{content:"";display:inline-block;width:.66em;height:.38em;margin-right:-.66em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14' width='20' height='12'%3E%3Cellipse cx='12' cy='10.6' rx='11' ry='2.8' fill='%23E2B862' stroke='%239A6A24' stroke-width='.8'/%3E%3Cpath d='M6.2 10.2C6.4 4.4 8.6 2 12 2s5.6 2.4 5.8 8.2z' fill='%23EDCB7A' stroke='%239A6A24' stroke-width='.8'/%3E%3Cpath d='M6.4 8.4c3.6 1 7.6 1 11.2 0l.2 1.8c-3.8 1-7.8 1-11.6 0z' fill='%23E0283C'/%3E%3Crect x='13.2' y='3.8' width='2.8' height='2.6' rx='.4' fill='%231FB8F2' transform='rotate(14 14.6 5.1)'/%3E%3Cpath d='M2.4 11.6l1.4-1M20.2 11.8l1.4-1.2M9 12.8l.6-1.2M15 12.8l-.4-1.2' stroke='%239A6A24' stroke-width='.6'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(-.04em,-.24em) rotate(-10deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
 </style>
 </head>
 <body data-tab="run">
@@ -1077,7 +1083,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     <button type="button" class="btn primary go" id="shareLast" hidden>Compartilhar</button>
     <button type="button" class="btn" id="feraSee">Ver a fera desta atividade</button>
     <div class="row noterow" id="noteBox" hidden>
-      <input id="noteIn" maxlength="200" placeholder="Como foi? Clima, sensação, local" aria-label="Nota da atividade" autocomplete="off">
+      <input id="noteIn" maxlength="200" placeholder="Como foi?" aria-label="Nota da atividade" autocomplete="off">
       <button type="button" class="btn small" id="noteSave">Salvar nota</button>
     </div>
     <button type="button" class="btn" id="resClose">Fechar</button>
@@ -1097,6 +1103,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       <button type="button" data-style="poster" aria-pressed="false">Pôster</button>
       <button type="button" data-style="receipt" aria-pressed="false">Recibo</button>
       <button type="button" data-style="fera" aria-pressed="false">Fera</button>
+      <button type="button" data-style="rastro" aria-pressed="false">Rastro</button>
     </div>
     <label class="shtheme">Tema da imagem<select id="shareTheme"><option value="auto">Automático, pela data</option><option value="none">Sem tema</option><option value="natal">Natal</option><option value="reveillon">Ano Novo</option><option value="carnaval">Carnaval</option><option value="pascoa">Páscoa</option><option value="junina">Festa Junina</option><option value="criancas">Dia das Crianças</option></select></label>
     <label class="check"><input type="checkbox" id="shareHide" checked> Esconder início e fim do percurso</label>
@@ -1606,7 +1613,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       if (typeof sv.countdown === "boolean") settings.countdown = sv.countdown;
       if (typeof sv.autoPause === "boolean") settings.autoPause = sv.autoPause;
       if (sv.targetPace >= 120 && sv.targetPace <= 1200) settings.targetPace = +sv.targetPace;
-      if (sv.shareStyle === "neon" || sv.shareStyle === "poster" || sv.shareStyle === "receipt" || sv.shareStyle === "fera") settings.shareStyle = sv.shareStyle;
+      if (sv.shareStyle === "neon" || sv.shareStyle === "poster" || sv.shareStyle === "receipt" || sv.shareStyle === "fera" || sv.shareStyle === "rastro") settings.shareStyle = sv.shareStyle;
       if (sv.interval) {
         var iv = sv.interval;
         if (typeof iv.on === "boolean") settings.interval.on = iv.on;
@@ -1881,7 +1888,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   function runMsg(){
     if (run.state === "paused") return "Em pausa. Toque em Retomar para continuar de onde parou.";
     if (run.state === "auto") return "Pausa automática. Volte a se mover para continuar.";
-    return "Atividade em andamento. Mantenha este app aberto e a tela ligada.";
+    return "Deixe o app aberto e a tela ligada.";
   }
 
   /* rascunho: guarda a atividade em andamento para não perder se o Android fechar o app */
@@ -2420,8 +2427,9 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       setMsg(m, !res.ok);
       $("shareLast").hidden = false;
       $("noteIn").value = ""; $("noteBox").hidden = false;
-      showResult(res); celebrate(res);
+      showResult(res);
       if (settings.fera !== false) feraOpen(res.trip);
+      celebrate(res); /* com a Fera aberta, o confete espera ela fechar */
     } else {
       setMsg(res.msg, false);
     }
@@ -3109,11 +3117,11 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     var W = 320, H = 170, top = 34, bottom = 26, left = 8, right = 8, ch = H - top - bottom, slot = (W-left-right)/12, bw = Math.min(18, slot*0.62);
     var scale = Math.max(max, avg, 1);
     var out = '<line class="base" x1="' + left + '" y1="' + (top+ch) + '" x2="' + (W-right) + '" y2="' + (top+ch) + '"/>';
-    var lastMonth = -1;
+    var lastMonth = -1, vals = ""; /* os números vão por último, por cima da linha da média */
     weeks.forEach(function(w, k){
       var cx = left + slot*k + slot/2, h = w.km > 0 ? Math.max(3, w.km/scale*ch) : 0, y = top + ch - h;
       if (h > 0) out += '<rect fill="url(#' + (w.cur ? "e12t" : "e12d") + ')" x="' + (cx-bw/2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>';
-      if (h > 0 && (w.cur || w.km === max)) out += '<text class="val" text-anchor="middle" x="' + cx.toFixed(1) + '" y="' + (y-5).toFixed(1) + '">' + fmtKm(w.km, w.km < 10 ? 1 : 0) + '</text>';
+      if (h > 0 && (w.cur || w.km === max)) vals += '<text class="val" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px" text-anchor="middle" x="' + cx.toFixed(1) + '" y="' + (y-5).toFixed(1) + '">' + fmtKm(w.km, w.km < 10 ? 1 : 0) + '</text>';
       var mth = w.d.getMonth();
       if (mth !== lastMonth) { out += '<text text-anchor="start" x="' + (cx - slot/2 + 1).toFixed(1) + '" y="' + (H-8) + '">' + MONTHS[mth].slice(0, 3) + '</text>'; lastMonth = mth; }
     });
@@ -3122,6 +3130,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       out += '<line class="avg" x1="' + left + '" y1="' + ay.toFixed(1) + '" x2="' + (W-right) + '" y2="' + ay.toFixed(1) + '"/>';
       out += '<line class="avg" x1="' + left + '" y1="9" x2="' + (left+18) + '" y2="9"/><text class="avgt" text-anchor="start" x="' + (left+24) + '" y="13">média ' + fmtKm(avg, 1) + ' km</text>';
     }
+    out += vals;
     svg.innerHTML = '<defs><linearGradient id="e12d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FB8F2"/><stop offset="1" stop-color="#1FB8F2" stop-opacity=".35"/></linearGradient><linearGradient id="e12t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6F20D"/><stop offset="1" stop-color="#A6F20D" stop-opacity=".4"/></linearGradient></defs>' + out;
     svg.setAttribute("aria-label", "Quilômetros por semana nas últimas 12 semanas: " + weeks.map(function(w){ return (w.cur ? "esta semana" : "semana de " + w.d.getDate() + "/" + (w.d.getMonth()+1)) + " " + fmtKm(w.km, 1); }).join("; "));
     var cur = weeks[11].km, prev = weeks[10].km, msg;
@@ -3285,6 +3294,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     if (sync) out = ok;
     if (!ok) { delete thumbCache[r.id]; ["act","cal","shoe","sa"].forEach(function(k){ if (old[k] === undefined) delete r[k]; else r[k] = old[k]; }); histMsg("Não foi possível salvar no celular. " + SPACE_FULL, true); }
     else histMsg("Tipo alterado para " + ACT[r.act] + ".");
+    if (shareState.r === r) renderSharePrev();
     renderStats();
     if (!sync && !ok && sheetTrip === r.id) { fillSheet(r); focusIn(".sh-it.type"); } /* banco: desfaz também na folha aberta */
     });
@@ -3551,7 +3561,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   })();
   /* recorde na época: compara só com as atividades anteriores do mesmo tipo, para a fera não mudar depois */
   function feraRec(r){
-    var all = trips, prev = all.filter(function(x){ return x !== r && x.act === r.act && x.ts < r.ts && plausible(x); }), a, b;
+    var all = trips, prev = all.filter(function(x){ return x !== r && x.act === r.act && (x.ts < r.ts || (x.ts === r.ts && x.id < r.id)) && plausible(x); }), a, b;
     if (!prev.length) return "first";
     if (r.km < 1 || !plausible(r)) return "";
     try { trips = prev; a = records(); trips = prev.concat([r]); b = records(); } finally { trips = all; }
@@ -3615,11 +3625,33 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     [[4.4, 0.13], [2.3, 0.26], [1, 1]].forEach(function(q){ x.globalAlpha = q[1]*al; x.lineWidth = lw*q[0]; x.stroke(); });
     x.restore();
   }
+  /* pegada de cada fera, virada para cima, num quadrado de lado 1 (desenho próprio) */
+  function feraPrint(x, id, color){
+    x.fillStyle = color; x.strokeStyle = color; x.lineCap = "round"; x.lineJoin = "round";
+    function el(cx, cy, rx, ry, rot){ x.beginPath(); x.ellipse(cx, cy, rx, ry, rot || 0, 0, 7); x.fill(); }
+    function claw(x0, y0, x1, y1, w){ x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
+    if (id === "touro") {
+      [-1, 1].forEach(function(s){ x.beginPath(); x.moveTo(s*0.05, 0.36); x.quadraticCurveTo(s*0.02, -0.1, s*0.1, -0.44); x.quadraticCurveTo(s*0.4, -0.24, s*0.36, 0.16); x.quadraticCurveTo(s*0.3, 0.42, s*0.05, 0.36); x.closePath(); x.fill(); });
+      return;
+    }
+    if (id === "harpia") {
+      [[-0.32, -0.3], [0, -0.42], [0.32, -0.3], [0, 0.4]].forEach(function(p){ claw(0, 0.08, p[0], p[1], 0.115); claw(p[0], p[1], p[0]*1.22, p[1]*1.16, 0.05); });
+      el(0, 0.08, 0.12, 0.12); return;
+    }
+    if (id === "urso") {
+      x.beginPath(); x.moveTo(-0.36, 0.08); x.quadraticCurveTo(0, -0.14, 0.36, 0.08); x.quadraticCurveTo(0.38, 0.4, 0.12, 0.38); x.quadraticCurveTo(0, 0.33, -0.12, 0.38); x.quadraticCurveTo(-0.38, 0.4, -0.36, 0.08); x.closePath(); x.fill();
+      [[-0.36, -0.12], [-0.19, -0.22], [0, -0.26], [0.19, -0.22], [0.36, -0.12]].forEach(function(p){ el(p[0], p[1], 0.075, 0.09); claw(p[0]*1.04, p[1] - 0.14, p[0]*1.1, p[1] - 0.22, 0.04); });
+      return;
+    }
+    var dog = id === "lobo" || id === "guara", k = id === "guara" ? 0.82 : 1;
+    x.beginPath(); x.moveTo(0, dog ? -0.02 : -0.04); x.bezierCurveTo(0.16*k, -0.04, 0.3*k, 0.18, 0.27*k, 0.3); x.bezierCurveTo(0.22*k, 0.42, 0.1*k, 0.34, 0, 0.34); x.bezierCurveTo(-0.1*k, 0.34, -0.22*k, 0.42, -0.27*k, 0.3); x.bezierCurveTo(-0.3*k, 0.18, -0.16*k, -0.04, 0, dog ? -0.02 : -0.04); x.closePath(); x.fill();
+    [[-0.32, -0.02, -0.35], [-0.13, -0.24, -0.1], [0.13, -0.24, 0.1], [0.32, -0.02, 0.35]].forEach(function(p){ el(p[0]*k, p[1], dog ? 0.078 : 0.095, dog ? 0.125 : 0.115, p[2]); if (dog) claw(p[0]*k*1.06, p[1] - 0.16, p[0]*k*1.12, p[1] - 0.23, 0.04); });
+  }
   /* cores de cada atividade nas imagens: corrida verde-limão → laranja, caminhada ciano → verde-limão, pedal rosa → laranja */
   var SHARE_PAL = {run:[[166,242,13],[255,106,31]], walk:[[31,184,242],[166,242,13]], bike:[[255,46,148],[255,106,31]]};
   /* tinta do carimbo do Recibo: mais escura, para ler no papel claro */
   var SHARE_INK = {run:"#D9480B", walk:"#0A7FB0", bike:"#D3166F"};
-  var SHARE_STYLES = {neon:"Neon", poster:"Pôster", receipt:"Recibo", fera:"Fera"};
+  var SHARE_STYLES = {neon:"Neon", poster:"Pôster", receipt:"Recibo", fera:"Fera", rastro:"Rastro"};
   /* enfeites de época do cartão (share-<época>.svg): faixa do alto, frase, pendentes, dois desenhos e o chapéu, cada um num lugar fixo da folha */
   var SHARE_TH = {
     natal:{msg:"FELIZ NATAL E BOAS CORRIDAS!", cols:["#FFFFFF", "#DDF1FF"], k:"dot"},
@@ -3938,12 +3970,12 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
         x.lineWidth = 3; x.strokeStyle = "rgba(242,247,251,0.12)"; rr(tx + 44, tyy + 44, tw - 88, th - 88, (th - 88)/2); x.stroke();
         x.fillStyle = WHITE; x.textAlign = "center"; fit(actName.toUpperCase(), "italic 800", story ? 64 : 52, tw - 200, 28);
         x.fillText(actName.toUpperCase(), W/2, tyy + th/2 + (story ? 22 : 18));
-        x.fillStyle = MUTED; fit(hiddenMsg(), "500", story ? 28 : 24, IW, 18); x.fillText(hiddenMsg(), W/2, tyy + th + (story ? 90 : 70));
+        x.fillStyle = MUTED; fit(hiddenMsg(), "500", story ? 28 : 24, IW, 18); x.fillText(hiddenMsg(), W/2, tyy + th + (story ? 90 : theme ? 46 : 70));
       }
       /* a distância, enorme; a vírgula e os decimais na cor da atividade */
       var kmTxt = fmtKmCut(r.km), cut = kmTxt.lastIndexOf(","), p1 = cut > 0 ? kmTxt.slice(0, cut) : kmTxt, p2 = cut > 0 ? kmTxt.slice(cut) : "";
       x.textAlign = "left"; spaced(story ? -10 : -8);
-      var ns = fit(kmTxt, "800", L.numSize, IW + 10, 120);
+      var ns = fit(kmTxt, "800", theme ? (story ? 350 : 256) : L.numSize, IW + 10, 120);
       var w1 = x.measureText(p1).width, w2 = x.measureText(p2).width, ny = L.bar - Math.round(ns*0.2);
       x.fillStyle = WHITE; x.fillText(p1, M - ns*0.03, ny);
       x.fillStyle = actGrad(M + w1, 0, M + w1 + w2, 0); x.fillText(p2, M - ns*0.03 + w1, ny); spaced(0);
@@ -4164,8 +4196,8 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     /* ---------- Fera: o animal da atividade ---------- */
     function drawFera(){
       var F = feraFor(r), A = FERA.A[F.id], pace = feraPace(r);
-      var L = story ? {top:140, cy:790, S:330, tag:1336, name:1482, ns:124, why:1550, rule:1610, val:1700, lab:1746, url:1850}
-        : {top:92, cy:468, S:212, tag:838, name:958, ns:98, why:1018, rule:1066, val:1148, lab:1188, url:1290};
+      var L = story ? {top:140, cy:772, S:318, tag:1336, name:1482, ns:124, why:1550, rule:1610, val:1700, lab:1746, url:1850}
+        : {top:92, cy:462, S:204, tag:838, name:958, ns:98, why:1018, rule:1066, val:1148, lab:1188, url:1290};
       x.fillStyle = NAVY; x.fillRect(0, 0, W, H);
       var g = x.createRadialGradient(W/2, L.cy, 40, W/2, L.cy, story ? 760 : 560); g.addColorStop(0, A.glow + "70"); g.addColorStop(1, A.glow + "00");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -4194,26 +4226,97 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       x.fillText(when.toLocaleDateString("pt-BR", {day:"numeric", month:"long", year:"numeric"}) + "   ·   cromorun.com.br", W/2, L.url); spaced(0);
     }
 
-    if (style === "fera") drawFera(); else if (style === "poster") drawPoster(); else if (style === "receipt") drawReceipt(); else drawNeon();
+    /* ---------- Rastro: o percurso em pegadas da fera ---------- */
+    function drawRastro(){
+      var F = feraFor(r), A = FERA.A[F.id], C = FERA.ramp(A.R, 0.72), da = {onca:"DA ", harpia:"DA "}[F.id] || "DO ";
+      var L = story ? {top:140, box:[90, 230, 900, 940], cap:1236, name:1350, ns:96, why:1416, rule:1476, val:1576, lab:1622, url:1800, sz:62}
+        : {top:92, box:[90, 136, 900, 590], cap:772, name:868, ns:80, why:926, rule:974, val:1064, lab:1106, url:1270, sz:48};
+      x.fillStyle = NAVY; x.fillRect(0, 0, W, H);
+      var b = L.box, cy = b[1] + b[3]/2, g = x.createRadialGradient(W/2, cy, 40, W/2, cy, story ? 760 : 560); g.addColorStop(0, A.glow + "4D"); g.addColorStop(1, A.glow + "00");
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      thBack(function(px, py){ return py > b[1] - 40 && px > 70 && px < W - 70; });
+      x.fillStyle = brandGrad(0, W); x.fillRect(0, 0, W, 12); thStrip(story ? 0.9 : 0.5);
+      /* uma pegada pronta, com brilho; as outras são cópias */
+      function stamp(px){
+        var c2 = document.createElement("canvas"), n = Math.ceil(px*2); c2.width = c2.height = n; var y = c2.getContext("2d"), g2 = y.createRadialGradient(n/2, n/2, 1, n/2, n/2, n/2);
+        g2.addColorStop(0, A.glow + "73"); g2.addColorStop(1, A.glow + "00"); y.fillStyle = g2; y.fillRect(0, 0, n, n); y.translate(n/2, n/2); y.scale(px, px); feraPrint(y, F.id, C); return c2;
+      }
+      var marks = [], varied = false, sz = L.sz;
+      if (route.length > 1) {
+        var pts = project(b[0], b[1], b[2], b[3], 60), sp = [], ok = 0, i;
+        for (i = 1; i < route.length; i++) {
+          var dt = route[i].length > 3 && route[i-1].length > 3 ? route[i][3] - route[i-1][3] : 0, v = 0;
+          if (!route[i][2] && dt > 0) { v = haversine({lat:route[i-1][0], lon:route[i-1][1]}, {lat:route[i][0], lon:route[i][1]})/dt; if (isFinite(v) && v > 0) ok++; else v = 0; }
+          sp.push(v);
+        }
+        var good = sp.filter(function(v){ return v > 0; }).sort(function(p, q){ return p - q; }), lo = good[Math.floor(good.length*0.1)] || 0, hi = good[Math.min(good.length - 1, Math.floor(good.length*0.9))] || 0;
+        varied = good.length > 3 && ok >= sp.length*0.6 && lo > 0 && (hi - lo)/hi >= 0.05;
+        var fast = sp.map(function(v, i){ if (!varied) return 0.35; var s = 0, n = 0, k; for (k = i - 1; k <= i + 1; k++) if (sp[k] > 0) { s += sp[k]; n++; } return n ? Math.max(0, Math.min(1, (s/n - lo)/(hi - lo))) : 0.35; });
+        for (var wide = 1; wide < 9; wide *= 1.35) {
+          marks = []; var need = sz*0.5, side = 1;
+          for (i = 1; i < pts.length; i++) {
+            if (pts[i][2]) { need = sz*0.5; continue; } /* pausa: não liga os trechos */
+            var ax = pts[i-1][0], ay = pts[i-1][1], dx = pts[i][0] - ax, dy = pts[i][1] - ay, len = Math.sqrt(dx*dx + dy*dy), pos = 0;
+            if (!(len > 0)) continue;
+            /* direção olhando um pouco para a frente e para trás, para as pegadas não tremerem */
+            var pa = pts[i > 1 && !pts[i-1][2] ? i - 2 : i - 1], pb = pts[i + 1 < pts.length && !pts[i+1][2] ? i + 1 : i], an = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
+            while (len - pos >= need) {
+              pos += need; var mx = ax + dx*pos/len - Math.sin(an)*side*sz*0.3, my = ay + dy*pos/len + Math.cos(an)*side*sz*0.3;
+              /* voltas repetidas e ida e volta: não empilha pegadas */
+              var hit = marks.some(function(q){ return Math.pow(q[0] - mx, 2) + Math.pow(q[1] - my, 2) < Math.pow(sz*0.75, 2); });
+              if (!hit) marks.push([mx, my, an, side]);
+              side = -side; need = sz*(0.72 + 0.62*fast[i-1])*wide;
+            }
+            need -= len - pos;
+          }
+          if (marks.length <= 260) break;
+        }
+      }
+      if (marks.length >= 4) {
+        var im = stamp(sz);
+        marks.forEach(function(q, k){ x.save(); x.globalAlpha = 0.5 + 0.5*k/(marks.length - 1); x.translate(q[0], q[1]); x.rotate(q[2] + Math.PI/2); x.scale(q[3], 1); x.drawImage(im, -im.width/2, -im.height/2); x.restore(); });
+      } else {
+        varied = false; var bg = stamp(story ? 440 : 300); x.drawImage(bg, W/2 - bg.width/2, cy - (story ? 40 : 30) - bg.height/2);
+        x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = MUTED; var no = hadRoute && hide ? "Percurso escondido para proteger sua privacidade" : "Sem percurso gravado";
+        fit(no, "500", story ? 32 : 28, 860, 20); x.fillText(no, W/2, b[1] + b[3] - 30);
+      }
+      x.textBaseline = "alphabetic"; x.textAlign = "left"; x.font = "italic 800 " + (story ? 56 : 44) + "px " + FONT;
+      var wa = x.measureText("CROMO ").width, wb = x.measureText("RUN").width, sx = (W - wa - wb)/2;
+      x.fillStyle = WHITE; x.fillText("CROMO ", sx, L.top); x.fillStyle = "#A6F20D"; x.fillText("RUN", sx + wa, L.top);
+      x.textAlign = "center";
+      if (varied) { x.fillStyle = MUTED; x.font = "500 " + (story ? 30 : 26) + "px " + FONT; x.fillText("Pegadas mais longe, ritmo mais forte", W/2, L.cap); }
+      var nm = "RASTRO " + da + A.n; x.fillStyle = FERA.ramp(A.R, 0.68); fit(nm, "italic 900", L.ns, 940, 40); x.fillText(nm, W/2, L.name);
+      x.fillStyle = WHITE; fit(F.why, "600", story ? 40 : 34, 940, 22); x.fillText(F.why, W/2, L.why);
+      x.fillStyle = "rgba(242,247,251,0.16)"; x.fillRect(90, L.rule, W - 180, 2);
+      [[fmtKmCut(r.km), "KM"], [fmtTime(r.sec), "TEMPO"], [paceOrSpeed(r.km, r.sec, r.act), r.act === "bike" ? "KM/H" : "RITMO /KM"]].forEach(function(t, i){
+        var px = W/2 + (i - 1)*300; x.fillStyle = WHITE; fit(t[0], "800", story ? 68 : 58, 280, 28); x.fillText(t[0], px, L.val);
+        x.fillStyle = MUTED; x.font = "700 " + (story ? 25 : 22) + "px " + FONT; spaced(3); x.fillText(t[1], px, L.lab); spaced(0);
+      });
+      x.fillStyle = MUTED; x.font = "600 26px " + FONT; spaced(2);
+      x.fillText(when.toLocaleDateString("pt-BR", {day:"numeric", month:"long", year:"numeric"}) + "   ·   cromorun.com.br", W/2, L.url); spaced(0);
+    }
+
+    if (style === "fera") drawFera(); else if (style === "rastro") drawRastro(); else if (style === "poster") drawPoster(); else if (style === "receipt") drawReceipt(); else drawNeon();
     return c;
   }
-  window.__T={drawShare:drawShare,trips:trips,shareRoute:shareRoute,gpxFor:gpxFor,emblem:emblemImg};
   /* tela da Fera: desenha o percurso, ele vira o contorno do animal e a fera acorda */
-  var feraRaf = 0, feraTrip = null;
+  var feraRaf = 0, feraTrip = null, feraStill = null;
+  /* parada (depois de 30 s ou com movimento reduzido), redesenha se a tela girar */
+  window.addEventListener("resize", function(){ if (feraStill && feraTrip) feraStill(); });
   function feraEase(u){ return u < 0 ? 0 : u > 1 ? 1 : u*u*(3 - 2*u); }
   function feraClose(){ var d = $("feraBox"); try { if (d.close) d.close(); else { d.removeAttribute("open"); d.dispatchEvent(new Event("close")); } } catch(e) { d.removeAttribute("open"); } }
   function feraOpen(r){
     var d = $("feraBox"), cv = $("feraCv"); if (!d || !cv || !cv.getContext) return;
     var x = cv.getContext("2d"); if (!x) return;
-    cancelAnimationFrame(feraRaf); feraTrip = r;
+    cancelAnimationFrame(feraRaf); feraStill = null; feraTrip = r;
     try { if (!d.hasAttribute("open")) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); } } catch(e) { d.setAttribute("open", ""); }
     try { $("feraShare").focus({preventScroll:true}); } catch(e) {}
-    var F = feraFor(r), A = FERA.A[F.id], pace = feraPace(r), N = 360, W, H, K, CY, S = 205, i, rm = false;
+    var F = feraFor(r), A = FERA.A[F.id], pace = feraPace(r), N = 360, W, H, K, CY, S = 205, i, rm = false, bgOn = null;
     try { rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) {}
     cv.setAttribute("aria-label", "Você acordou a fera: " + A.n + ". " + F.why);
     function size(){
-      var w = d.clientWidth || window.innerWidth, h = d.clientHeight || window.innerHeight, q = Math.min(2, window.devicePixelRatio || 1);
-      W = Math.max(720, 1330*w/h); H = W*h/w; K = w/W; CY = Math.max(470, (H - 200)*0.42 - 40);
+      var w = d.clientWidth || window.innerWidth, h = d.clientHeight || window.innerHeight, q = Math.min(1.5, window.devicePixelRatio || 1);
+      bgOn = null; W = Math.max(720, 1330*w/h); H = W*h/w; K = w/W; CY = Math.max(470, (H - 200)*0.42 - 40);
       cv.width = Math.round(w*q); cv.height = Math.round(h*q); x.setTransform(K*q, 0, 0, K*q, 0, 0);
     }
     size();
@@ -4232,7 +4335,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
         }
       }
     }
-    if (!path) { path = []; for (i = 0; i < N; i++) path.push([Math.cos(i/N*Math.PI*2 + Math.PI/2)*190, Math.sin(i/N*Math.PI*2 + Math.PI/2)*190]); }
+    if (!path) { rt = null; path = []; for (i = 0; i < N; i++) path.push([Math.cos(i/N*Math.PI*2 + Math.PI/2)*190, Math.sin(i/N*Math.PI*2 + Math.PI/2)*190]); }
     var FF = "'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif", t0 = performance.now(), roar = false, lastW = d.clientWidth, lastH = d.clientHeight;
     function txt(s, y, font, c, al, maxW){
       x.globalAlpha = al; x.fillStyle = c; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.font = font.replace("%", "") ; var m = /(\d+)px/.exec(font), z = +m[1];
@@ -4240,9 +4343,10 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       x.fillText(s, W/2, y); x.globalAlpha = 1;
     }
     function draw(t){
-      var wake = feraEase((t - 1.85)/0.45), g, k, m = feraEase((t - 1.2)/0.75);
-      x.globalAlpha = 1; x.fillStyle = "#0B1C2B"; x.fillRect(0, 0, W, H + 2);
-      g = x.createRadialGradient(W/2, CY, 30, W/2, CY, 480); g.addColorStop(0, A.glow + (wake > 0.5 ? "66" : "30")); g.addColorStop(1, A.glow + "00"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      var wake = feraEase((t - 1.85)/0.45), k, m = feraEase((t - 1.2)/0.75);
+      x.globalAlpha = 1; x.clearRect(0, 0, W, H + 2);
+      /* o brilho do fundo fica no CSS: pintar um degradê de tela cheia a cada quadro pesava no celular */
+      if ((wake > 0.5) !== bgOn) { bgOn = wake > 0.5; cv.style.background = "radial-gradient(circle " + (480*K).toFixed(1) + "px at 50% " + (CY*K).toFixed(1) + "px, " + A.glow + (bgOn ? "66" : "30") + ", " + A.glow + "00), #0B1C2B"; }
       var R = FERA.rnd(77), lim = CY + 350;
       for (k = 0; k < 40; k++) { var px = R()*W, sp = 30 + R()*70, py = lim - ((R()*lim + t*sp) % lim), z = 1 + R()*3; x.fillStyle = FERA.ramp(A.R, 0.5 + R()*0.5, 0.18 + 0.5*wake*R()); x.beginPath(); x.arc(px, py, z, 0, 7); x.fill(); }
       x.save(); x.translate(W/2, CY);
@@ -4271,15 +4375,15 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       if (feraTrip !== r || !d.hasAttribute("open")) return;
       var t = rm ? 3.2 : (performance.now() - t0)/1000;
       if (d.clientWidth !== lastW || d.clientHeight !== lastH) { lastW = d.clientWidth; lastH = d.clientHeight; size(); }
-      if (!roar && t >= 2.3) { roar = true; sfx("fera"); buzzPattern([40, 40, 160]); }
+      if (!roar && t >= 2.3) { roar = true; setTimeout(function(){ if (feraTrip === r) { sfx("fera"); buzzPattern([40, 40, 160]); } }, rm ? 1400 : 0); }
       draw(t);
-      if (t < 30 && !rm) feraRaf = requestAnimationFrame(tick); /* depois de meio minuto fica parada, para não gastar bateria */
+      if (t < 30 && !rm) feraRaf = requestAnimationFrame(tick); else feraStill = tick; /* depois de meio minuto fica parada, para não gastar bateria */
     }
     tick();
   }
   /* prévia antes de compartilhar: escolhe Story ou Post e se esconde o começo e o fim */
   var shareState = {r:null, fmt:"story", file:null, url:null, blob:null};
-  /* estilo da imagem (Neon, Pôster, Recibo ou Fera), lembrado nos ajustes */
+  /* estilo da imagem (Neon, Pôster, Recibo, Fera ou Rastro), lembrado nos ajustes */
   function shareStyle(){ return Object.prototype.hasOwnProperty.call(SHARE_STYLES, settings.shareStyle) ? settings.shareStyle : "neon"; }
   function syncShareStyle(){
     var cur = shareStyle();
@@ -5709,6 +5813,23 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     });
     return '<defs><linearGradient id="rbA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FB8F2"/><stop offset="1" stop-color="#1FB8F2" stop-opacity=".35"/></linearGradient><linearGradient id="rbB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6F20D"/><stop offset="1" stop-color="#FF6A1F"/></linearGradient></defs>' + out;
   }
+  /* Fera do ano: conta as feras aos poucos, para não travar a tela, e entrega em st.fera */
+  var FERA_NOME = {leao:"Leão", urso:"Urso", lobo:"Lobo", onca:"Onça", guara:"Lobo-guará", harpia:"Harpia", touro:"Touro"};
+  function feraYear(state){
+    var list = trips.filter(function(r){ return new Date(r.ts).getFullYear() === state.y; }).sort(function(a, b){ return a.ts - b.ts; }), i = 0, cnt = {}, last = {};
+    if (list.length < 3) return;
+    function step(){
+      if (retroState !== state) return;
+      var t = performance.now();
+      while (i < list.length && performance.now() - t < 8) { var id = feraFor(list[i]).id; cnt[id] = (cnt[id] || 0) + 1; last[id] = i; i++; }
+      if (i < list.length) { setTimeout(step, 0); return; }
+      /* empate: vale a que apareceu por último */
+      var ids = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a] || last[b] - last[a]; });
+      state.fera = {ids:ids, cnt:cnt, n:list.length};
+      if (state.feraFill) state.feraFill();
+    }
+    setTimeout(step, 400);
+  }
   function retroSlides(st){
     var S = [], y = st.y;
     function slide(glow, build){ S.push({g:glow, b:build}); }
@@ -5779,6 +5900,22 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       });
       el.appendChild(l);
     });
+    if (st.n >= 3) slide(["rgba(166,242,13,.36)", "rgba(155,123,255,.38)"], function(el){
+      var s = retroState;
+      el.appendChild(mkEl("span", "rk", "A fera do seu ano"));
+      var wait = mkEl("p", "rsub", "Chamando as feras…"); el.appendChild(wait);
+      function fill(){
+        if (!s || !s.fera || !wait.isConnected) return;
+        var f = s.fera, id = f.ids[0], px = Math.max(150, Math.min(230, Math.round(window.innerHeight*0.28))), q = Math.min(2, window.devicePixelRatio || 1), cv = mkEl("canvas", "rfera"), x = cv.getContext("2d");
+        cv.width = cv.height = Math.round(px*q); cv.style.width = cv.style.height = px + "px"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", FERA_NOME[id] + ", a fera do seu ano");
+        if (x) { x.scale(q, q); x.translate(px/2, px*(id === "guara" || id === "lobo" ? 0.58 : 0.52)); FERA.animal(x, id, px*0.3, 0.1, {pace:[0.7, 0.5, 0.9, 0.6, 0.8]}); }
+        el.replaceChild(cv, wait);
+        el.appendChild(mkEl("p", "rmid", FERA_NOME[id]));
+        el.appendChild(mkEl("p", "rsub", "Apareceu em " + f.cnt[id] + " das suas " + f.n + " atividades."));
+        el.appendChild(mkEl("p", "rsub", f.ids.length > 1 ? "Também passaram por aqui: " + f.ids.slice(1).map(function(k){ return FERA_NOME[k] + " " + f.cnt[k]; }).join(" · ") : y === new Date().getFullYear() ? "Nenhuma outra fera apareceu este ano." : "Nenhuma outra fera apareceu em " + y + "."));
+      }
+      if (s) { s.feraFill = fill; setTimeout(fill, 0); }
+    });
     slide(["rgba(255,200,61,.35)", "rgba(255,46,148,.3)"], function(el){
       el.appendChild(mkEl("span", "rk", "Medalhas do ano"));
       if (st.medals.length) {
@@ -5825,6 +5962,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     var st = yearStats(y);
     retroState = {y:y, st:st, i:0, slides:null, opener:opener || null, blob:null, url:null, el:null};
     retroState.slides = retroSlides(st);
+    feraYear(retroState);
     var ov = mkEl("div", "retro"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Retrospectiva " + y);
     var bars = mkEl("div", "rbars"); retroState.slides.forEach(function(){ bars.appendChild(mkEl("i")); });
     var top = mkEl("div", "rtop"); top.appendChild(mkEl("span", "rbrand", "Cromo Run · " + y));
@@ -6114,6 +6252,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) {}
     if (box) { box.classList.remove("recglow"); void box.offsetWidth; box.classList.add("recglow"); setTimeout(function(){ box.classList.remove("recglow"); }, 2400); }
     if (reduce || document.hidden) return;
+    var fb = $("feraBox"); if (fb && fb.hasAttribute("open")) { fb.addEventListener("close", function(){ confetti(); }, {once:true}); return; }
     var cv = document.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d");
     if (!ctx) return;
     var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
