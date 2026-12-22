@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-a0JZdpxwh3e41tIK3jAXALJTaU57HSD0jwhc4zQwVqo=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-ieGmfAhMTlNIOZpUg+bH5ZED3BXszwUDzggXbMaXd0g=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-e8miYm3UWe2xjiWgscpFB7K/xEUqg7irYp4rHaBAvik=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-ieGmfAhMTlNIOZpUg+bH5ZED3BXszwUDzggXbMaXd0g=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -5730,6 +5730,22 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   try { if (localStorage.getItem("cromorun.onb.v1") !== "1") $("obBox").hidden = false; } catch(e) { $("obBox").hidden = false; }
   function obDone(){ try { localStorage.setItem("cromorun.onb.v1", "1"); } catch(e) {} $("obBox").hidden = true; }
   document.querySelectorAll("#tabbar button").forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-go")); }); });
+  /* ao voltar da política de privacidade, cai no Perfil, onde a pessoa estava */
+  (function(){
+    var K = "cr.volta", a = document.querySelector('a.plink[href="privacy.html"]'), v = null;
+    function take(){ var t = null; try { t = sessionStorage.getItem(K); sessionStorage.removeItem(K); } catch(e) {} return t; }
+    if (a) a.addEventListener("click", function(){ try { sessionStorage.setItem(K, "perfil"); } catch(e) {} });
+    window.addEventListener("pageshow", function(e){ if (e.persisted) take(); });
+    v = take();
+    if (v === "perfil" && run.state === "idle") { showTab("perfil"); setTimeout(function(){ try { a.scrollIntoView({block:"center"}); } catch(e) {} }, 60); }
+  })();
+  /* botão de voltar do celular no APK: fecha o que estiver aberto por cima. Devolve true se fechou algo; se não, o app minimiza */
+  window.__crBack = function(){
+    var d = document.querySelectorAll("dialog[open]"), l = d[d.length - 1];
+    if (l) { if (l.close) l.close(); else l.removeAttribute("open"); return true; }
+    if (retroState) { closeRetro(); return true; }
+    return false;
+  };
   document.querySelectorAll("#shareBox [data-fmt]").forEach(function(btn){
     btn.addEventListener("click", function(){
       shareState.fmt = btn.getAttribute("data-fmt");
