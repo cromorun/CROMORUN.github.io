@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-leFFqn2nn89aHBoTbagcFEuhbeIwUBAd3FRsG3rn2WI=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-JuGA9UwDNNqT3QCFgv9pzjOnPRLcgePOGWNOkX5yGN4=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-sqRrlrFvfvqWObjqZ+X2rrrBI/tWutxm/WAfxQ8qRqA=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-rNNnAwZeJaLHAU1ghzsmNHHoyBl5AJIjW09UBRmu70Q=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1006,6 +1006,20 @@ body.season-carnaval #km::before{content:"";display:inline-block;width:.42em;hei
 body.season-pascoa #km::before{content:"";display:inline-block;width:.5em;height:.46em;margin-right:-.5em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20' width='23' height='21'%3E%3Cg transform='rotate(-24 7 19)'%3E%3Cpath d='M7 19.5C4.4 15 4.2 6 6.4 1.6 8.8 6 9.6 15 7.6 19.5z' fill='%23F7F4EE' stroke='%238796A3' stroke-width='.7'/%3E%3Cpath d='M6.8 16c-1-3.6-1-8 .1-11.2 1 3.2 1 7.6.3 11.2z' fill='%23FFB3C7'/%3E%3C/g%3E%3Cg transform='rotate(-6 13 19)'%3E%3Cpath d='M13 19.5c-2.6-4.4-2.6-12.6-.3-16.6 2.4 4 2.8 12 .9 16.6z' fill='%23F7F4EE' stroke='%238796A3' stroke-width='.7'/%3E%3Cpath d='M12.8 16.2c-1-3.4-1-7.4.1-10.2 1 2.8 1 6.8.3 10.2z' fill='%23FFB3C7'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.02em,-.38em) rotate(-8deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
 body.season-junina #km::before{content:"";display:inline-block;width:.66em;height:.38em;margin-right:-.66em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14' width='20' height='12'%3E%3Cellipse cx='12' cy='10.6' rx='11' ry='2.8' fill='%23E2B862' stroke='%239A6A24' stroke-width='.8'/%3E%3Cpath d='M6.2 10.2C6.4 4.4 8.6 2 12 2s5.6 2.4 5.8 8.2z' fill='%23EDCB7A' stroke='%239A6A24' stroke-width='.8'/%3E%3Cpath d='M6.4 8.4c3.6 1 7.6 1 11.2 0l.2 1.8c-3.8 1-7.8 1-11.6 0z' fill='%23E0283C'/%3E%3Crect x='13.2' y='3.8' width='2.8' height='2.6' rx='.4' fill='%231FB8F2' transform='rotate(14 14.6 5.1)'/%3E%3Cpath d='M2.4 11.6l1.4-1M20.2 11.8l1.4-1.2M9 12.8l.6-1.2M15 12.8l-.4-1.2' stroke='%239A6A24' stroke-width='.6'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(-.04em,-.24em) rotate(-10deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
 
+/* Modo bolso: tela preta e travada; o app segue aberto, então o GPS continua */
+#pkBtn{align-self:stretch;flex:none;min-height:52px}
+body:not(.active) #pkBtn,body.tm #pkBtn,body.counting #pkBtn{display:none}
+#pocket{position:fixed;inset:0;z-index:300;background:#000;color:#8a97a3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(64px + env(safe-area-inset-top,0px)) 24px calc(56px + env(safe-area-inset-bottom,0px));text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pocket p{margin:0;font-size:17px;max-width:19em}
+#pocket b{display:block;font-size:22px;color:#dfe7ee;margin-bottom:8px}
+#pocket button{position:relative;overflow:hidden;width:100%;max-width:340px;min-height:84px;border-radius:20px;border:2px solid #4d5b67;background:#000;color:#dfe7ee;font:700 19px var(--body);touch-action:none}
+#pocket button i{position:absolute;inset:0;background:#2b5d00;transform:scaleX(0);transform-origin:0 50%}
+#pocket button span{position:relative}
+#pocket.holding button i{transform:scaleX(1);transition:transform 1.5s linear!important}
+#pocket.dark>*{visibility:hidden}
+body.pocket{overflow:hidden}
+body.pocket .wrap,body.pocket .tabbar{visibility:hidden}
+body.counting #km::before{display:none!important}
 /* Esteira: distância pela velocidade marcada na esteira, sem GPS */
 #livePanel .seg button[data-tm]{--g1:var(--cool);--g2:var(--pink);grid-column:1/-1}
 body.tm{--act-a:var(--cool);--act-b:var(--pink)}
@@ -1154,6 +1168,20 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   </section>
 
   <aside class="heat" id="heatBox" hidden data-tab="run" aria-label="Dica de horário"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><p id="heatText">Horário quente: se puder, corra antes das 10h ou depois das 17h. Leve água.</p><button type="button" class="heatx" id="heatOk" aria-label="Dispensar a dica de horário quente por hoje">Ok</button></aside>
+  <section class="banner" id="obBox" hidden data-tab="run" aria-label="Boas-vindas">
+    <h2>Boas-vindas ao Cromo Run</h2>
+    <p>O que você quer fazer?</p>
+    <div class="goalpick">
+      <button type="button" class="btn primary zero" id="obZero">Começar do zero (plano de 9 semanas)</button>
+      <button type="button" class="btn" id="obRun">Correr</button>
+      <button type="button" class="btn" id="obWalk">Caminhar</button>
+      <button type="button" class="btn" id="obBike">Pedalar</button>
+      <button type="button" class="btn" id="obTm">Esteira</button>
+    </div>
+    <p class="msg">Seus dados ficam só neste celular. Deixe o app aberto e a tela ligada durante a atividade.</p>
+    <details><summary>Aviso de saúde</summary><p class="msg">O Cromo Run não substitui orientação médica. Se você tem alguma condição de saúde ou está sem se exercitar há muito tempo, converse com um profissional antes de começar. Pare e procure atendimento se sentir dor no peito, tontura ou falta de ar fora do normal.</p></details>
+    <div class="row"><button type="button" class="btn" id="obOk">Decidir depois</button></div>
+  </section>
   <section class="panel" id="livePanel" aria-label="Atividade atual" data-tab="run">
     <h2 class="sr">Atividade atual</h2>
     <div class="seg" role="group" aria-label="Atividade">
@@ -1165,7 +1193,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     <p class="actlbl" id="actLbl"></p>
     <div class="readout">
       <div class="km" id="km">0,00</div>
-      <div class="unit">quilômetros</div>
+      <div class="unit" id="kmUnit">quilômetros</div>
     </div>
     <div class="stats">
       <div class="stat"><b id="time">00:00</b><small>Tempo</small></div>
@@ -1195,6 +1223,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     </div>
     <div class="weekdots" id="weekDots" role="img" aria-label="Sua semana dia a dia"></div>
     <ol class="splits" id="splits" aria-label="Parciais por quilômetro" hidden></ol>
+    <button type="button" class="btn" id="pkBtn">Modo bolso: escurecer e travar a tela</button>
     <div class="controls" id="controls"></div>
     <p class="msg" id="msg" role="status" aria-live="polite">Toque em Iniciar. Quando o celular pedir a localização, toque em Permitir. Ela serve só para medir sua atividade e fica no seu celular.</p>
     <label class="check"><input type="checkbox" id="voice"> Avisos por voz (km, ritmo e intervalos)</label>
@@ -1217,19 +1246,6 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
         <label>Seu peso (kg), para estimar calorias<input id="wIn" inputmode="decimal" placeholder="70" autocomplete="off"></label>
       </div>
     </details>
-  </section>
-  <section class="banner" id="obBox" hidden data-tab="run" aria-label="Boas-vindas">
-    <h2>Boas-vindas ao Cromo Run</h2>
-    <p>O que você quer fazer?</p>
-    <div class="goalpick">
-      <button type="button" class="btn primary zero" id="obZero">Começar do zero (plano de 9 semanas)</button>
-      <button type="button" class="btn" id="obRun">Correr</button>
-      <button type="button" class="btn" id="obWalk">Caminhar</button>
-      <button type="button" class="btn" id="obBike" style="grid-column:1/-1">Pedalar</button>
-    </div>
-    <p class="msg">Seus dados ficam só neste celular. Deixe o app aberto e a tela ligada durante a atividade.</p>
-    <details><summary>Aviso de saúde</summary><p class="msg">O Cromo Run não substitui orientação médica. Se você tem alguma condição de saúde ou está sem se exercitar há muito tempo, converse com um profissional antes de começar. Pare e procure atendimento se sentir dor no peito, tontura ou falta de ar fora do normal.</p></details>
-    <div class="row"><button type="button" class="btn" id="obOk">Decidir depois</button></div>
   </section>
 
   <section class="panel" aria-label="Música" data-tab="run">
@@ -1405,6 +1421,10 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
 
   <footer class="msg" data-tab="perfil">Seus dados ficam só neste aparelho. Faça um backup de vez em quando para não perder nada. O Cromo Run não substitui orientação médica, e as calorias são estimativas. <a href="privacy.html" class="plink">Política de privacidade</a></footer>
 </main>
+<div id="pocket" role="dialog" aria-modal="true" aria-label="Modo bolso" hidden>
+  <p id="pkText" role="status"></p>
+  <button type="button" id="pkOpen"><i></i><span>Segure para abrir</span></button>
+</div>
 <nav class="tabbar" id="tabbar" aria-label="Seções do app">
   <button type="button" data-go="run" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Correr</button>
   <button type="button" data-go="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Histórico</button>
@@ -1918,6 +1938,27 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     splits:[], splitMark:0, cd:0, cdTimer:null, refM:0, refT:0, phaseKey:"", samples:[], paceSpokenAt:-100,
     lastE:0, lastCb:0, rejects:0, cand:[], goodAt:[], hiddenAt:0, hiddenSec:0, brk:false, draftAt:0, wallSeg:0, ivE:0, splitsShown:-1};
   var lastTripId = null, finishArmed = 0, finishTimer = null;
+  /* ---------- modo bolso ---------- */
+  var pkOn = false, pkDark = null, pkHold = null, pkCheck = null;
+  function pkShow(){ $("pocket").classList.remove("dark"); clearTimeout(pkDark); pkDark = setTimeout(function(){ if (pkOn) $("pocket").classList.add("dark"); }, 6000); }
+  function pkText(ok){ $("pkText").innerHTML = ok ? "<b>Pode guardar no bolso</b>A tela vai ficar preta e o GPS continua contando. Não aperte o botão de desligar a tela." : "<b>Atenção</b>Seu celular não deixou manter a tela acesa, e o GPS pode parar. Desligue a economia de bateria ou aumente o tempo de tela nas configurações."; }
+  function pkOpen(){
+    if (pkOn || !isActive()) return;
+    pkOn = true; requestWake(); pkText(true);
+    $("pocket").hidden = false; document.body.classList.add("pocket"); pkShow();
+    /* tela cheia: evita que o tecido puxe a barra do sistema (quando o navegador deixa) */
+    try { var f = document.documentElement.requestFullscreen; if (f) f.call(document.documentElement, {navigationUI:"hide"}).catch(function(){}); } catch(e) {}
+    try { $("pkOpen").focus({preventScroll:true}); } catch(e) {}
+    clearTimeout(pkCheck); pkCheck = setTimeout(function(){ if (pkOn && run.state !== "paused" && !run.wake) { pkText(false); pkShow(); if (settings.voice) speak("Atenção. A tela pode apagar e parar o GPS."); } }, 1500);
+  }
+  function pkClose(){
+    if (!pkOn) return;
+    pkOn = false; clearTimeout(pkDark); clearTimeout(pkHold); clearTimeout(pkCheck);
+    $("pocket").hidden = true; $("pocket").classList.remove("holding", "dark"); document.body.classList.remove("pocket");
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(function(){}); } catch(e) {}
+    renderLive(); scheduleRoute(); renderSplits();
+    try { $("pkBtn").focus({preventScroll:true}); } catch(e) {}
+  }
   /* ---------- esteira: km = velocidade x tempo. tmSp guarda as trocas de velocidade: [segundo, km/h] ---------- */
   var tm = false, tmV = 6, tmSp = [], tmD = 4, tmPz = false, TMKEY = "cromorun.esteira.v1", TM_MIN = 0.5, TM_MAX = 25;
   try { var tms = JSON.parse(localStorage.getItem(TMKEY)) || {}; if (tms.v >= TM_MIN && tms.v <= TM_MAX) tmV = tms.v; if (tms.d >= -3 && tms.d <= 12) tmD = Math.round(tms.d); tm = !!tms.on; } catch(e) {}
@@ -2025,6 +2066,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   var rafFn = window.requestAnimationFrame ? function(f){ return window.requestAnimationFrame(f); } : function(f){ return setTimeout(f, 16); };
   var routePending = false;
   function scheduleRoute(){
+    if (pkOn) return;
     if (routePending) return;
     routePending = true;
     rafFn(function(){ routePending = false; if (!document.hidden) drawRoute(); });
@@ -2041,7 +2083,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     if (run.state === "paused") return "Em pausa. Toque em Retomar para continuar de onde parou.";
     if (tm) return "Pode deixar o celular no painel da esteira.";
     if (run.state === "auto") return "Pausa automática. Volte a se mover para continuar.";
-    return "Deixe o app aberto e a tela ligada.";
+    return "Não aperte o botão de desligar a tela, senão o GPS para. Vai guardar o celular? Use o Modo bolso.";
   }
 
   /* rascunho: guarda a atividade em andamento para não perder se o Android fechar o app */
@@ -2726,6 +2768,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
       try { Array.prototype.forEach.call(c.children, function(ch){ if (ch.getAttribute("data-role") === role) ch.focus(); }); } catch(e) {}
     }
     var al = $("actLbl"); if (al) al.textContent = tm ? "Esteira" : ACT[act] || ""; heatUpd(); tmRender();
+    if (st === "idle" || st === "count") pkClose();
     if (st !== "idle") showTab("run");
     var locked = st !== "idle";
     document.querySelectorAll("#livePanel .seg button").forEach(function(b){ b.disabled = locked; });
@@ -2734,9 +2777,11 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     applySun();
   }
   function renderLive(){
-    if (document.hidden) return;
+    if (document.hidden || pkOn) return;
     var sec = elapsed(), km = run.meters/1000;
     $("km").textContent = run.state === "count" ? String(run.cd) : fmtKm(km, 2);
+    $("kmUnit").textContent = run.state === "count" ? "começa em " + run.cd + (run.cd === 1 ? " segundo" : " segundos") : "quilômetros";
+    document.body.classList.toggle("counting", run.state === "count");
     $("time").textContent = fmtTime(sec);
     $("pace").textContent = paceOrSpeed(km, sec, act);
     $("paceLabel").textContent = act === "bike" ? "Velocidade (km/h)" : "Ritmo (/km)";
@@ -2879,7 +2924,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   function records(){
     var rec = {dist:null, km1:null, k5:null, k10:null, time:null, bike:null, hasRun:false};
     trips.forEach(function(r){
-      if (!plausible(r)) return; /* velocidade impossível: não vira recorde */
+      if (!plausible(r) || !counts(r)) return; /* velocidade impossível: não vira recorde */
       if (!rec.time || r.sec > rec.time.sec) rec.time = r;
       if (r.act === "run") rec.hasRun = true;
       if (r.act === "bike" && r.km >= 1 && r.sec > 0) { var sp = r.km/(r.sec/3600); if (!rec.bike || sp > rec.bike.v) rec.bike = {v:sp, r:r}; }
@@ -2894,6 +2939,8 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     });
     return rec;
   }
+  /* toque sem querer não vira recorde nem conquista: pelo menos 3 minutos e 200 m */
+  function counts(r){ return r.sec >= 180 && r.km >= 0.2; }
   function plausible(r){ return r.sec > 0 && r.km / (r.sec/3600) <= (r.act === "bike" ? 80 : 30); }
   /* parciais gravadas como pedal (sa = tipo na gravação) não valem para recordes de corrida; nem km abaixo de 2 min */
   function footSplits(r){ return r.sa !== "bike" && Math.min.apply(null, r.splits) >= 120; }
@@ -2901,7 +2948,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   function shortDate(ts){ return DF_SHORT.format(ts); }
   function renderRecords(){
     var rec = records(), box = $("recs"); box.textContent = "";
-    if (!rec.dist) { var em = document.createElement("p"); em.className = "empty"; em.textContent = "Seus recordes aparecem aqui depois da sua primeira atividade."; box.appendChild(em); return; }
+    if (!rec.dist) { var em = document.createElement("p"); em.className = "empty"; em.textContent = "Seus recordes aparecem aqui depois de uma atividade de 3 minutos ou mais."; box.appendChild(em); return; }
     function tile(label, value, sub){
       var d = document.createElement("div"); d.className = "rec";
       var a = document.createElement("span"); a.textContent = label;
@@ -2950,11 +2997,11 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     });
     Object.keys(months).forEach(function(k){ if (months[k] > maxMonth) maxMonth = months[k]; });
     Object.keys(weeks).forEach(function(k){ if (weeks[k] >= settings.goalWeek) weekHit = true; });
-    var st = streaks(), maxSec = 0, anyWalk = false, wkCount = {}, wk3 = false;
-    trips.forEach(function(r){ if (r.sec > maxSec) maxSec = r.sec; if (r.act === "walk") anyWalk = true; var k = ymd(mondayOf(new Date(r.ts))); wkCount[k] = (wkCount[k] || 0) + 1; if (wkCount[k] >= 3) wk3 = true; });
+    var st = streaks(), maxSec = 0, anyWalk = false, anyReal = false, wkCount = {}, wk3 = false;
+    trips.forEach(function(r){ if (r.sec > maxSec) maxSec = r.sec; if (!counts(r)) return; anyReal = true; if (r.act === "walk") anyWalk = true; var k = ymd(mondayOf(new Date(r.ts))); wkCount[k] = (wkCount[k] || 0) + 1; if (wkCount[k] >= 3) wk3 = true; });
     return [
-      {id:"first", name:"Primeira atividade", desc:"Salve uma atividade", done:trips.length > 0},
-      {id:"walk1", name:"Primeira caminhada", desc:"Salve uma caminhada", done:anyWalk},
+      {id:"first", name:"Primeira atividade", desc:"Uma atividade de 3 minutos ou mais", done:anyReal},
+      {id:"walk1", name:"Primeira caminhada", desc:"Uma caminhada de 3 minutos ou mais", done:anyWalk},
       {id:"m10", name:"10 minutos seguidos", desc:"Uma atividade de 10 minutos ou mais", done:maxSec >= 600},
       {id:"w3", name:"Semana completa", desc:"3 atividades na mesma semana", done:wk3},
       {id:"k5", name:"Primeiros 5 km", desc:"Uma atividade de 5 km ou mais", done:maxKm >= 5},
@@ -3726,8 +3773,8 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   })();
   /* recorde na época: compara só com as atividades anteriores do mesmo tipo, para a fera não mudar depois */
   function feraRec(r){
-    var all = trips, prev = all.filter(function(x){ return x !== r && x.act === r.act && (x.ts < r.ts || (x.ts === r.ts && x.id < r.id)) && plausible(x); }), a, b;
-    if (!prev.length) return "first";
+    var all = trips, prev = all.filter(function(x){ return x !== r && x.act === r.act && (x.ts < r.ts || (x.ts === r.ts && x.id < r.id)) && plausible(x) && counts(x); }), a, b;
+    if (!prev.length) return counts(r) ? "first" : "";
     if (r.km < 1 || !plausible(r)) return "";
     try { trips = prev; a = records(); trips = prev.concat([r]); b = records(); } finally { trips = all; }
     if (a.k10 && b.k10 && b.k10.r === r) return "Recorde nos 10 km";
@@ -5371,6 +5418,17 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
     b.addEventListener("click", function(){ if (held) { held = false; return; } tmSet(tmV + x[1]); });
   });
+  $("pkBtn").addEventListener("click", pkOpen);
+  (function(){
+    var p = $("pocket"), b = $("pkOpen");
+    function stop(){ clearTimeout(pkHold); pkHold = null; p.classList.remove("holding"); }
+    /* com a tela preta, o primeiro toque só mostra o botão; depois é preciso segurar 1,5 s nele */
+    p.addEventListener("pointerdown", function(e){ if (p.classList.contains("dark")) { pkShow(); e.preventDefault(); return; } pkShow(); if (b.contains(e.target)) { stop(); p.classList.add("holding"); pkHold = setTimeout(function(){ stop(); buzzPattern([60]); pkClose(); }, 1500); } });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function(n){ b.addEventListener(n, stop); p.addEventListener(n, stop); });
+    p.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    p.addEventListener("touchmove", function(e){ e.preventDefault(); }, {passive:false});
+    b.addEventListener("click", function(e){ if (e.detail === 0) pkClose(); }); /* teclado e leitor de tela */
+  })();
   $("tmBack").addEventListener("click", function(){ tmShift(-1); });
   $("tmFwd").addEventListener("click", function(){ tmShift(1); });
   $("tmFixNo").addEventListener("click", function(){ tmAskClose(); renderControls(); });
@@ -5405,7 +5463,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       var gap = (Date.now() - run.hiddenAt) / 1000; /* relógio de parede: o monotônico para no sono profundo */
         if (gap > 5 && !tm) {
         run.hiddenSec += gap;
-        setMsg("A tela ficou apagada por " + (gap > 90 ? "cerca de " + Math.round(gap / 60) + " min" : Math.round(gap) + " s") + ". O GPS pode ter parado nesse trecho. Mantenha o app aberto e a tela ligada.", true);
+        setMsg("A tela ficou apagada por " + (gap > 90 ? "cerca de " + Math.round(gap / 60) + " min" : Math.round(gap) + " s") + ". O GPS pode ter parado nesse trecho. Para guardar o celular, use o Modo bolso em vez de desligar a tela.", true);
       }
     }
     run.hiddenAt = 0;
@@ -5605,6 +5663,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   $("obRun").addEventListener("click", function(){ setAct("run"); obDone(); });
   $("obWalk").addEventListener("click", function(){ setAct("walk"); obDone(); });
   $("obBike").addEventListener("click", function(){ setAct("bike"); obDone(); });
+  $("obTm").addEventListener("click", function(){ tmOn(true); obDone(); });
   $("obZero").addEventListener("click", function(){ settings.plan = {on:true, week:1, session:1}; settings.voice = true; saveSettings(); syncInputs(); setAct("run"); renderPlan(); obDone(); setMsg("Plano ativo. Liguei o aviso por voz para dizer quando correr e quando caminhar. Toque em Iniciar para o primeiro treino.", false); });
   $("locOk").addEventListener("click", function(){ try { localStorage.setItem("cromorun.loc.v1", "1"); } catch(e) {} $("locBox").hidden = true; start(); try { var mb = document.querySelector('#controls [data-role="main"]'); if (mb) mb.focus(); } catch(e) {} });
   $("locNo").addEventListener("click", function(){ $("locBox").hidden = true; setMsg("Sem a localização o app não consegue medir a distância nem desenhar o percurso. Quando quiser, toque em Iniciar de novo. Se preferir, registre a atividade em Histórico > \"Adicionar atividade manualmente\".", false); });
