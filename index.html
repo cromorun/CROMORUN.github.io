@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-rVkJ72Sqxrm3ZMfpiPTNnxCuZt4/91bE7642t3j7o4Q=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-DTUvHiZrLSOGcULVjhh4qqpT2PuaEmQUD0Oaa1GKJIY=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-hg20unk9GXrPQhQaXf6JhiD9sTaTkaZ/fwbpTZTmuRM=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-sXGYZYg9RPTEZQGgQR90Zr58mNMcevgb/iklHitU7qw=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -482,8 +482,15 @@ body.active .controls .btn{min-width:0;overflow-wrap:anywhere}
 @media (max-width:300px){body.active .controls{flex-direction:column;gap:8px}body.active .controls .btn,body.active .controls .btn[data-role="fin"]{flex:none;width:100%;min-height:56px}}
 .sunbox{display:flex;flex-direction:column;gap:10px}
 .sunbox select:disabled{opacity:.55}
+/* tela da Fera */
+#feraBox{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0B1C2B;overflow:hidden;z-index:80}
+#feraBox:not([open]){display:none}
+#feraBox::backdrop{background:#0B1C2B}
+#feraCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ferabt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;width:min(440px,calc(100% - 32px))}
+.ferabt .btn{flex:1;min-height:52px}
 /* compartilhar: escolha do estilo da imagem (Neon, Pôster, Recibo) */
-#shareBox .seg.styles{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+#shareBox .seg.styles{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
 #shareBox .seg.styles button{min-height:44px;padding:10px 2px}
 .shtheme{display:block;margin-top:10px}.shtheme select{margin-top:6px;width:100%}
 /* v32: minha prova, retrospectiva do ano e medalha cromo do mês */
@@ -1068,12 +1075,15 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     <svg class="route" id="resRoute" viewBox="0 0 300 150" role="img" aria-label="Percurso da atividade"></svg>
     <ul class="resbadges" id="resBadges"></ul>
     <button type="button" class="btn primary go" id="shareLast" hidden>Compartilhar</button>
+    <button type="button" class="btn" id="feraSee">Ver a fera desta atividade</button>
     <div class="row noterow" id="noteBox" hidden>
       <input id="noteIn" maxlength="200" placeholder="Como foi? Clima, sensação, local" aria-label="Nota da atividade" autocomplete="off">
       <button type="button" class="btn small" id="noteSave">Salvar nota</button>
     </div>
     <button type="button" class="btn" id="resClose">Fechar</button>
   </section>
+
+  <dialog id="feraBox" aria-label="A fera da atividade"><canvas id="feraCv" role="img"></canvas><div class="ferabt"><button type="button" class="btn primary" id="feraShare">Compartilhar</button><button type="button" class="btn" id="feraClose">Fechar</button></div></dialog>
 
   <section class="banner" id="shareBox" hidden aria-label="Compartilhar atividade">
     <h2 id="shareHead" tabindex="-1">Compartilhar</h2>
@@ -1086,6 +1096,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       <button type="button" data-style="neon" aria-pressed="true">Neon</button>
       <button type="button" data-style="poster" aria-pressed="false">Pôster</button>
       <button type="button" data-style="receipt" aria-pressed="false">Recibo</button>
+      <button type="button" data-style="fera" aria-pressed="false">Fera</button>
     </div>
     <label class="shtheme">Tema da imagem<select id="shareTheme"><option value="auto">Automático, pela data</option><option value="none">Sem tema</option><option value="natal">Natal</option><option value="reveillon">Ano Novo</option><option value="carnaval">Carnaval</option><option value="pascoa">Páscoa</option><option value="junina">Festa Junina</option><option value="criancas">Dia das Crianças</option></select></label>
     <label class="check"><input type="checkbox" id="shareHide" checked> Esconder início e fim do percurso</label>
@@ -1266,6 +1277,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       <label class="check"><input type="checkbox" id="sunOn"> Modo sol (tela clara, mais fácil de ler no sol forte)</label>
       <label>Usar o modo sol<select id="sunWhen"><option value="always">Sempre</option><option value="run">Só durante a atividade</option></select></label>
       <label class="check"><input type="checkbox" id="thOn"> Temas de datas especiais (Carnaval, Páscoa, Festa Junina, Natal, Ano Novo)</label>
+      <label class="check"><input type="checkbox" id="feraOn"> Mostrar a fera ao finalizar a atividade</label>
     </div>
   </section>
   <section aria-label="Sons" data-tab="perfil">
@@ -1594,7 +1606,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       if (typeof sv.countdown === "boolean") settings.countdown = sv.countdown;
       if (typeof sv.autoPause === "boolean") settings.autoPause = sv.autoPause;
       if (sv.targetPace >= 120 && sv.targetPace <= 1200) settings.targetPace = +sv.targetPace;
-      if (sv.shareStyle === "neon" || sv.shareStyle === "poster" || sv.shareStyle === "receipt") settings.shareStyle = sv.shareStyle;
+      if (sv.shareStyle === "neon" || sv.shareStyle === "poster" || sv.shareStyle === "receipt" || sv.shareStyle === "fera") settings.shareStyle = sv.shareStyle;
       if (sv.interval) {
         var iv = sv.interval;
         if (typeof iv.on === "boolean") settings.interval.on = iv.on;
@@ -1635,6 +1647,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       if (typeof sv.sunRun === "boolean") settings.sunRun = sv.sunRun;
       if (sv.voiceStyle === "padrao" || sv.voiceStyle === "parceiro" || sv.voiceStyle === "narrador") settings.voiceStyle = sv.voiceStyle;
       if (typeof sv.themes === "boolean") settings.themes = sv.themes;
+      if (typeof sv.fera === "boolean") settings.fera = sv.fera;
       if (typeof sv.sounds === "boolean") settings.sounds = sv.sounds;
       return shoeMap;
     }
@@ -1771,6 +1784,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     tap:[[0, 200, 125, .05, .2, "sine"], [.01, 480, 540, .05, .12, "sine"]],
     count:[[0, 190, 95, .1, .3, "sine"], [.02, 440, 466, .13, .14, "sine"]],
     go:[[0, 190, 95, .1, .3, "sine"], [.14, 215, 105, .1, .3, "sine"], [.27, 311, 698, .22, .14, "sine"], [.46, 698, 698, .4, .12, "sine"], [.46, 466, 466, .4, .1, "sine"]],
+    fera:[[0, 96, 150, .22, .3, "triangle"], [.05, 140, 330, .3, .13, "triangle"], [.3, 330, 165, .45, .12, "triangle"], [.3, 150, 70, .5, .3, "sine"]],
     pause:[[0, 622, 311, .22, .14, "sine"], [.2, 190, 95, .13, .3, "sine"]],
     resume:[[0, 190, 95, .1, .3, "sine"], [.11, 311, 622, .22, .14, "sine"]],
     cancel:[[0, 466, 233, .19, .15, "sine"]],
@@ -2407,6 +2421,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       $("shareLast").hidden = false;
       $("noteIn").value = ""; $("noteBox").hidden = false;
       showResult(res); celebrate(res);
+      if (settings.fera !== false) feraOpen(res.trip);
     } else {
       setMsg(res.msg, false);
     }
@@ -3314,6 +3329,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     hd.appendChild(h); hd.appendChild(p1);
     var ex = histExtra(r); if (ex) { var p2 = document.createElement("p"); p2.textContent = ex; hd.appendChild(p2); }
     box.appendChild(hd);
+    box.appendChild(sheetItem("", "Ver a fera", "O animal que esta atividade acordou", function(){ closeSheet(true); feraOpen(r); }));
     var ks = ["run","walk","bike"], nx = ks[(ks.indexOf(r.act)+1) % 3];
     if (r.route && r.route.length > 1) box.appendChild(sheetItem("", "Salvar GPX", "Arquivo do percurso para outros apps", function(){ closeSheet(); exportGpx(r); }));
     if (r.route && r.route.length > 1) box.appendChild(sheetItem("", "Salvar GPX completo", "Com o início e o fim do percurso", function(){ closeSheet(); exportGpx(r, true); }));
@@ -3468,11 +3484,142 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     var eg = elevGain(r.route); if (eg >= 10) out.push("Subida: " + eg + " m");
     return out.join("   ·   ");
   }
+  /* ---------- Fera: o percurso vira um animal ---------- */
+  /* desenho próprio do Cromo Run: cada animal é feito de facetas (meia cara, o outro lado é espelho); a pelagem segue o ritmo de cada km */
+  var FERA = (function(){
+function rnd(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+function ramp(R,v,a=1){v=Math.max(0,Math.min(1,v))*(R.length-1);let i=Math.min(R.length-2,Math.floor(v)),u=v-i,p=hex(R[i]),q=hex(R[i+1]);return'rgba('+p.map((c,k)=>Math.round(c+(q[k]-c)*u))+','+a+')'}
+/* cada animal: polígonos de meia cara (o outro lado é espelho). [tom 0..1 ou cor, pontos] */
+const A={
+leao:{n:'LEÃO',R:['#3A0F1E','#A3341B','#FF7A1F','#FFC23D','#FFF0B8'],glow:'#FF7A1F',eye:'#A6F20D',
+ fur:[{c:[0,-.05],rx:.95,ry:.95,L:.72,n:30,v:.16,w:1.5},{c:[0,-.05],rx:.88,ry:.88,L:.52,n:26,v:.34,w:1.5},{c:[0,-.02],rx:.74,ry:.78,L:.42,n:22,v:.52,w:1.5}],
+ ears:[[.66,-.74,.22,.45,.12]],
+ P:[[.62,[[0,-.86],[.36,-.8],[.52,-.46],[.26,-.3],[0,-.42]]],[.5,[[.36,-.8],[.66,-.56],[.78,-.08],[.56,-.14],[.52,-.46]]],[.44,[[.78,-.08],[.7,.36],[.42,.66],[.38,.28],[.56,-.14]]],[.56,[[.15,-.33],[.26,-.3],[.52,-.46],[.56,-.14],[.38,.28],[.2,.2]]],[.78,[[0,-.42],[.15,-.33],[.2,.2],[0,.22]]],[.95,[[.2,.2],[.38,.28],[.46,.5],[.24,.68],[0,.58],[0,.4],[.13,.36]]],[.3,[[0,.58],[.24,.68],[.2,.9],[0,1.02]]],['#3A0F1E',[[0,.18],[.2,.18],[.17,.3],[0,.42]]],['#5A1A1A',[[.13,-.25],[.3,-.34],[.58,-.3],[.54,-.24],[.3,-.24]]]],
+ eyeP:[[.19,-.14],[.32,-.23],[.52,-.2],[.4,-.09]],pup:[.35,-.16],whisk:1},
+urso:{n:'URSO',R:['#140F2E','#3B2A78','#7A4FE0','#B99BFF','#F1E9FF'],glow:'#8A5CFF',eye:'#FFD23F',
+ fur:[{c:[0,.02],rx:.92,ry:.9,L:.26,n:34,v:.2,w:1.7}],ears:[[.7,-.74,.3,.36,.16]],
+ P:[[.46,[[0,-.94],[.4,-.9],[.5,-.45],[.2,-.3],[0,-.4]]],[.36,[[.4,-.9],[.78,-.58],[.95,-.05],[.62,-.08],[.5,-.45]]],[.27,[[.95,-.05],[.86,.42],[.52,.8],[.44,.32],[.62,-.08]]],[.4,[[.2,-.3],[.5,-.45],[.62,-.08],[.44,.32],[.36,.1],[.22,-.02]]],[.58,[[0,-.4],[.2,-.3],[.22,-.02],[0,.02]]],[.84,[[0,0],[.22,-.02],[.38,.1],[.45,.32],[.36,.6],[0,.74]]],[.95,[[0,0],[.22,-.02],[.3,.05],[.16,.1],[0,.1]]],[.2,[[0,.74],[.36,.6],[.52,.8],[.3,.95],[0,1]]],['#140F2E',[[0,.04],[.2,.05],[.23,.15],[.1,.3],[0,.32]]],['#1E1547',[[.17,-.26],[.44,-.36],[.5,-.27],[.3,-.22]]]],
+ eyeP:[[.22,-.16],[.31,-.22],[.42,-.2],[.35,-.1]],pup:[.32,-.16]},
+lobo:{n:'LOBO',R:['#07182E','#124A7A','#1FA0E0','#9ADCFF','#FFFFFF'],glow:'#1FB8F2',eye:'#FFD23F',
+ fur:[{c:[0,.05],rx:.86,ry:.86,L:.42,n:26,v:.2,w:1.6,a0:.9},{c:[0,.05],rx:.72,ry:.8,L:.36,n:22,v:.42,w:1.5,a0:1.1}],
+ E:[[.3,[[.2,-.66],[.62,-1.5],[.88,-.42]]],[.1,[[.36,-.7],[.62,-1.24],[.74,-.52]]]],
+ P:[[.42,[[0,-.8],[.28,-.76],[.42,-.36],[.14,-.22],[0,-.52]]],[.3,[[.28,-.76],[.82,-.5],[.7,-.12],[.42,-.36]]],[.86,[[.82,-.5],[1.02,.12],[.84,.12],[.84,.42],[.64,.38],[.56,.68],[.4,.5],[.5,.05],[.7,-.12]]],[.5,[[.14,-.22],[.42,-.36],[.7,-.12],[.5,.05],[.26,.2],[.16,.1]]],[.64,[[0,-.52],[.14,-.22],[.16,.1],[.17,.56],[0,.56]]],[.95,[[.16,.1],[.26,.2],[.5,.05],[.4,.5],[.2,.9],[.13,.72],[.17,.56]]],['#07182E',[[0,.54],[.17,.54],[.14,.7],[0,.8]]],[.36,[[0,.8],[.13,.72],[.2,.9],[0,1.04]]],['#07182E',[[.14,-.2],[.36,-.33],[.58,-.27],[.36,-.22]]]],
+ eyeP:[[.19,-.08],[.34,-.2],[.54,-.21],[.4,-.05]],pup:[.37,-.13]},
+onca:{n:'ONÇA',R:['#2A1403','#8A4A08','#F2A20D','#FFD94A','#FFFBE0'],glow:'#FFB81F',eye:'#3DFF9A',
+ fur:[{c:[0,.02],rx:.84,ry:.86,L:.2,n:36,v:.3,w:1.7}],ears:[[.66,-.74,.24,.12,.13]],
+ P:[[.62,[[0,-.9],[.38,-.86],[.52,-.46],[.24,-.3],[0,-.42]]],[.52,[[.38,-.86],[.74,-.56],[.88,-.04],[.58,-.12],[.52,-.46]]],[.46,[[.88,-.04],[.8,.42],[.48,.78],[.4,.3],[.58,-.12]]],[.56,[[.15,-.33],[.24,-.3],[.52,-.46],[.58,-.12],[.4,.3],[.2,.18]]],[.74,[[0,-.42],[.15,-.33],[.2,.18],[0,.2]]],[.97,[[.2,.18],[.4,.26],[.5,.5],[.28,.7],[0,.6],[0,.38],[.13,.34]]],[.88,[[0,.6],[.28,.7],[.22,.92],[0,.98]]],['#FF5A7A',[[0,.16],[.19,.16],[.16,.28],[0,.4]]],['#2A1403',[[.14,-.24],[.32,-.34],[.6,-.3],[.55,-.24],[.3,-.23]]]],
+ spots:[[.12,-.68,.05],[.3,-.7,.055],[.2,-.52,.05],[.42,-.56,.05],[.62,-.52,.06],[.7,-.28,.065],[.54,-.36,.04],[.76,-.04,.06],[.64,.08,.055],[.74,.24,.06],[.56,.28,.055],[.64,.46,.055],[.5,.62,.045],[.06,-.8,.035],[.48,-.76,.045]],
+ eyeP:[[.19,-.13],[.32,-.23],[.54,-.2],[.4,-.07]],pup:[.36,-.15],whisk:1},
+guara:{n:'LOBO-GUARÁ',R:['#1B0D0A','#8C2F0E','#E8641B','#FFB067','#FFF3DF'],glow:'#FF6A1F',eye:'#FFC83D',
+ fur:[{c:[0,.05],rx:.72,ry:.8,L:.34,n:24,v:.26,w:1.6,a0:1.0},{c:[0,.1],rx:.56,ry:.74,L:.3,n:20,v:.46,w:1.5,a0:1.3}],
+ E:[[.36,[[.16,-.62],[.42,-1.5],[.78,-1.62],[1.0,-1.2],[.84,-.36]]],[.93,[[.34,-.7],[.52,-1.34],[.76,-1.44],[.88,-1.14],[.72,-.5]]],[.7,[[.5,-.66],[.66,-1.3],[.78,-1.1],[.7,-.54]]]],
+ P:[[.56,[[0,-.8],[.24,-.76],[.4,-.36],[.13,-.22],[0,-.52]]],[.46,[[.24,-.76],[.76,-.48],[.68,-.12],[.4,-.36]]],[.6,[[.76,-.48],[.88,.1],[.6,.42],[.46,.06],[.68,-.12]]],[.52,[[.13,-.22],[.4,-.36],[.68,-.12],[.46,.06],[.24,.2],[.15,.1]]],[.66,[[0,-.52],[.13,-.22],[.15,.1],[0,.12]]],['#3A1A12',[[0,.1],[.15,.08],[.24,.2],[.22,.5],[.17,.62],[0,.62]]],[.95,[[.24,.2],[.46,.06],[.6,.42],[.36,.72],[.2,.94],[.14,.76],[.17,.62],[.22,.5]]],['#120806',[[0,.58],[.17,.58],[.14,.74],[0,.84]]],[.9,[[0,.84],[.14,.76],[.2,.94],[0,1.08]]],['#1B0D0A',[[.13,-.2],[.35,-.33],[.57,-.27],[.35,-.22]]]],
+ eyeP:[[.18,-.08],[.33,-.2],[.53,-.21],[.39,-.05]],pup:[.36,-.13]},
+harpia:{n:'HARPIA',R:['#0A1F2B','#2B5B6B','#6FB3B8','#D3F2EC','#FFFFFF'],glow:'#A6F20D',eye:'#FFC83D',
+ crest:1,fur:[{c:[0,.15],rx:.78,ry:.86,L:.5,n:22,v:.12,w:2,a0:1.35},{c:[0,.1],rx:.7,ry:.74,L:.36,n:20,v:.4,w:2,a0:1.0}],
+ P:[[.8,[[0,-.8],[.42,-.72],[.5,-.4],[.14,-.16],[0,-.3]]],[.66,[[.42,-.72],[.76,-.38],[.8,.02],[.62,-.1],[.5,-.4]]],[.58,[[.8,.02],[.74,.42],[.46,.8],[.36,.36],[.6,.1],[.62,-.1]]],[.74,[[.14,-.16],[.5,-.4],[.62,-.1],[.6,.1],[.36,.36],[.2,.3],[.18,.02]]],[.48,[[.2,.3],[.36,.36],[.46,.8],[0,.98],[0,.7],[.1,.52]]],['#0A1F2B',[[.08,-.12],[.5,-.42],[.76,-.4],[.7,-.24],[.44,-.24],[.2,-.02]]],['#FFC83D',[[0,-.24],[.1,-.14],[.2,.04],[.19,.18],[0,.12]]],['#2C3E48',[[0,.12],[.19,.18],[.2,.32],[.1,.56],[0,.8]]],['#55707C',[[0,.12],[.09,.15],[.07,.45],[0,.62]]]],
+ round:[.42,-.06,.14]},
+touro:{n:'TOURO',R:['#2B0618','#8A0F3A','#FF2E6A','#FF8FA8','#FFE6EC'],glow:'#FF2E6A',eye:'#FFD23F',
+ E:[['#F4E9D4',[[.36,-.72],[.8,-.78],[1.14,-1.02],[1.2,-1.5],[1.44,-1.02],[1.2,-.56],[.78,-.4],[.46,-.44]]],['#CDB48C',[[.46,-.44],[.78,-.4],[1.2,-.56],[1.44,-1.02],[1.12,-.74],[.76,-.58],[.4,-.6]]],['#3B2A33',[[1.14,-1.02],[1.2,-1.5],[1.44,-1.02],[1.3,-.92]]],[.24,[[.56,-.4],[1.2,-.36],[1.3,-.2],[1.04,-.04],[.6,-.1]]],[.6,[[.68,-.3],[1.12,-.28],[1,-.14],[.68,-.16]]]],
+ fur:[{c:[0,.0],rx:.62,ry:.9,L:.34,n:20,v:.14,w:1.8,a0:1.75}],
+ P:[[.4,[[0,-.84],[.44,-.78],[.48,-.4],[.2,-.3],[0,-.4]]],[.3,[[.44,-.78],[.68,-.42],[.6,.06],[.44,-.02],[.48,-.4]]],[.22,[[.6,.06],[.42,.56],[.28,.42],[.44,-.02]]],[.36,[[.2,-.3],[.48,-.4],[.44,-.02],[.28,.42],[.2,.2]]],[.55,[[0,-.4],[.2,-.3],[.2,.2],[.28,.42],[0,.44]]],[.76,[[0,.44],[.28,.42],[.44,.54],[.48,.8],[.28,1.02],[0,1.06]]],[.92,[[0,.44],[.28,.42],[.4,.51],[.16,.56],[0,.54]]],['#2B0618',[[.14,.66],[.3,.6],[.36,.72],[.22,.8]]],[.16,[[0,-1.02],[.12,-.98],[.2,-1.08],[.28,-.9],[.42,-.86],[.3,-.62],[.18,-.5],[.1,-.62],[0,-.4]]],['#2B0618',[[.18,-.27],[.46,-.36],[.54,-.24],[.34,-.2]]]],
+ eyeP:[[.23,-.15],[.34,-.21],[.48,-.17],[.36,-.07]],pup:[.35,-.14],ring:1}};
+function poly(x,p,sd){x.beginPath();p.forEach((q,i)=>i?x.lineTo(sd*q[0],q[1]):x.moveTo(sd*q[0],q[1]));x.closePath()}
+function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let a=A[k],R=a.R,T=t*6.283,pace=o.pace||[.5],open=o.eye==null?1:o.eye,breath=1+.012*Math.sin(T*2);
+ x.save();x.scale(S,S*breath);x.lineJoin='round';
+ let fill=(c,p,sd)=>{let v=typeof c=='number'?c:null;poly(x,p,sd);x.fillStyle=v==null?c:ramp(R,v+(sd<0?.05:-.05));x.fill();x.strokeStyle=x.fillStyle;x.lineWidth=.006;x.stroke();if(v!=null){x.strokeStyle=ramp(R,v+.22,.5);x.lineWidth=.007;x.stroke()}};
+ if(a.crest)for(let L=0;L<2;L++)for(let i=-6;i<=6;i++){let an=i*.17+(L?.085:0);if(L&&i==6)continue;let len=(L?.62:.9)*(1-Math.abs(i)*.045)*(.9+.2*pace[(i+6)%pace.length])+Math.sin(T+i)*.012;x.save();x.translate(Math.sin(an)*.42,-.42-Math.cos(an)*.2);x.rotate(an*1.05);x.beginPath();x.moveTo(-.06,.1);x.quadraticCurveTo(-.13,-len*.6,0,-len);x.quadraticCurveTo(.13,-len*.6,.06,.1);x.closePath();x.fillStyle=ramp(R,L?.42:.2);x.fill();x.strokeStyle=ramp(R,.75,.6);x.lineWidth=.01;x.stroke();x.beginPath();x.moveTo(0,.1);x.lineTo(0,-len*.9);x.stroke();x.restore()}
+ (a.fur||[]).forEach((f,fi)=>{let r=rnd(91+fi*17+k.length);for(let i=0;i<f.n;i++){let u=(i+.5)/f.n,a0=f.a0||0,an=a0+(Math.PI-a0)*u,p=pace[Math.floor(u*pace.length)%pace.length],len=f.L*(.55+.7*p)*(.85+.3*r()),w=(Math.PI-a0)/f.n*f.w*.5;len*=1+.05*Math.sin(T+i*.9+fi);
+  for(let sd of[-1,1]){let pt=(ang,q)=>[f.c[0]+Math.sin(ang)*(f.rx+q),f.c[1]-Math.cos(ang)*(f.ry+q)],bend=an+(.10+.06*Math.sin(T+i*.5));let A1=pt(an-w,-.28),A2=pt(an+w,-.28),B=pt(bend,len),M1=pt(an-w*.9,len*.35),M2=pt(an+w*.95,len*.35);x.beginPath();x.moveTo(sd*A1[0],A1[1]);x.quadraticCurveTo(sd*M1[0],M1[1],sd*B[0],B[1]);x.quadraticCurveTo(sd*M2[0],M2[1],sd*A2[0],A2[1]);x.closePath();x.fillStyle=ramp(R,f.v+(i%2?.08:0)+(sd<0?.05:-.03));x.fill();x.strokeStyle=ramp(R,f.v+.3,.45);x.lineWidth=.007;x.stroke()}}});
+ for(let sd of[-1,1]){(a.ears||[]).forEach(e=>{for(let[q,c]of[[e[2],.34],[e[4]*1.25,e[3]>.3?.14:.1]]){x.beginPath();for(let i=0;i<9;i++){let an=i/9*6.283;x.lineTo(sd*(e[0]+Math.cos(an)*q),e[1]+Math.sin(an)*q)}x.closePath();x.fillStyle=ramp(R,c);x.fill();x.strokeStyle=ramp(R,c+.3,.6);x.lineWidth=.01;x.stroke()}});
+  (a.E||[]).forEach(p=>fill(p[0],p[1],sd))}
+ for(let p of a.P)for(let sd of[-1,1])fill(p[0],p[1],sd);
+ for(let sd of[-1,1]){(a.spots||[]).forEach((s,i)=>{x.save();x.translate(sd*s[0],s[1]);x.rotate(i*1.3);x.strokeStyle=R[0];x.lineWidth=s[2]*.62;x.beginPath();x.arc(0,0,s[2]*.78,.4,2.6);x.stroke();x.beginPath();x.arc(0,0,s[2]*.78,3.3,5.8);x.stroke();x.restore()});
+  if(a.whisk){x.fillStyle=R[0];for(let[u,v]of[[.2,.42],[.29,.38],[.27,.5],[.36,.46]]){x.beginPath();x.arc(sd*u,v,.014,0,7);x.fill()}x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=.009;for(let i=0;i<3;i++){x.beginPath();x.moveTo(sd*.32,.42+i*.05);x.quadraticCurveTo(sd*.65,.36+i*.09,sd*.95,.38+i*.15+Math.sin(T*2+i)*.012);x.stroke()}}
+  let wf=k=='lobo'||k=='guara';if(a.ears||wf){let my={leao:.42,onca:.4,urso:.32,lobo:.8,guara:.84}[k];x.strokeStyle=R[0];x.lineWidth=.022;x.lineCap='round';x.beginPath();x.moveTo(0,my);let d=wf?.04:.14;x.lineTo(0,my+d);x.quadraticCurveTo(sd*.12,my+d+.1,sd*(wf?.16:.27),my+d+(wf?-.02:.02));x.stroke()}
+  /* olhos acesos */
+  x.shadowColor=a.eye;x.shadowBlur=S*.12*open;
+  if(a.round){let[u,v,q]=a.round;x.fillStyle=R[0];x.beginPath();x.arc(sd*u,v,q*1.2,0,7);x.fill();x.fillStyle=a.eye;x.globalAlpha=open;x.beginPath();x.arc(sd*u,v,q*.92,0,7);x.fill();x.shadowBlur=0;x.fillStyle='#071018';x.beginPath();x.arc(sd*u-sd*.02,v,q*.45,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(sd*u-.04,v-.05,q*.17,0,7);x.fill();x.globalAlpha=1;
+   x.save();fill(R[0],[[.08,-.12],[.5,-.42],[.76,-.4],[.7,-.22],[.44,-.2],[.2,0]],sd);x.restore()}
+  else{poly(x,a.eyeP,sd);x.fillStyle='#071018';x.fill();x.globalAlpha=open;x.fillStyle=a.eye;x.fill();x.shadowBlur=0;x.fillStyle='#071018';x.beginPath();x.ellipse(sd*a.pup[0],a.pup[1],k=='urso'||k=='touro'?.034:.022,.045,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(sd*a.pup[0]-.025,a.pup[1]-.02,.012,0,7);x.fill();x.globalAlpha=1}
+  x.shadowBlur=0}
+ if(a.ring){x.strokeStyle='#FFD23F';x.lineWidth=.045;x.beginPath();x.arc(0,.86,.17,.35,Math.PI-.35);x.stroke();x.beginPath();x.arc(0,.86,.17,Math.PI*1.12,Math.PI*1.88);x.globalAlpha=.0;x.stroke();x.globalAlpha=1}
+ x.restore()}
+
+  return {A:A, animal:animal, ramp:ramp, rnd:rnd};
+  })();
+  /* recorde na época: compara só com as atividades anteriores do mesmo tipo, para a fera não mudar depois */
+  function feraRec(r){
+    var all = trips, prev = all.filter(function(x){ return x !== r && x.act === r.act && x.ts < r.ts && plausible(x); }), a, b;
+    if (!prev.length) return "first";
+    if (r.km < 1 || !plausible(r)) return "";
+    try { trips = prev; a = records(); trips = prev.concat([r]); b = records(); } finally { trips = all; }
+    if (a.k10 && b.k10 && b.k10.r === r) return "Recorde nos 10 km";
+    if (a.k5 && b.k5 && b.k5.r === r) return "Recorde nos 5 km";
+    if (a.km1 && b.km1 && b.km1.r === r) return "Recorde no quilômetro";
+    if (a.dist && b.dist === r) return "Recorde de distância";
+    return "";
+  }
+  /* escolhe a fera pelo jeito da atividade; a mesma atividade dá sempre a mesma fera */
+  function feraFor(r){
+    var rec = feraRec(r), bike = r.act === "bike", spk = r.km > 0 ? r.sec / r.km : 0, eg = elevGain(r.route);
+    var manual = !(r.route && r.route.length > 1) && !(r.splits && r.splits.length) && !r.src, hr = new Date(r.ts).getHours();
+    if (rec === "first") return {id:"leao", why:bike ? "Primeiro pedal" : r.act === "walk" ? "Primeira caminhada" : "Primeira corrida"};
+    if (rec) return {id:"leao", why:rec};
+    if (r.km >= (bike ? 30 : 10)) return {id:"urso", why:"Fôlego de longa distância"};
+    if (eg >= 80 || (eg >= 30 && eg / r.km >= 12)) return {id:"touro", why:"Encarou " + eg + " m de subida"};
+    var sp = (r.splits || []).filter(function(v){ return v > 0; });
+    if (sp.length >= 3) {
+      var mx = Math.max.apply(null, sp), mn = Math.min.apply(null, sp), sm = 0; sp.forEach(function(v){ sm += v; });
+      if ((mx - mn) / (sm / sp.length) >= 0.18) return {id:"onca", why:"Mudou de ritmo no caminho"};
+    }
+    if (r.km >= 1 && spk > 0 && plausible(r)) {
+      var pv = trips.filter(function(x){ return x.act === r.act && x.ts < r.ts && x.km >= 1 && plausible(x); }).sort(function(a, b){ return b.ts - a.ts; }).slice(0, 10), t = 0;
+      pv.forEach(function(x){ t += x.sec / x.km; });
+      if (pv.length >= 3 && spk <= t / pv.length * 0.95) return {id:"harpia", why:"Mais rápido que a sua média"};
+      if (spk <= (bike ? 144 : r.act === "walk" ? 570 : 300)) return {id:"harpia", why:"Ritmo forte"};
+    }
+    if (!manual && (hr >= 19 || hr < 5)) return {id:"lobo", why:hr < 5 ? "Saiu de madrugada" : "Saiu à noite"};
+    return {id:"guara", why:"No seu ritmo, do começo ao fim"};
+  }
+  /* pelagem: um valor de 0,2 a 1 por km (mais rápido, mais comprida); sem parciais, sai do id da atividade */
+  function feraPace(r){
+    var sp = (r.splits || []).filter(function(v){ return v > 0; }).slice(0, 24), out = [], i;
+    if (sp.length >= 2) {
+      var mx = Math.max.apply(null, sp), mn = Math.min.apply(null, sp);
+      sp.forEach(function(v){ out.push(mx > mn ? 0.3 + 0.7 * (mx - v) / (mx - mn) : 0.6); }); return out;
+    }
+    var s = 7; String(r.id).split("").forEach(function(c){ s = (s * 31 + c.charCodeAt(0)) % 99991; });
+    var R = szRnd(s + 1); for (i = 0; i < 6; i++) out.push(0.4 + 0.5 * R()); return out;
+  }
+  /* contorno da fera em n pontos, começando embaixo (tamanho S) */
+  function feraOutline(id, S, pace, n){
+    var B = 360, c = document.createElement("canvas"); c.width = c.height = B; var y = c.getContext("2d", {willReadFrequently:true}), k = B/2 / (S*1.95), i, out = [], z;
+    y.translate(B/2, B/2); FERA.animal(y, id, S*k, 0, {pace:pace, eye:0});
+    var im = y.getImageData(0, 0, B, B).data;
+    for (i = 0; i < n; i++) {
+      var a = i/n*Math.PI*2 + Math.PI/2, q, u, v, d = 0;
+      for (q = B/2 - 2; q > 8; q--) { u = Math.round(B/2 + Math.cos(a)*q); v = Math.round(B/2 + Math.sin(a)*q); if (im[(v*B + u)*4 + 3] > 150) { d = q; break; } }
+      out.push([Math.cos(a)*(d/k + S*0.06), Math.sin(a)*(d/k + S*0.06)]);
+    }
+    for (z = 0; z < 5; z++) out = out.map(function(p, j){ var a = out[(j + n - 1) % n], b = out[(j + 1) % n]; return [(a[0] + p[0]*2 + b[0])/4, (a[1] + p[1]*2 + b[1])/4]; });
+    return out;
+  }
+  /* linha neon: brilho largo, brilho médio e o traço */
+  function feraLine(x, pts, upto, lw, al, c0, c1, w, close){
+    if (upto < 2) return;
+    var g = x.createLinearGradient(-w, 0, w, 0), i; g.addColorStop(0, c0); g.addColorStop(1, c1);
+    x.save(); x.strokeStyle = g; x.lineCap = x.lineJoin = "round";
+    x.beginPath(); for (i = 0; i < upto; i++) { if (i) x.lineTo(pts[i][0], pts[i][1]); else x.moveTo(pts[i][0], pts[i][1]); } if (close) x.closePath();
+    [[4.4, 0.13], [2.3, 0.26], [1, 1]].forEach(function(q){ x.globalAlpha = q[1]*al; x.lineWidth = lw*q[0]; x.stroke(); });
+    x.restore();
+  }
   /* cores de cada atividade nas imagens: corrida verde-limão → laranja, caminhada ciano → verde-limão, pedal rosa → laranja */
   var SHARE_PAL = {run:[[166,242,13],[255,106,31]], walk:[[31,184,242],[166,242,13]], bike:[[255,46,148],[255,106,31]]};
   /* tinta do carimbo do Recibo: mais escura, para ler no papel claro */
   var SHARE_INK = {run:"#D9480B", walk:"#0A7FB0", bike:"#D3166F"};
-  var SHARE_STYLES = {neon:"Neon", poster:"Pôster", receipt:"Recibo"};
+  var SHARE_STYLES = {neon:"Neon", poster:"Pôster", receipt:"Recibo", fera:"Fera"};
   /* enfeites de época do cartão (share-<época>.svg): faixa do alto, frase, pendentes, dois desenhos e o chapéu, cada um num lugar fixo da folha */
   var SHARE_TH = {
     natal:{msg:"FELIZ NATAL E BOAS CORRIDAS!", cols:["#FFFFFF", "#DDF1FF"], k:"dot"},
@@ -4014,13 +4161,125 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       x.textBaseline = "alphabetic";
     }
 
-    if (style === "poster") drawPoster(); else if (style === "receipt") drawReceipt(); else drawNeon();
+    /* ---------- Fera: o animal da atividade ---------- */
+    function drawFera(){
+      var F = feraFor(r), A = FERA.A[F.id], pace = feraPace(r);
+      var L = story ? {top:140, cy:790, S:330, tag:1330, name:1476, ns:164, why:1548, rule:1610, val:1700, lab:1746, url:1850}
+        : {top:92, cy:468, S:212, tag:838, name:962, ns:128, why:1020, rule:1066, val:1148, lab:1188, url:1290};
+      x.fillStyle = NAVY; x.fillRect(0, 0, W, H);
+      var g = x.createRadialGradient(W/2, L.cy, 40, W/2, L.cy, story ? 760 : 560); g.addColorStop(0, A.glow + "70"); g.addColorStop(1, A.glow + "00");
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      if (theme) thBack(function(px, py){ return py > L.tag - 50 && px > 70 && px < W - 70; });
+      else { var R0 = FERA.rnd(77); for (var i = 0; i < 70; i++) { x.fillStyle = FERA.ramp(A.R, 0.5 + R0()*0.5, 0.2 + 0.5*R0()); x.beginPath(); x.arc(R0()*W, 40 + R0()*(L.tag - 110), 1.5 + R0()*5, 0, 7); x.fill(); } }
+      x.fillStyle = brandGrad(0, W); x.fillRect(0, 0, W, 12);
+      x.save(); x.translate(W/2, L.cy);
+      feraLine(x, feraOutline(F.id, L.S, pace, 360), 360, story ? 7 : 5.5, 0.9, A.glow, "#FFFFFF", L.S*1.5, true);
+      FERA.animal(x, F.id, L.S, 0.1, {pace:pace});
+      x.restore();
+      /* chapéu da época na cabeça da fera */
+      thHat(W/2, L.cy - L.S*(F.id === "leao" ? 0.68 : 0.76), L.S*({natal:0.0060, junina:0.0062, criancas:0.0052}[theme && theme.id] || 0.0042));
+      x.textBaseline = "alphabetic"; x.textAlign = "left"; x.font = "italic 800 " + (story ? 56 : 44) + "px " + FONT;
+      var wa = x.measureText("CROMO ").width, wb = x.measureText("RUN").width, sx = (W - wa - wb)/2;
+      if (theme) { thStrip(story ? 0.9 : 0.5); }
+      x.fillStyle = WHITE; x.fillText("CROMO ", sx, L.top); x.fillStyle = "#A6F20D"; x.fillText("RUN", sx + wa, L.top);
+      x.textAlign = "center"; x.fillStyle = MUTED; x.font = "700 " + (story ? 34 : 28) + "px " + FONT; spaced(8); x.fillText("VOCÊ ACORDOU A FERA", W/2 + 4, L.tag); spaced(0);
+      x.fillStyle = FERA.ramp(A.R, 0.68); fit(A.n, "italic 900", L.ns, 940, 60); x.fillText(A.n, W/2, L.name);
+      x.fillStyle = WHITE; fit(F.why, "600", story ? 42 : 34, 940, 22); x.fillText(F.why, W/2, L.why);
+      x.fillStyle = "rgba(242,247,251,0.16)"; x.fillRect(90, L.rule, W - 180, 2);
+      [[fmtKmCut(r.km), "KM"], [fmtTime(r.sec), "TEMPO"], [paceOrSpeed(r.km, r.sec, r.act), r.act === "bike" ? "KM/H" : "RITMO /KM"]].forEach(function(t, i){
+        var px = W/2 + (i - 1)*300; x.fillStyle = WHITE; fit(t[0], "800", story ? 68 : 58, 280, 28); x.fillText(t[0], px, L.val);
+        x.fillStyle = MUTED; x.font = "700 " + (story ? 25 : 22) + "px " + FONT; spaced(3); x.fillText(t[1], px, L.lab); spaced(0);
+      });
+      x.fillStyle = MUTED; x.font = "600 26px " + FONT; spaced(2);
+      x.fillText(when.toLocaleDateString("pt-BR", {day:"numeric", month:"long", year:"numeric"}) + "   ·   cromorun.com.br", W/2, L.url); spaced(0);
+    }
+
+    if (style === "fera") drawFera(); else if (style === "poster") drawPoster(); else if (style === "receipt") drawReceipt(); else drawNeon();
     return c;
   }
   window.__T={drawShare:drawShare,trips:trips,shareRoute:shareRoute,gpxFor:gpxFor,emblem:emblemImg};
+  /* tela da Fera: desenha o percurso, ele vira o contorno do animal e a fera acorda */
+  var feraRaf = 0, feraTrip = null;
+  function feraEase(u){ return u < 0 ? 0 : u > 1 ? 1 : u*u*(3 - 2*u); }
+  function feraClose(){ var d = $("feraBox"); try { if (d.close) d.close(); else { d.removeAttribute("open"); d.dispatchEvent(new Event("close")); } } catch(e) { d.removeAttribute("open"); } }
+  function feraOpen(r){
+    var d = $("feraBox"), cv = $("feraCv"); if (!d || !cv || !cv.getContext) return;
+    var x = cv.getContext("2d"); if (!x) return;
+    cancelAnimationFrame(feraRaf); feraTrip = r;
+    try { if (!d.hasAttribute("open")) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); } } catch(e) { d.setAttribute("open", ""); }
+    try { $("feraShare").focus({preventScroll:true}); } catch(e) {}
+    var F = feraFor(r), A = FERA.A[F.id], pace = feraPace(r), N = 360, W, H, K, CY, S = 205, i, rm = false;
+    try { rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) {}
+    cv.setAttribute("aria-label", "Você acordou a fera: " + A.n + ". " + F.why);
+    function size(){
+      var w = d.clientWidth || window.innerWidth, h = d.clientHeight || window.innerHeight, q = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.max(720, 1330*w/h); H = W*h/w; K = w/W; CY = Math.max(470, (H - 200)*0.42 - 40);
+      cv.width = Math.round(w*q); cv.height = Math.round(h*q); x.setTransform(K*q, 0, 0, K*q, 0, 0);
+    }
+    size();
+    var out = feraOutline(F.id, S, pace, N), path = null, rt = r.route && r.route.length > 1 ? r.route : null;
+    if (rt) {
+      /* percurso em N pontos igualmente espaçados, encaixado na tela */
+      var kx = Math.cos(rt[0][0]*Math.PI/180), q = rt.map(function(p){ return [p[1]*kx, -p[0]]; }), len = [0], x0 = 1/0, x1 = -1/0, y0 = 1/0, y1 = -1/0;
+      q.forEach(function(p, j){ if (j) len.push(len[j-1] + Math.sqrt(Math.pow(p[0] - q[j-1][0], 2) + Math.pow(p[1] - q[j-1][1], 2))); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+      var tot = len[len.length - 1];
+      if (tot > 0) {
+        var sc = Math.min(520/Math.max(x1 - x0, 4e-4), 540/Math.max(y1 - y0, 4e-4)), j = 0; path = [];
+        for (i = 0; i < N; i++) {
+          var at = tot*i/(N - 1); while (j < len.length - 2 && len[j+1] < at) j++;
+          var u = len[j+1] > len[j] ? Math.min(1, (at - len[j])/(len[j+1] - len[j])) : 0;
+          path.push([(q[j][0] + (q[j+1][0] - q[j][0])*u - (x0 + x1)/2)*sc, (q[j][1] + (q[j+1][1] - q[j][1])*u - (y0 + y1)/2)*sc]);
+        }
+      }
+    }
+    if (!path) { path = []; for (i = 0; i < N; i++) path.push([Math.cos(i/N*Math.PI*2 + Math.PI/2)*190, Math.sin(i/N*Math.PI*2 + Math.PI/2)*190]); }
+    var FF = "'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif", t0 = performance.now(), roar = false, lastW = d.clientWidth, lastH = d.clientHeight;
+    function txt(s, y, font, c, al, maxW){
+      x.globalAlpha = al; x.fillStyle = c; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.font = font.replace("%", "") ; var m = /(\d+)px/.exec(font), z = +m[1];
+      while (maxW && z > 24 && x.measureText(s).width > maxW) { z -= 3; x.font = font.replace(/\d+px/, z + "px"); }
+      x.fillText(s, W/2, y); x.globalAlpha = 1;
+    }
+    function draw(t){
+      var wake = feraEase((t - 1.85)/0.45), g, k, m = feraEase((t - 1.2)/0.75);
+      x.globalAlpha = 1; x.fillStyle = "#0B1C2B"; x.fillRect(0, 0, W, H + 2);
+      g = x.createRadialGradient(W/2, CY, 30, W/2, CY, 480); g.addColorStop(0, A.glow + (wake > 0.5 ? "66" : "30")); g.addColorStop(1, A.glow + "00"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      var R = FERA.rnd(77), lim = CY + 350;
+      for (k = 0; k < 40; k++) { var px = R()*W, sp = 30 + R()*70, py = lim - ((R()*lim + t*sp) % lim), z = 1 + R()*3; x.fillStyle = FERA.ramp(A.R, 0.5 + R()*0.5, 0.18 + 0.5*wake*R()); x.beginPath(); x.arc(px, py, z, 0, 7); x.fill(); }
+      x.save(); x.translate(W/2, CY);
+      if (wake > 0) {
+        var sh = (t - 1.9)/0.7;
+        if (sh > 0 && sh < 1) { x.strokeStyle = A.eye; x.globalAlpha = (1 - sh)*0.7; x.lineWidth = 10*(1 - sh); x.beginPath(); x.arc(0, 0, 180 + sh*330, 0, 7); x.stroke(); }
+        var s2 = t < 2.25 ? 0.72 + 0.34*feraEase((t - 1.8)/0.45) : 1 + 0.06*Math.exp(-(t - 2.25)*6), bl = (t - 3.5) % 3.4;
+        x.save(); x.globalAlpha = wake; x.scale(s2, s2); FERA.animal(x, F.id, S, t/4.7*2, {pace:pace, eye:wake*feraEase((t - 2.35)/0.18)*(t > 3.5 && bl < 0.12 ? 0.1 : 1)}); x.restore();
+      }
+      var shk = t > 1.05 && t < 1.3 ? Math.sin(t*120)*3 : 0, p = m >= 1 ? out : path.map(function(q, i){ return [q[0] + (out[i][0] - q[0])*m + shk*Math.sin(i), q[1] + (out[i][1] - q[1])*m + shk*Math.cos(i)]; });
+      var up = m > 0 ? N : Math.ceil(feraEase(t/1.05)*N);
+      feraLine(x, p, up, 9 - 4.5*m, 1 - 0.15*m, A.glow, "#FFFFFF", 300, m >= 1);
+      var hd = t < 1.05 ? up - 1 : Math.floor(t*150) % N;
+      for (k = 0; k < 14; k++) { if (t < 1.05 && hd - k < 0) break; var e = p[(hd - k + N) % N]; x.fillStyle = "rgba(255,255,255," + (1 - k/14) + ")"; x.beginPath(); x.arc(e[0], e[1], (m >= 1 ? 6 : 9)*(1 - k/18), 0, 7); x.fill(); }
+      x.restore();
+      if (t < 1.9 && rt) txt("O SEU PERCURSO", CY + 430, "700 30px " + FF, "#9DB2C4", 1 - feraEase((t - 1.4)/0.4));
+      var u = feraEase((t - 2.35)/0.35);
+      if (u > 0) {
+        txt("VOCÊ ACORDOU A FERA", CY + 384 - 20*(1 - u), "700 28px " + FF, "#9DB2C4", u);
+        txt(A.n, CY + 492, "italic 900 " + Math.round(104*(1.25 - 0.25*u)) + "px " + FF, FERA.ramp(A.R, 0.68), u, 640);
+        txt(F.why, CY + 546, "600 32px " + FF, "#F2F7FB", u, 660);
+        txt(fmtKm(r.km, 2) + " km   ·   " + fmtTime(r.sec) + "   ·   " + paceOrSpeed(r.km, r.sec, r.act) + (r.act === "bike" ? " km/h" : " /km"), CY + 604, "700 30px " + FF, "#9DB2C4", u, 660);
+      }
+    }
+    function tick(){
+      if (feraTrip !== r || !d.hasAttribute("open")) return;
+      var t = rm ? 3.2 : (performance.now() - t0)/1000;
+      if (d.clientWidth !== lastW || d.clientHeight !== lastH) { lastW = d.clientWidth; lastH = d.clientHeight; size(); }
+      if (!roar && t >= 2.3) { roar = true; sfx("fera"); buzzPattern([40, 40, 160]); }
+      draw(t);
+      if (t < 30 && !rm) feraRaf = requestAnimationFrame(tick); /* depois de meio minuto fica parada, para não gastar bateria */
+    }
+    tick();
+  }
   /* prévia antes de compartilhar: escolhe Story ou Post e se esconde o começo e o fim */
   var shareState = {r:null, fmt:"story", file:null, url:null, blob:null};
-  /* estilo da imagem (Neon, Pôster ou Recibo), lembrado nos ajustes */
+  /* estilo da imagem (Neon, Pôster, Recibo ou Fera), lembrado nos ajustes */
   function shareStyle(){ return Object.prototype.hasOwnProperty.call(SHARE_STYLES, settings.shareStyle) ? settings.shareStyle : "neon"; }
   function syncShareStyle(){
     var cur = shareStyle();
@@ -5041,6 +5300,10 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   $("shareTheme").addEventListener("change", renderSharePrev);
   $("shareGo").addEventListener("click", shareGo);
   $("shareClose").addEventListener("click", closeShare);
+  $("feraClose").addEventListener("click", feraClose);
+  $("feraBox").addEventListener("close", function(){ cancelAnimationFrame(feraRaf); feraTrip = null; });
+  $("feraShare").addEventListener("click", function(){ var r = feraTrip; feraClose(); if (!r) return; settings.shareStyle = "fera"; saveSettings(); shareTrip(r); });
+  $("feraSee").addEventListener("click", function(){ var r = tripById(lastTripId); if (r) feraOpen(r); });
   $("histMore").addEventListener("click", histAppend);
   $("obOk").addEventListener("click", obDone);
   $("obRun").addEventListener("click", function(){ setAct("run"); obDone(); });
@@ -5792,12 +6055,14 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   function xSync(){
     var vs = $("vStyle"); if (vs) vs.value = voiceStyle();
     var th = $("thOn"); if (th) th.checked = settings.themes !== false;
+    var fo = $("feraOn"); if (fo) fo.checked = settings.fera !== false;
     var sn = $("sndOn"); if (sn) sn.checked = settings.sounds !== false;
   }
   (function(){
     var vs = $("vStyle"), th = $("thOn"), ho = $("heatOk");
     if (vs) vs.addEventListener("change", function(){ settings.voiceStyle = COACH[vs.value] ? vs.value : "padrao"; saveSettings(); if (settings.voice) coachSay("sample", null, true); });
     if (th) th.addEventListener("change", function(){ settings.themes = th.checked; saveSettings(); seasonApply(); });
+    var fo = $("feraOn"); if (fo) fo.addEventListener("change", function(){ settings.fera = fo.checked; saveSettings(); });
     var sn = $("sndOn"); if (sn) sn.addEventListener("change", function(){ settings.sounds = sn.checked; saveSettings(); });
     if (ho) ho.addEventListener("click", function(){ try { localStorage.setItem("cromorun.heat.v1", ymd(new Date())); } catch(e) {} heatUpd(); });
   })();
