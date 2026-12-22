@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-hg20unk9GXrPQhQaXf6JhiD9sTaTkaZ/fwbpTZTmuRM=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-sXGYZYg9RPTEZQGgQR90Zr58mNMcevgb/iklHitU7qw=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-O8Lo5zPNXyhbeDhiIl4BiBTg4vtRRbKjTnOb4KSnHqs=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-sXGYZYg9RPTEZQGgQR90Zr58mNMcevgb/iklHitU7qw=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -4164,8 +4164,8 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     /* ---------- Fera: o animal da atividade ---------- */
     function drawFera(){
       var F = feraFor(r), A = FERA.A[F.id], pace = feraPace(r);
-      var L = story ? {top:140, cy:790, S:330, tag:1330, name:1476, ns:164, why:1548, rule:1610, val:1700, lab:1746, url:1850}
-        : {top:92, cy:468, S:212, tag:838, name:962, ns:128, why:1020, rule:1066, val:1148, lab:1188, url:1290};
+      var L = story ? {top:140, cy:790, S:330, tag:1336, name:1482, ns:124, why:1550, rule:1610, val:1700, lab:1746, url:1850}
+        : {top:92, cy:468, S:212, tag:838, name:958, ns:98, why:1018, rule:1066, val:1148, lab:1188, url:1290};
       x.fillStyle = NAVY; x.fillRect(0, 0, W, H);
       var g = x.createRadialGradient(W/2, L.cy, 40, W/2, L.cy, story ? 760 : 560); g.addColorStop(0, A.glow + "70"); g.addColorStop(1, A.glow + "00");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -4261,8 +4261,8 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       if (t < 1.9 && rt) txt("O SEU PERCURSO", CY + 430, "700 30px " + FF, "#9DB2C4", 1 - feraEase((t - 1.4)/0.4));
       var u = feraEase((t - 2.35)/0.35);
       if (u > 0) {
-        txt("VOCÊ ACORDOU A FERA", CY + 384 - 20*(1 - u), "700 28px " + FF, "#9DB2C4", u);
-        txt(A.n, CY + 492, "italic 900 " + Math.round(104*(1.25 - 0.25*u)) + "px " + FF, FERA.ramp(A.R, 0.68), u, 640);
+        txt("VOCÊ ACORDOU A FERA", CY + 380 - 20*(1 - u), "700 28px " + FF, "#9DB2C4", u);
+        txt(A.n, CY + 488, "italic 900 " + Math.round(82*(1.25 - 0.25*u)) + "px " + FF, FERA.ramp(A.R, 0.68), u, 640);
         txt(F.why, CY + 546, "600 32px " + FF, "#F2F7FB", u, 660);
         txt(fmtKm(r.km, 2) + " km   ·   " + fmtTime(r.sec) + "   ·   " + paceOrSpeed(r.km, r.sec, r.act) + (r.act === "bike" ? " km/h" : " /km"), CY + 604, "700 30px " + FF, "#9DB2C4", u, 660);
       }
