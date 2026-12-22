@@ -2,13 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-C9RyuWmBmg/EJL5fVUutSrxqVog/7OiqdV2Ql0VIbq4='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-RbNaoll2pS7GXUePC0nWtR303Q6BPDagXwU4YVrND+U='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0B1C2B">
 <meta name="description" content="Como o Cromo Run trata seus dados: localização usada só durante a atividade, tudo guardado no seu celular, sem conta e sem anúncios.">
 <title>Política de privacidade do Cromo Run</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
+/* sem zoom: os dedos só rolam a tela */
+*{touch-action:pan-x pan-y}
 :root{--bg:#EEF2F5;--fg:#10202C;--muted:#5B6C79;--accent:#C4480A;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0C1721;--fg:#E7EEF3;--muted:#8FA3B2;--accent:#FF7A3D;color-scheme:dark}}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}

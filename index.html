@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-sqRrlrFvfvqWObjqZ+X2rrrBI/tWutxm/WAfxQ8qRqA=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-rNNnAwZeJaLHAU1ghzsmNHHoyBl5AJIjW09UBRmu70Q=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-mODEpsqdRzfmTiKreEvZAz/1wW4i7kAkD9j7d5E/y1o=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-XLlCMpey4Ug+pAIJyQs19tbSQM1dbb3JvCDA77VkptM=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
 <meta name="description" content="Registre os quilômetros da sua corrida, caminhada ou pedal com GPS. Sem conta, sem anúncios, dados só no seu celular.">
@@ -38,6 +38,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+/* sem zoom: os dedos só rolam a tela */
+*{touch-action:pan-x pan-y}
 [hidden]{display:none!important}
 html,body{margin:0}
 body{
@@ -155,7 +157,7 @@ h2{font:700 14px var(--body);letter-spacing:.14em;text-transform:uppercase;color
 .addpl{margin-top:12px}
 .addpl summary{cursor:pointer;font-weight:600;color:var(--cool)}
 .addpl .row{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
-.addpl input{flex:1 1 140px;min-width:0;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px var(--body)}
+.addpl input{flex:1 1 140px;min-width:0;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:16px var(--body)}
 .music-tip{margin:10px 0 0;color:var(--muted);font-size:13px}
 .music-tip b{color:var(--accent)}
 #splash{position:fixed;inset:0;z-index:100;background:#0b1926;transition:opacity .35s}
@@ -1027,7 +1029,7 @@ ul.list li[data-tm]{--g1:var(--cool)!important;--g2:var(--pink)!important}
 .tmbox{display:flex;flex-direction:column;gap:12px;background:var(--bg);border-radius:14px;padding:14px 12px}
 .tmbox .tmq{margin:0;text-align:center;font-size:15px;color:var(--muted)}
 .tmstep{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px}
-.tmstep button{height:64px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--fg);font:700 32px/1 var(--body);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tmstep button{height:64px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--fg);font:700 32px/1 var(--body);cursor:pointer;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
 .tmstep button:active{background:var(--line)}
 .tmstep div{text-align:center}
 .tmstep b{display:block;font:italic 800 48px/1 var(--display);font-variant-numeric:tabular-nums}
@@ -1039,7 +1041,7 @@ ul.list li[data-tm]{--g1:var(--cool)!important;--g2:var(--pink)!important}
 .tmsync{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .tmsync p{margin:0;text-align:center;font-size:14px;line-height:1.35;color:var(--muted)}
 .tmsync b{color:var(--fg)}
-.tmsync button{min-height:48px;padding:0;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--fg);font:700 16px var(--body);cursor:pointer;touch-action:manipulation}
+.tmsync button{min-height:48px;padding:0;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--fg);font:700 16px var(--body);cursor:pointer;touch-action:pan-x pan-y}
 .tmsync button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 body:not(.active) .tmsync{display:none}
 @media (max-height:700px){body.active .tmq{display:none}body.active .tmbox{gap:8px;padding:8px 12px}body.active .tmsync{padding-top:8px}}
@@ -1433,6 +1435,9 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
 </nav>
 
 <script>
+/* sem zoom também no iPhone, que ignora o viewport */
+["gesturestart","gesturechange"].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); }, {passive:false}); });
+document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, {passive:false});
 (function(){
   "use strict";
   var KEY = "cromorun.v1", SKEY = "cromorun.settings.v1";
