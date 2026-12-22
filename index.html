@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-k5yKOTFpcRjIof7P0BF3y1Sz5ut+mJu4ibYi6mjytWg=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-Wiwwu3jhLC1AWDKz//csrOOdAN+zdiRIyRM8XrUPX2s=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-rVkJ72Sqxrm3ZMfpiPTNnxCuZt4/91bE7642t3j7o4Q=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-Ne8lLuErNZqi16ZCMMUgy5JbCNVOXF7JJkn/AbSN+Og='; style-src 'sha256-DTUvHiZrLSOGcULVjhh4qqpT2PuaEmQUD0Oaa1GKJIY=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -485,6 +485,7 @@ body.active .controls .btn{min-width:0;overflow-wrap:anywhere}
 /* compartilhar: escolha do estilo da imagem (Neon, Pôster, Recibo) */
 #shareBox .seg.styles{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
 #shareBox .seg.styles button{min-height:44px;padding:10px 2px}
+.shtheme{display:block;margin-top:10px}.shtheme select{margin-top:6px;width:100%}
 /* v32: minha prova, retrospectiva do ano e medalha cromo do mês */
 .racebox{display:flex;flex-direction:column;gap:12px}
 .racebox p{margin:0}
@@ -1086,6 +1087,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       <button type="button" data-style="poster" aria-pressed="false">Pôster</button>
       <button type="button" data-style="receipt" aria-pressed="false">Recibo</button>
     </div>
+    <label class="shtheme">Tema da imagem<select id="shareTheme"><option value="auto">Automático, pela data</option><option value="none">Sem tema</option><option value="natal">Natal</option><option value="reveillon">Ano Novo</option><option value="carnaval">Carnaval</option><option value="pascoa">Páscoa</option><option value="junina">Festa Junina</option><option value="criancas">Dia das Crianças</option></select></label>
     <label class="check"><input type="checkbox" id="shareHide" checked> Esconder início e fim do percurso</label>
     <p class="msg">Protege o lugar de onde você saiu, que costuma ser a sua casa.</p>
     <div class="row"><button type="button" class="btn primary" id="shareGo">Compartilhar</button><button type="button" class="btn" id="shareClose">Fechar</button></div>
@@ -3471,7 +3473,36 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
   /* tinta do carimbo do Recibo: mais escura, para ler no papel claro */
   var SHARE_INK = {run:"#D9480B", walk:"#0A7FB0", bike:"#D3166F"};
   var SHARE_STYLES = {neon:"Neon", poster:"Pôster", receipt:"Recibo"};
-  function drawShare(r, fmt, hide, style){
+  /* enfeites de época do cartão (share-<época>.svg): faixa do alto, frase, pendentes, dois desenhos e o chapéu, cada um num lugar fixo da folha */
+  var SHARE_TH = {
+    natal:{msg:"FELIZ NATAL E BOAS CORRIDAS!", cols:["#FFFFFF", "#DDF1FF"], k:"dot"},
+    reveillon:{msg:"FELIZ ANO NOVO E BOAS CORRIDAS!", cols:["#F2C14E", "#FFE6A8", "#E8EEF3"], k:"star"},
+    carnaval:{msg:"BOM CARNAVAL E BOAS CORRIDAS!", cols:["#FF2E94", "#FFD23F", "#1FB8F2", "#B66BFF", "#3DD68C"], k:"conf"},
+    pascoa:{msg:"FELIZ PÁSCOA E BOAS CORRIDAS!", cols:["#FF9EB8", "#C7B3FF", "#FFE08A", "#9EE6C8"], k:"petal"},
+    junina:{msg:"BOM ARRAIÁ E BOAS CORRIDAS!", cols:["#FFC93C", "#FFF3C4", "#FF6A1F"], k:"star"},
+    criancas:{msg:"FELIZ DIA DAS CRIANÇAS!", cols:["#FF5468", "#FFD23F", "#1FB8F2", "#3DD68C", "#B66BFF"], k:"conf"}
+  };
+  var shareThC = {};
+  /* carrega a folha da época e chama cb({id, img}); sem tema ou se o arquivo falhar, cb(null) e o cartão sai normal */
+  function loadShareTheme(id, cb){
+    if (!id || !SHARE_TH[id]) { cb(null); return; }
+    if (shareThC[id]) { cb(shareThC[id]); return; }
+    var im = new Image();
+    im.onload = function(){
+      try { var c = document.createElement("canvas"); c.width = 1080; c.height = 900; c.getContext("2d").drawImage(im, 0, 0, 1080, 900); shareThC[id] = {id:id, img:c}; } catch(e) {}
+      cb(shareThC[id] || null);
+    };
+    im.onerror = function(){ cb(null); };
+    im.src = "share-" + id + ".svg";
+  }
+  /* automático: a comemoração de hoje; se hoje não for uma, a do dia da atividade */
+  function shareThemeId(r){
+    var v = $("shareTheme") ? $("shareTheme").value : "auto";
+    if (v !== "auto") return SHARE_TH[v] ? v : "";
+    if (settings.themes === false) return "";
+    var s = seasonFor(new Date()) || seasonFor(new Date(r.ts)); return s ? s.id : "";
+  }
+  function drawShare(r, fmt, hide, style, theme){
     var story = fmt !== "post";
     var W = 1080, H = story ? 1920 : 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
     var x = c.getContext("2d");
@@ -3548,6 +3579,35 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     }
     function hiddenMsg(){ return hadRoute ? "Percurso escondido para proteger sua privacidade" : "Atividade registrada manualmente"; }
 
+    /* ---------- enfeites de época ---------- */
+    function thPart(sx, sy, sw, sh, dx, dy, k, flip){
+      x.save(); x.translate(dx + (flip ? sw*k : 0), dy); x.scale(flip ? -k : k, k); x.drawImage(theme.img, sx, sy, sw, sh, 0, 0, sw, sh); x.restore();
+    }
+    function thStrip(k){ if (theme) for (var sx = 0; sx < W; sx += 1080*k) thPart(0, 0, 1080, 100, sx, 0, k); }
+    function thDrops(k){ if (theme) { thPart(0, 270, 300, 280, 18, 0, k); thPart(0, 270, 300, 280, W - 18 - 300*k, 0, k, true); } }
+    function thText(cx, cy, k){ if (theme) thPart(0, 110, 1080, 150, cx - 540*k, cy - 78*k, k); }
+    function thStick(right, dx, bottom, size){ if (theme) thPart(right ? 640 : 320, 270, 300, 300, dx, bottom - size, size/300); }
+    function thHat(cx, cy, k, rot){ if (!theme) return; x.save(); x.translate(cx, cy); x.rotate(rot || 0); x.scale(k, k); x.drawImage(theme.img, 0, 600, 300, 300, -150, -215, 300, 300); x.restore(); }
+    /* neve, confete, pétalas ou estrelas no fundo, atrás de tudo (sempre nos mesmos lugares);
+       skip(x, y) diz onde não pôr nada, para não atrapalhar os textos */
+    function thBack(skip){
+      if (!theme) return;
+      var T = SHARE_TH[theme.id], R = szRnd(29 + theme.id.length * 7), n = story ? 120 : 84;
+      x.save();
+      for (var i = 0; i < n; i++) {
+        var px = R()*W, py = 90 + R()*(H - 110), s = 5 + R()*9;
+        if (skip && skip(px, py)) continue;
+        x.save(); x.translate(px, py); x.rotate(R()*6.28); x.globalAlpha = 0.35 + R()*0.5; x.fillStyle = T.cols[i % T.cols.length];
+        x.beginPath();
+        if (T.k === "dot") x.arc(0, 0, s*0.5, 0, Math.PI*2);
+        else if (T.k === "star") { for (var q = 0; q < 8; q++) { var rd = q % 2 ? s*0.3 : s*1.2; x.lineTo(Math.cos(q*Math.PI/4)*rd, Math.sin(q*Math.PI/4)*rd); } x.closePath(); }
+        else if (T.k === "petal") { x.moveTo(0, -s); x.quadraticCurveTo(s*1.1, 0, 0, s); x.quadraticCurveTo(-s*0.8, 0, 0, -s); }
+        else x.rect(-s*0.8, -s*0.4, s*1.6, s*0.8);
+        x.fill(); x.restore();
+      }
+      x.restore();
+    }
+
     /* ---------- Neon: o cartão com brilho ---------- */
     function drawNeon(){
       var L = story
@@ -3566,12 +3626,15 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
         x.strokeStyle = col(t[4], 0.5); x.lineWidth = t[5]; x.beginPath(); x.moveTo(t[0], t[1]); x.lineTo(t[2], t[3]); x.stroke();
       });
       x.restore();
+      thBack(function(px, py){ return py > cd[1] + cd[3] ? px > 70 && px < W - 70 && py > L.unit - 60 : py < cd[1] && px > 190 && px < W - 190; });
       x.fillStyle = brandGrad(0, W); x.fillRect(0, 0, W, 14);
       /* marca */
       var y = L.logoY, ih = 0;
       if (emblemOk()) {
         var iw = L.logoW; ih = iw * emblemImg.naturalHeight / emblemImg.naturalWidth;
         x.save(); x.globalCompositeOperation = "lighten"; x.drawImage(emblemImg, (W-iw)/2, y, iw, ih); x.restore();
+        /* chapéu na cabeça do corredor (posição dela no emblema de 400 px) */
+        var ek = iw/400; thHat((W-iw)/2 + 334*ek, y + 28*ek, 0.294*ek);
       }
       y += ih + (story ? 70 : 58);
       x.textBaseline = "alphabetic"; x.textAlign = "left";
@@ -3655,6 +3718,13 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       if (hl) { x.fillStyle = acol(0); fit(hl, "700", story ? 34 : 30, 920, 20); x.fillText(hl, W/2, L.hi); }
       x.fillStyle = MUTED; x.font = "600 26px " + FONT; spaced(2);
       x.fillText("cromorun.com.br", W/2, story ? L.url : (hl ? L.url : L.url - 20)); spaced(0);
+      if (theme) {
+        thDrops(story ? 1 : 0.8); thStrip(story ? 1 : 0.5);
+        thText(W/2, cd[1] - (story ? 4 : 2), story ? 0.86 : 0.66);
+        /* os desenhos ocupam o espaço livre dos lados da distância; se ela for muito larga, não entram */
+        var sz = Math.min(story ? 215 : 165, (W - kw)/2 - 44);
+        if (sz >= 90) { thStick(false, 28, L.km + 14, sz); thStick(true, W - 28 - sz, L.km + 14, sz); }
+      }
     }
 
     /* ---------- Pôster: tipografia enorme, o percurso como um traço só e muito respiro ---------- */
@@ -3668,6 +3738,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       var gl = x.createRadialGradient(W*0.9, L.num - 140, 20, W*0.9, L.num - 140, 760);
       gl.addColorStop(0, acol(1, 0.13)); gl.addColorStop(1, acol(1, 0));
       x.fillStyle = gl; x.fillRect(0, 0, W, H);
+      thBack(function(px, py){ return px > M - 14 && px < W - M + 14 && (py < L.rule + 14 || py > L.bar - 10); });
       x.fillStyle = brandGrad(0, W); x.fillRect(0, 0, W, 10);
       /* topo: marca à esquerda, atividade e número dela à direita */
       x.textBaseline = "alphabetic"; x.textAlign = "left";
@@ -3754,6 +3825,14 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       x.textAlign = "right"; x.fillStyle = MUTED; x.font = "600 " + (story ? 24 : 22) + "px " + FONT; spaced(2);
       x.fillText("cromorun.com.br", W - M, L.foot); var uw = x.measureText("cromorun.com.br").width; spaced(0);
       x.textAlign = "left"; x.fillStyle = WHITE; fit(date, "500", story ? 26 : 22, IW - uw - 40, 16); x.fillText(date, M, L.foot);
+      if (theme) {
+        thStrip(story ? 0.9 : 0.5);
+        /* frase e desenhos entre o percurso e a distância */
+        var ss = story ? 170 : 104, by2 = b[1] + b[3] + (story ? 82 : 44);
+        /* no gráfico de ritmo os cantos têm "KM 1" e "KM 5": ali vai só a frase */
+        if (route.length > 1 || splits.length < 2) { thStick(false, M - 10, by2, ss); thStick(true, W - M - ss + 10, by2, ss); }
+        thText(W/2, by2 - (story ? 50 : 30), story ? 0.8 : 0.56);
+      }
     }
 
     /* ---------- Recibo: um cupom de papel com cada km como item ---------- */
@@ -3796,7 +3875,8 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       x.save(); x.strokeStyle = "rgba(157,178,196,0.06)"; x.lineWidth = 3;
       for (var dx = -H; dx < W; dx += 44) { x.beginPath(); x.moveTo(dx, H); x.lineTo(dx + H, 0); x.stroke(); }
       x.restore();
-      x.fillStyle = brandGrad(0, W); x.fillRect(0, 0, W, 12);
+      thBack();
+      x.fillStyle = brandGrad(0, W); x.fillRect(0, 0, W, 12); thStrip(story ? 1 : 0.5);
       /* o papel, um pouco torto, com a borda picotada em cima e embaixo */
       x.save();
       x.translate(W/2, H/2); x.rotate(-0.02); x.scale(zoom, zoom); x.translate(-W/2, -H/2);
@@ -3907,7 +3987,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       var code = ("CR" + ymd(when).replace(/-/g, "") + ds).replace(/(.{4})/g, "$1 ").trim();
       x.textAlign = "center"; x.fillStyle = INK; spaced(4); fit(code, "500", story ? 22 : 20, IW, 12, MONO); x.fillText(code, W/2, y); spaced(0);
       y += 54; x.font = "700 " + (story ? 26 : 22) + "px " + MONO;
-      var thanks = "OBRIGADO! VOLTE SEMPRE."; fit(thanks, "700", story ? 26 : 22, IW, 14, MONO); x.fillText(thanks, W/2, y);
+      var thanks = theme ? SHARE_TH[theme.id].msg : "OBRIGADO! VOLTE SEMPRE."; fit(thanks, "700", story ? 26 : 22, IW, 14, MONO); x.fillText(thanks, W/2, y);
       /* o emblema pequeno num selo escuro */
       y += 34;
       var bw2 = BADGE * 400/248 + 24;
@@ -3925,6 +4005,12 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
       x.lineWidth = 2; rr(-sw2/2 + 9, -sh2/2 + 9, sw2 - 18, sh2 - 18, 9); x.stroke();
       x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(st, 3, 2); spaced(0);
       x.restore();
+      if (theme) {
+        /* chapéu no canto do papel e os desenhos nos cantos de baixo */
+        var hw = pw*zoom/2, hh2 = ph*zoom/2, rs = story ? 200 : 150, rb = Math.min(H - 14, H/2 + hh2 + 24);
+        thHat(W/2 - hw + (story ? 74 : 60), H/2 - hh2 + (story ? 40 : 46), story ? 0.8 : 0.62, -0.42);
+        thStick(false, Math.max(14, W/2 - hw - 30), rb, rs); thStick(true, Math.min(W - 14 - rs, W/2 + hw + 30 - rs), rb, rs);
+      }
       x.textBaseline = "alphabetic";
     }
 
@@ -3944,16 +4030,19 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     var st = shareState, r = st.r; if (!r) return;
     st.file = null; st.blob = null; $("shareGo").disabled = true;
     var hide = $("shareHide").checked, fmt = st.fmt, style = shareStyle();
-    drawShare(r, fmt, hide, style).toBlob(function(blob){
-      if (!blob || st.r !== r || st.fmt !== fmt || shareStyle() !== style || $("shareHide").checked !== hide) return;
+    var tid = shareThemeId(r);
+    function stale(){ return st.r !== r || st.fmt !== fmt || shareStyle() !== style || $("shareHide").checked !== hide || shareThemeId(r) !== tid; }
+    loadShareTheme(tid, function(th){ if (stale()) return;
+    drawShare(r, fmt, hide, style, th).toBlob(function(blob){
+      if (!blob || stale()) return;
       st.blob = blob; $("shareGo").disabled = false;
       try { st.file = new File([blob], "cromo-run-" + ymd(new Date(r.ts)) + ".png", {type:"image/png"}); } catch(e) { st.file = null; }
       if (st.url) { try { URL.revokeObjectURL(st.url); } catch(e) {} }
       st.url = URL.createObjectURL(blob); $("sharePrev").src = st.url;
-    }, "image/png");
+    }, "image/png"); });
   }
   function shareTrip(r){
-    shareState.r = r; syncShareStyle();
+    shareState.r = r; syncShareStyle(); $("shareTheme").value = "auto";
     var box = $("shareBox"); box.hidden = false;
     function go(){ renderSharePrev(); }
     if (emblemImg.complete) go(); else { emblemImg.onload = go; emblemImg.onerror = go; }
@@ -4949,6 +5038,7 @@ body.season-junina .km::before{content:"";display:inline-block;width:.66em;heigh
     });
   });
   $("shareHide").addEventListener("change", renderSharePrev);
+  $("shareTheme").addEventListener("change", renderSharePrev);
   $("shareGo").addEventListener("click", shareGo);
   $("shareClose").addEventListener("click", closeShare);
   $("histMore").addEventListener("click", histAppend);
