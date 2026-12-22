@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-i9Cy3oIh6eesvJPXPrfT9ujxuie07+iFbQiYGgGFok0=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-/ToHPv/mObP0MOHEPEVfLDXg37hlm44epz/vX+RvTxE=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-i9Cy3oIh6eesvJPXPrfT9ujxuie07+iFbQiYGgGFok0=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-ixhbp88llp92hyhsZ1WX5Kfgd9WfM4U7xXMCnCN11FM=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1120,6 +1120,57 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
 /* sem barra de rolagem; a tela continua rolando */
 *{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{display:none}
+/* v53: tela de computador. Só vale em janela larga e alta; celular (em pé ou deitado) não muda nada.
+   Menu vira coluna à esquerda, o conteúdo ocupa a largura e, a partir de 1100px, divide em duas colunas. */
+@media (min-width:900px) and (min-height:501px){
+  #splash{background:radial-gradient(circle at 50% 45%,#17405a,#0b1926 70%)}
+  #splash img{object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent calc(50% - 28.1vh),#000 calc(50% - 20vh),#000 calc(50% + 20vh),transparent calc(50% + 28.1vh));mask-image:linear-gradient(90deg,transparent calc(50% - 28.1vh),#000 calc(50% - 20vh),#000 calc(50% + 20vh),transparent calc(50% + 28.1vh))}
+  body:not(.active){padding:24px 40px 40px 248px}
+  body:not(.active) .wrap{max-width:720px}
+  .tabbar{right:auto;top:0;width:208px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:6px;padding:24px 12px;border-top:0;border-right:1px solid var(--line)}
+  body.sun .tabbar{border-top:0;border-right:2px solid var(--line2)}
+  .tabbar button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;padding:4px 12px;font-size:15px}
+  .tabbar button:hover{background:var(--surface)}
+  body:not(.active) #backTip{bottom:32px}
+  #livePanel .seg{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #livePanel .seg button[data-tm]{grid-column:auto}
+  body.active .wrap{max-width:760px}
+  body.active .controls{padding-left:calc((100vw - 760px)/2);padding-right:calc((100vw - 760px)/2)}
+  dialog.sheet{inset:0;margin:auto;height:fit-content;border-radius:20px}
+  .sh-box::before{display:none}
+}
+@media (min-width:1100px) and (min-height:501px){
+  body:not(.active) .wrap{max-width:1120px}
+  body:not(.active)[data-tab="run"] .wrap,body:not(.active)[data-tab="hist"] .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(13,auto) 1fr;gap:0 24px;align-items:start}
+  body:not(.active) .wrap>*{margin-bottom:24px}
+  body:not(.active) .wrap>.stripe{margin:8px 0 24px}
+  body:not(.active)[data-tab="run"] .wrap>*,body:not(.active)[data-tab="hist"] .wrap>*{grid-column:2}
+  body:not(.active) .wrap>header,body:not(.active) .wrap>.stripe,body:not(.active) .wrap>#seasonLine,body:not(.active) .wrap>#updBox{grid-column:1/-1!important;column-span:all}
+  body:not(.active) .wrap>header{margin-bottom:0;grid-row:1}
+  body:not(.active) .wrap>.stripe{grid-row:2}
+  body:not(.active) .wrap>#updBox{grid-row:3}
+  body:not(.active) .wrap>#seasonLine{grid-row:4}
+  body:not(.active) .wrap>#draftBox{grid-row:5}
+  body:not(.active) .wrap>#wipedBox{grid-row:6}
+  body:not(.active) .wrap>#sumBox{grid-row:7}
+  body:not(.active) .wrap>#resBox{grid-row:8}
+  body:not(.active) .wrap>#shareBox{grid-row:9}
+  body:not(.active) .wrap>#locBox{grid-row:10}
+  body:not(.active) .wrap>#heatBox{grid-row:11}
+  body:not(.active) .wrap>#obBox{grid-row:12}
+  body:not(.active) .wrap>section[aria-label="Música"]{grid-row:13}
+  body:not(.active) .wrap>section[aria-label="Totais"]{grid-row:5}
+  body:not(.active) .wrap>section[aria-label="Últimos 7 dias"]{grid-row:6}
+  body:not(.active) .wrap>details[data-tab="hist"]{grid-row:7}
+  body:not(.active)[data-tab="run"] .wrap>#livePanel,body:not(.active)[data-tab="hist"] .wrap>section[aria-label="Histórico"]{grid-column:1;grid-row:5/-1}
+  body:not(.active)[data-tab="prog"] .wrap,body:not(.active)[data-tab="perfil"] .wrap{display:block;columns:2;column-gap:24px}
+  body:not(.active)[data-tab="prog"] .wrap>*,body:not(.active)[data-tab="perfil"] .wrap>*{break-inside:avoid}
+  body:not(.active) .wrap>#shareBox{column-span:all}
+  body:not(.active) .wrap>section[aria-label="Plano para iniciantes"],body:not(.active) .wrap>section[aria-label="Dados"]{break-before:column}
+}
+@media (min-width:1700px) and (min-height:501px){
+  body:not(.active) .wrap{max-width:1360px}
+}
 </style>
 </head>
 <body data-tab="run">
