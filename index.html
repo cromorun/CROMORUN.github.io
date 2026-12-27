@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-i9Cy3oIh6eesvJPXPrfT9ujxuie07+iFbQiYGgGFok0=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-ixhbp88llp92hyhsZ1WX5Kfgd9WfM4U7xXMCnCN11FM=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-faqbcDRUzZR5j5C3vkxusm6ORkdhdOU/f6Z+pJhwoyE=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-c+gvxibBiq52K6q2qdT4Zrc0ORaOjMdjcOP9DEoZiJQ=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1171,6 +1171,23 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
 @media (min-width:1700px) and (min-height:501px){
   body:not(.active) .wrap{max-width:1360px}
 }
+/* v54: Iniciar aparece sem rolar e Progresso em três partes */
+.prognav{display:none}
+@media (max-width:1099px),(max-height:500px){
+  #livePanel .seg{display:flex;flex-wrap:wrap}
+  #livePanel .seg button{flex:1 1 auto;font-size:14px;padding:12px 4px;white-space:nowrap}
+  body:not(.active)[data-tab="run"] .wrap>#seasonLine,body:not(.active)[data-tab="run"] .wrap>#heatBox{order:1}
+  body:not(.active)[data-tab="run"] .wrap>#livePanel~*{order:1}
+  /* em tela pequena ou letra grande, o Iniciar fica preso logo acima da barra de abas */
+  body:not(.active) #controls{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:6;background:none}
+  body[data-tab="prog"] .prognav{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--surface);border-radius:var(--r-md)}
+  .prognav button{flex:1 1 auto;white-space:nowrap;min-height:48px;padding:8px 4px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--muted);font:600 14px/1.2 var(--body);cursor:pointer}
+  .prognav button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+  .prognav button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  body[data-tab="prog"]:not([data-pg="treino"]):not([data-pg="medalhas"]) section[data-pgs]:not([data-pgs="resumo"]),
+  body[data-tab="prog"][data-pg="treino"] section[data-pgs]:not([data-pgs="treino"]),
+  body[data-tab="prog"][data-pg="medalhas"] section[data-pgs]:not([data-pgs="medalhas"]){display:none}
+}
 </style>
 </head>
 <body data-tab="run">
@@ -1225,11 +1242,6 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     <p role="status">Pronto. Todos os dados foram apagados deste aparelho.</p>
     <div class="row"><button type="button" class="btn" id="wipedOk">OK</button></div>
   </section>
-  <section class="banner" id="sumBox" hidden data-tab="run" aria-label="Resumo da semana">
-    <h2>Resumo da semana passada</h2>
-    <p id="sumText"></p>
-    <div class="row"><button type="button" class="btn" id="sumOk">OK</button></div>
-  </section>
   <section class="banner" id="updBox" hidden aria-label="Nova versão">
     <h2>Nova versão disponível</h2>
     <p>Toque em Atualizar para usar a versão mais recente.</p>
@@ -1248,6 +1260,10 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     <ul class="resbadges" id="resBadges"></ul>
     <button type="button" class="btn primary go" id="shareLast" hidden>Compartilhar</button>
     <button type="button" class="btn" id="feraSee">Ver a fera desta atividade</button>
+    <div id="feelBox" hidden>
+      <p class="msg" style="margin-bottom:6px" aria-hidden="true">Como foi o esforço?</p>
+      <div class="seg" id="feelSeg" role="group" aria-label="Como foi o esforço?"></div>
+    </div>
     <div class="row noterow" id="noteBox" hidden>
       <input id="noteIn" maxlength="200" placeholder="Como foi?" aria-label="Nota da atividade" autocomplete="off">
       <button type="button" class="btn small" id="noteSave">Salvar nota</button>
@@ -1284,20 +1300,6 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   </section>
 
   <aside class="heat" id="heatBox" hidden data-tab="run" aria-label="Dica de horário"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><p id="heatText">Horário quente: se puder, corra antes das 10h ou depois das 17h. Leve água.</p><button type="button" class="heatx" id="heatOk" aria-label="Dispensar a dica de horário quente por hoje">Ok</button></aside>
-  <section class="banner" id="obBox" hidden data-tab="run" aria-label="Boas-vindas">
-    <h2>Boas-vindas ao Cromo Run</h2>
-    <p>O que você quer fazer?</p>
-    <div class="goalpick">
-      <button type="button" class="btn primary zero" id="obZero">Começar do zero (plano de 9 semanas)</button>
-      <button type="button" class="btn" id="obRun">Correr</button>
-      <button type="button" class="btn" id="obWalk">Caminhar</button>
-      <button type="button" class="btn" id="obBike">Pedalar</button>
-      <button type="button" class="btn" id="obTm">Esteira</button>
-    </div>
-    <p class="msg" id="locTip">Seus dados ficam só neste celular. Deixe o app aberto e a tela ligada durante a atividade.</p>
-    <details><summary>Aviso de saúde</summary><p class="msg">O Cromo Run não substitui orientação médica. Se você tem alguma condição de saúde ou está sem se exercitar há muito tempo, converse com um profissional antes de começar. Pare e procure atendimento se sentir dor no peito, tontura ou falta de ar fora do normal.</p></details>
-    <div class="row"><button type="button" class="btn" id="obOk">Decidir depois</button></div>
-  </section>
   <section class="panel" id="livePanel" aria-label="Atividade atual" data-tab="run">
     <h2 class="sr">Atividade atual</h2>
     <div class="seg" role="group" aria-label="Atividade">
@@ -1331,6 +1333,8 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     </div>
     <p class="hint" id="ivInfo" hidden></p>
     <p class="hint" id="paceHint" hidden></p>
+    <p class="hint hot" id="backInfo" hidden>Metade do caminho. Hora de voltar.</p>
+    <p class="hint" id="waterInfo" hidden>Hora de beber água.</p>
     <svg class="route" id="route" viewBox="0 0 300 150" role="img" aria-label="Traçado da atividade"><text class="ph" x="150" y="82" text-anchor="middle">Seu percurso aparece aqui</text></svg>
     <div class="weekmini" id="weekMini" aria-label="Sua semana">
       <div><b id="wmKm">0,0</b><small>km na semana</small></div>
@@ -1352,16 +1356,39 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
         <label class="check"><input type="checkbox" id="apOn"> Pausa automática quando você parar</label>
         <label>Ritmo-alvo (/km), opcional<input id="tpIn" placeholder="6:00" autocomplete="off"></label>
         <p class="msg err" id="tpMsg" hidden>Use o formato 6:00 (entre 2:00 e 20:00).</p>
+        <label class="check"><input type="checkbox" id="backOn"> Aviso de voltar na metade do caminho</label>
+        <label>Distância total (km), ida e volta<input id="backKm" inputmode="decimal" placeholder="5" autocomplete="off"></label>
         <label class="check"><input type="checkbox" id="ivOn"> Treino intervalado (alterna correr e caminhar)</label>
         <div class="grid3">
           <label>Correr (segundos)<input id="ivRun" inputmode="numeric" placeholder="60" autocomplete="off"></label>
           <label>Caminhar (segundos)<input id="ivWalk" inputmode="numeric" placeholder="120" autocomplete="off"></label>
           <label>Número de ciclos<input id="ivN" inputmode="numeric" placeholder="6" autocomplete="off"></label>
         </div>
+        <label class="check"><input type="checkbox" id="waterOn"> Lembrete de beber água</label>
+        <label>Avisar a cada (minutos)<input id="waterMin" inputmode="numeric" placeholder="20" autocomplete="off"></label>
         <label>Tênis em uso<select id="shoeSel"></select></label>
         <label>Seu peso (kg), para estimar calorias<input id="wIn" inputmode="decimal" placeholder="70" autocomplete="off"></label>
       </div>
     </details>
+  </section>
+  <section class="banner" id="sumBox" hidden data-tab="run" aria-label="Resumo da semana">
+    <h2>Resumo da semana passada</h2>
+    <p id="sumText"></p>
+    <div class="row"><button type="button" class="btn" id="sumOk">OK</button></div>
+  </section>
+  <section class="banner" id="obBox" hidden data-tab="run" aria-label="Boas-vindas">
+    <h2>Boas-vindas ao Cromo Run</h2>
+    <p>O que você quer fazer?</p>
+    <div class="goalpick">
+      <button type="button" class="btn primary zero" id="obZero">Começar do zero (plano de 9 semanas)</button>
+      <button type="button" class="btn" id="obRun">Correr</button>
+      <button type="button" class="btn" id="obWalk">Caminhar</button>
+      <button type="button" class="btn" id="obBike">Pedalar</button>
+      <button type="button" class="btn" id="obTm">Esteira</button>
+    </div>
+    <p class="msg" id="locTip">Seus dados ficam só neste celular. Deixe o app aberto e a tela ligada durante a atividade.</p>
+    <details><summary>Aviso de saúde</summary><p class="msg">O Cromo Run não substitui orientação médica. Se você tem alguma condição de saúde ou está sem se exercitar há muito tempo, converse com um profissional antes de começar. Pare e procure atendimento se sentir dor no peito, tontura ou falta de ar fora do normal.</p></details>
+    <div class="row"><button type="button" class="btn" id="obOk">Decidir depois</button></div>
   </section>
 
   <section class="panel" aria-label="Música" data-tab="run">
@@ -1397,34 +1424,41 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     <p class="msg" id="chartEmpty">Nenhuma atividade nos últimos 7 dias. Faça a primeira e ela aparece aqui.</p>
   </section>
 
-  <section aria-label="Retrospectiva do ano" data-tab="prog" id="retroSec" hidden>
+  <div class="prognav" id="progNav" role="group" aria-label="Partes do Progresso" data-tab="prog">
+    <button type="button" data-pg="resumo" aria-pressed="true">Resumo</button>
+    <button type="button" data-pg="treino" aria-pressed="false">Metas e plano</button>
+    <button type="button" data-pg="medalhas" aria-pressed="false">Conquistas</button>
+  </div>
+
+  <section aria-label="Retrospectiva do ano" data-pgs="resumo" data-tab="prog" id="retroSec" hidden>
     <div class="retrocard" id="retroCard"></div>
   </section>
 
-  <section aria-label="Desafios do mês" data-tab="prog">
+  <section aria-label="Desafios do mês" data-pgs="resumo" data-tab="prog">
     <h2 id="chalHead">Desafios do mês</h2>
     <div id="mmCard"></div>
     <div class="chal" id="chal"></div>
     <p class="msg" id="chalMsg"></p>
   </section>
 
-  <section aria-label="Evolução" data-tab="prog">
+  <section aria-label="Evolução" data-pgs="resumo" data-tab="prog">
     <h2>Evolução em 12 semanas</h2>
     <svg class="chart" id="chart12" role="img" viewBox="0 0 320 170" aria-label="Quilômetros por semana nas últimas 12 semanas"></svg>
     <p class="msg" id="evoMsg"></p>
+    <p class="msg" id="evoFeel" hidden></p>
   </section>
 
-  <section aria-label="Minha prova" data-tab="prog">
+  <section aria-label="Minha prova" data-pgs="treino" data-tab="prog">
     <h2>Minha prova</h2>
     <div class="racebox" id="raceBox"></div>
   </section>
 
-  <section aria-label="Plano para iniciantes" data-tab="prog">
+  <section aria-label="Plano para iniciantes" data-pgs="treino" data-tab="prog">
     <h2>Plano do sofá aos 5 km</h2>
     <div class="planbox" id="planBox"></div>
   </section>
 
-  <section aria-label="Metas" data-tab="prog">
+  <section aria-label="Metas" data-pgs="treino" data-tab="prog">
     <h2>Metas</h2>
     <div class="sug" id="sugBox" hidden></div>
     <div class="goal">
@@ -1449,12 +1483,12 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     <p class="empty" id="historyEmpty">Nenhuma atividade ainda. A primeira aparece aqui quando você finalizar.</p>
   </section>
 
-  <section aria-label="Recordes" data-tab="prog">
+  <section aria-label="Recordes" data-pgs="medalhas" data-tab="prog">
     <h2>Recordes</h2>
     <div class="recs" id="recs"></div>
   </section>
 
-  <section aria-label="Conquistas" data-tab="prog">
+  <section aria-label="Conquistas" data-pgs="medalhas" data-tab="prog">
     <h2>Conquistas</h2>
     <p class="msg" id="streakText"></p>
     <div class="badges" id="badges"></div>
@@ -1801,6 +1835,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
         thumbCache = Object.create(null);
         if (sheetTrip) closeSheet();
         if (lastTripId && !tripById(lastTripId)) { lastTripId = null; $("resBox").hidden = true; $("shareLast").hidden = true; $("noteBox").hidden = true; }
+        feelShow();
         renderStats(); storeCheck();
       });
     });
@@ -1832,6 +1867,10 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       if (typeof sv.countdown === "boolean") settings.countdown = sv.countdown;
       if (typeof sv.autoPause === "boolean") settings.autoPause = sv.autoPause;
       if (sv.targetPace >= 120 && sv.targetPace <= 1200) settings.targetPace = +sv.targetPace;
+      if (sv.back && typeof sv.back === "object") {
+        if (typeof sv.back.on === "boolean") settings.back.on = sv.back.on;
+        if (backKmOk(sv.back.km)) settings.back.km = Math.round(sv.back.km*100)/100;
+      }
       if (sv.shareStyle === "neon" || sv.shareStyle === "poster" || sv.shareStyle === "receipt" || sv.shareStyle === "fera" || sv.shareStyle === "rastro") settings.shareStyle = sv.shareStyle;
       if (sv.interval) {
         var iv = sv.interval;
@@ -1841,6 +1880,10 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
         if (iv.rounds >= 1 && iv.rounds <= 50) settings.interval.rounds = Math.round(iv.rounds);
         if (iv.warm >= 0 && iv.warm <= 1800) settings.interval.warm = Math.round(iv.warm);
         if (iv.cool >= 0 && iv.cool <= 1800) settings.interval.cool = Math.round(iv.cool);
+      }
+      if (sv.water && typeof sv.water === "object") {
+        if (typeof sv.water.on === "boolean") settings.water.on = sv.water.on;
+        if (typeof sv.water.min === "number" && sv.water.min >= 5 && sv.water.min <= 120) settings.water.min = Math.round(sv.water.min);
       }
       if (sv.plan && typeof sv.plan === "object") {
         if (typeof sv.plan.on === "boolean") settings.plan.on = sv.plan.on;
@@ -1878,6 +1921,10 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       return shoeMap;
     }
   }
+  settings.water = {on:false, min:20}; /* lembrete de beber água */
+  /* aviso de voltar: km é o total, ida e volta; em centésimos, para a metade cair sempre em metros inteiros (o rascunho arredonda os metros) */
+  settings.back = {on:false, km:5};
+  function backKmOk(v){ return typeof v === "number" && v >= .5 && v <= 200; }
   try { applySettings(JSON.parse(localStorage.getItem(SKEY)), false); } catch(e) {}
   /* caminho do localStorage (sem banco): reescreve a lista toda. Se o histórico já estava no banco, marca para juntar depois */
   function persist(){
@@ -2001,7 +2048,8 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       ss.speak(u);
     } catch(e) {}
   }
-  function buzzPattern(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch(e) {} }
+  var buzzEnd = 0; /* quando a vibração atual termina */
+  function buzzPattern(p){ buzzEnd = mono() + p.reduce(function(a, b){ return a + b; }, 0); try { if (navigator.vibrate) navigator.vibrate(p); } catch(e) {} }
   /* sons dos botões: feitos na hora com Web Audio (sem arquivo, funciona sem internet).
      Cada nota: [começo s, frequência inicial, frequência final, duração s, volume, onda] */
   /* assinatura própria do Cromo Run: duas passadas graves (tum-tum) e uma arrancada que sobe. Os outros sons são pedaços dela.
@@ -2244,7 +2292,9 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       var t0 = run.startTs, e = elapsed();
       /* tsec: o tempo de cada ponto vai em segundos desde o início (startTs) */
       localStorage.setItem(DKEY, JSON.stringify({v:1, tsec:1, act:act, tm:tm ? 1 : 0, sp:tm ? tmSp.slice(-300) : [], startTs:t0, sec:Math.round(e), meters:Math.round(run.meters), splits:run.splits.slice(0, 300), savedAt:Date.now(),
+        bk:run.backSaid ? 1 : 0,
         mark:Math.round(run.splitMark*10)/10, ph:run.phaseKey, ivE:Math.round(Math.max(run.ivE, 0)*10)/10, hid:Math.round(run.hiddenSec),
+        wat:[Math.round(run.waterB*10)/10, run.waterK, run.waterS],
         points:thinPts(run.points, 4000).map(function(p){ var q = [Math.round(p.lat*1e5)/1e5, Math.round(p.lon*1e5)/1e5, p.brk ? 1 : 0]; if (isFinite(p.t)) { q.push(Math.round((p.t - t0)/1000)); if (typeof p.alt === "number" && isFinite(p.alt)) q.push(Math.round(p.alt)); } return q; })}));
     } catch(e) { draftFailed(e); }
   }
@@ -2401,6 +2451,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     run.cand = [];
     if (st === "auto") resumeFromAuto();
     acceptPoint(pt);
+    backCheck(); /* aqui, e não só no tick: com a tela apagada o GPS continua chegando e o relógio pode atrasar */
   }
   /* aviso único quando o sinal está tão ruim que os km não podem contar */
   function weakNotice(){
@@ -2475,7 +2526,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     }
     setGps("warn", "Procurando sinal…");
     run.lastCb = mono();
-    run.watch = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
+    run.watch = navigator.geolocation.watchPosition(function(p){ onPos(p); waterCheck(2); }, onErr, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
     run.timer = setInterval(tick, 1000);
     requestWake();
     return true;
@@ -2487,12 +2538,32 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     if (tm) { tmAdvance(); if (run.state === "running") drawRoute(); }
     renderLive();
     if (run.state !== "running" && run.state !== "auto") return;
+    backCheck();
+    if (!$("backInfo").hidden && run.meters - run.backAt > 300) $("backInfo").hidden = true;
     var e = elapsed();
     if (run.state === "running" && run.lastCb && mono() - run.lastCb > 15000) setGps("bad", "Sem sinal de GPS");
     if (mono() - run.draftAt > 30000) { run.draftAt = mono(); saveDraft(); }
     if (run.state === "running") { autoPauseCheck(e); }
     if (run.state === "running") { intervalCheck(e); paceCheck(e); }
+    waterCheck();
   }
+  /* Aviso de voltar: na metade da distância total, uma vez por atividade. Fica fora do acceptPoint para não falar
+     ao pausar ou finalizar; se a metade cair ali, avisa ao retomar. Com a opção desligada, passar da metade já conta
+     como avisado: ligar ou mudar a distância depois da metade não dispara um aviso atrasado. */
+  function backPast(){ return run.meters >= settings.back.km*500; }
+  function backCheck(){
+    if (run.state !== "running" || tm || run.backSaid || !backPast()) return;
+    run.backSaid = true;
+    if (!settings.back.on) return;
+    setMsg("Metade do caminho. Hora de voltar.", false);
+    $("backInfo").hidden = false; run.backAt = run.meters; /* o #msg fica atrás dos botões na corrida; esta dica fica à vista por 300 m */
+    /* se o aviso de km acabou de começar a vibrar, repete ele antes: uma vibração nova corta a anterior, e com a tela apagada não dá para esperar */
+    buzzPattern((buzzEnd > mono() ? [150, 80, 150, 350] : []).concat([300, 120, 300, 120, 300]));
+    if (settings.voice) coachSay("back"); /* entra na fila, depois do aviso de km se os dois caírem juntos */
+    saveDraft(); /* se o app fechar agora, não avisa de novo ao continuar */
+  }
+  /* a pessoa mexeu no ajuste: durante a atividade, só avisa se a metade ainda estiver à frente */
+  function backSync(){ if (isActive() && !tm) run.backSaid = backPast(); }
   /* Pausa automática: só pausa quando o GPS está mandando leituras boas e nenhuma mostra movimento
      por um tempo. Se o sinal some (túnel, árvores), o relógio continua, para o ritmo não sair falso. */
   function autoPauseCheck(e){
@@ -2544,8 +2615,11 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     }
     info.hidden = false; info.textContent = text; info.className = cls;
     if (key !== run.phaseKey) {
-      run.phaseKey = key; buzz();
-      if (key === "done") { renderControls(); buzzPattern([200, 80, 200, 80, 300]); }
+      run.phaseKey = key;
+      /* se outro aviso (voltar, km) ainda está vibrando, espera ele terminar */
+      var bw = buzzEnd - mono(), bp = key === "done" ? [200, 80, 200, 80, 300] : [250];
+      if (bw > 0) { setTimeout(function(){ buzzPattern(bp); }, bw + 200); buzzEnd = mono() + bw + 200 + bp.reduce(function(a, b){ return a + b; }, 0); } else buzzPattern(bp);
+      if (key === "done") renderControls();
       if (settings.voice) speak(coachLine("iv", {key:key, say:say}));
     }
   }
@@ -2571,11 +2645,40 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     }
   }
 
+  /* lembrete de beber água, pelo tempo de atividade. waterB = de onde conta, waterK = avisos já dados, waterS = intervalo em uso (0 = desligado) */
+  function waterSync(){
+    var s = settings.water.on ? settings.water.min * 60 : 0;
+    if (s !== run.waterS) { run.waterS = s; run.waterB = elapsed(); run.waterK = 0; } /* ligou ou mudou no meio: conta a partir daqui */
+  }
+  /* late: pelo GPS só avisa se o tick atrasou (tela apagada), para sair sempre depois do aviso de intervalo */
+  function waterCheck(late){
+    if (run.state !== "running") return;
+    waterSync();
+    if (!run.waterS) return;
+    var k = Math.floor((elapsed() - run.waterB - (late || 0)) / run.waterS);
+    if (k <= run.waterK) return;
+    run.waterK = k; /* passaram vários de uma vez: avisa uma vez só */
+    /* espera a vibração de outro aviso terminar, para não cortar */
+    var w = buzzEnd - mono(), pat = [200, 100, 200, 100, 200];
+    if (w > 0) setTimeout(function(){ buzzPattern(pat); }, w + 200); else buzzPattern(pat);
+    $("waterInfo").hidden = false; clearTimeout(run.waterT); run.waterT = setTimeout(function(){ $("waterInfo").hidden = true; }, 20000);
+    var m = $("msg"), txt = "Hora de beber água.";
+    if (m.textContent !== txt) {
+      var old = m.textContent, err = m.classList.contains("err");
+      setMsg(txt, false);
+      setTimeout(function(){ if (m.textContent === txt) setMsg(old, err); }, 20000);
+    }
+    if (settings.voice) coachSay("water");
+    run.draftAt = mono(); saveDraft(); /* se o app fechar agora, não repete o aviso ao recuperar */
+  }
+
   function resetRun(){
     run.meters = 0; run.last = null; run.weakSince = 0; run.weakSaid = false; run.points = []; run.acc = 0; run.splits = []; run.splitMark = 0;
+    run.backSaid = false; $("backInfo").hidden = true; $("waterInfo").hidden = true;
     run.refM = 0; run.refT = 0; run.phaseKey = ""; run.samples = []; run.paceSpokenAt = -100;
     run.lastE = 0; run.rejects = 0; run.hiddenAt = 0; run.hiddenSec = 0; run.brk = false; run.draftAt = mono();
     run.ivE = 0; run.ivOff = 0; run.wallSeg = 0; tmSp = []; tmPz = false; tmSaid = 0;
+    run.waterS = -1; waterSync(); run.waterB = 0;
     $("tmSyncT").innerHTML = "<b>Tempo diferente da esteira?</b><br>Iguale aqui, os km acompanham";
     disarmFinish();
   }
@@ -2598,7 +2701,8 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     }, 1000);
   }
   var lastFinishAt = -99999, startPrev = "";
-  function locSeen(){ try { return localStorage.getItem("cromorun.loc.v1") === "1"; } catch(e) { return true; } }
+  var locOkNow = false; /* aceito agora; vale mesmo se o celular estiver sem espaço para guardar */
+  function locSeen(){ if (locOkNow) return true; try { return localStorage.getItem("cromorun.loc.v1") === "1"; } catch(e) { return true; } }
   function inApp(){ if (window.CromoApp) return true; try { return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); } catch(e) { return false; } }
   function start(){
     if (mono() - lastFinishAt < 900) return;
@@ -2812,6 +2916,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       var li = document.createElement("li"); li.className = b.k; li.textContent = b.t; ul.appendChild(li);
     });
     $("resHead").textContent = hasRec ? "Novo recorde!" : "Atividade salva";
+    $("feelBox").hidden = false; feelShow();
     box.hidden = false;
     try { window.scrollTo(0, 0); } catch(e) {}
   }
@@ -2856,9 +2961,13 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     var sumS = 0; run.splits.forEach(function(x){ sumS += x; });
     run.acc = Math.max(0, d.sec); run.lastE = run.refT = run.acc; run.refM = run.meters;
     run.splitMark = isFinite(d.mark) && d.mark !== null ? Math.min(d.mark, run.acc) : Math.min(sumS, run.acc);
+    run.backSaid = d.bk === 1 && backPast(); /* se a distância aumentou depois do aviso, a nova metade ainda vale */
     run.phaseKey = typeof d.ph === "string" ? d.ph : "";
     run.ivE = isFinite(d.ivE) && d.ivE !== null ? Math.max(d.ivE, run.acc) : run.acc;
     run.ivOff = run.ivE - run.acc;
+    if (Array.isArray(d.wat) && d.wat.every(function(n){ return typeof n === "number" && n >= 0; })) { run.waterB = Math.min(d.wat[0], run.acc); run.waterK = d.wat[1]; run.waterS = d.wat[2]; }
+    else run.waterS = -1;
+    waterSync();
     run.hiddenSec = isFinite(d.hid) && d.hid !== null ? d.hid : 0;
     run.last = null; run.brk = true; run.cand = []; run.goodAt = [];
     run.state = "paused";
@@ -3301,9 +3410,13 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   /* resumos semanais, meta sugerida e alerta de volume */
   function weekKm(offset){
     var mon = mondayOf(new Date()), a = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7*offset).getTime(),
-        b = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7*(offset-1)).getTime(), km = 0, n = 0;
-    trips.forEach(function(r){ if (r.ts >= a && r.ts < b) { km += r.km; n++; } });
-    return {km:km, n:n};
+        b = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7*(offset-1)).getTime(), km = 0, n = 0, rn = 0, rk = 0, rs = 0, best = Infinity;
+    trips.forEach(function(r){ if (r.ts >= a && r.ts < b) {
+      km += r.km; n++;
+      /* ritmo da semana: só corridas de 1 km ou mais com tempo válido */
+      if (r.act === "run" && r.km >= 1 && r.sec > 0 && r.sec / r.km <= 1800) { rn++; rk += r.km; rs += r.sec; best = Math.min(best, r.sec / r.km); }
+    } });
+    return {km:km, n:n, rn:rn, pace:rn ? rs / rk : 0, best:rn ? best : 0};
   }
   function prevAvg(){
     var ws = [1,2,3,4].map(weekKm).filter(function(w){ return w.n > 0; });
@@ -3325,11 +3438,22 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       box.appendChild(b);
     }
   }
+  /* compara com a semana retrasada pelos valores mostrados (uma casa), para a conta bater na tela */
+  function weekVs(km, prev){
+    var d = Math.round(km * 10) - Math.round(prev * 10);
+    if (Math.round(prev * 10) <= 0) return "";
+    return d === 0 ? ", o mesmo que na semana retrasada" : ", " + fmtKm(Math.abs(d) / 10, 1) + " km a " + (d > 0 ? "mais" : "menos") + " do que na semana retrasada";
+  }
+  function weekPace(w){
+    if (!w.rn) return "";
+    var a = fmtPaceSec(w.pace), b = fmtPaceSec(w.best);
+    return w.rn === 1 || a === b ? " Ritmo de corrida: " + a + " /km." : " Nas corridas, ritmo médio de " + a + " /km e melhor ritmo de " + b + " /km.";
+  }
   function maybeWeekSummary(){
     var w = weekKm(1), key = ymd(mondayOf(new Date())), seen = null;
     try { seen = localStorage.getItem("cromorun.sum.v1"); } catch(e) {}
     if (!w.n || seen === key) return;
-    $("sumText").textContent = "Você fez " + w.n + (w.n === 1 ? " atividade" : " atividades") + " e somou " + fmtKm(w.km, 1) + " km.";
+    $("sumText").textContent = "Você fez " + w.n + (w.n === 1 ? " atividade" : " atividades") + " e somou " + fmtKm(w.km, 1) + " km" + weekVs(w.km, weekKm(2).km) + "." + weekPace(w);
     $("sumBox").hidden = false;
   }
 
@@ -3508,6 +3632,31 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       if (ws.atRisk) msg += " Faça uma atividade até domingo para não perder a sequência.";
     }
     $("evoMsg").textContent = msg;
+    var ft = feelTrend(); $("evoFeel").textContent = ft; $("evoFeel").hidden = !ft;
+  }
+  /* esforço marcado: últimas 4 semanas contra as 8 anteriores, mesmo tipo, distância até 15% diferente, 3 ou mais de cada lado */
+  function feelTrend(){
+    var now = Date.now(), cut = now - 28*86400000, from = now - 84*86400000, best = [];
+    function sum(l){ var o = {n:l.length, km:0, sec:0, f:0}; l.forEach(function(r){ o.km += r.km; o.sec += r.sec; o.f += r.feel; }); return o; }
+    ["run","walk","bike"].forEach(function(a){
+      var all = trips.filter(function(r){ return r.act === a && r.feel && r.sec > 0 && r.ts >= from && r.ts <= now; }), top = null;
+      /* cada atividade serve de referência; fica o grupo com mais atividades parecidas */
+      all.forEach(function(x){
+        var near = all.filter(function(r){ return Math.abs(r.km / x.km - 1) <= .15; });
+        var n = sum(near.filter(function(r){ return r.ts >= cut; })), o = sum(near.filter(function(r){ return r.ts < cut; }));
+        if (n.n < 3 || o.n < 3 || Math.abs(n.km / n.n / (o.km / o.n) - 1) > .15) return;
+        if (!top || n.n + o.n > top.c) top = {a:a, c:n.n + o.n, d:n.f / n.n - o.f / o.n, p:n.sec / n.km / (o.sec / o.km)};
+      });
+      if (top) best.push(top);
+    });
+    best.sort(function(x, y){ return y.c - x.c; });
+    for (var i = 0; i < best.length; i++) {
+      var g = best[i], nm = {run:"Corridas parecidas", walk:"Caminhadas parecidas", bike:"Pedais parecidos"}[g.a];
+      if (g.p > 1.03) continue; /* mais lento: não dá para comparar o esforço */
+      if (g.d <= -.5) return nm + " estão ficando mais leves para você.";
+      if (g.d >= .5 && g.p >= .95) return nm + " ficaram mais " + (g.a === "bike" ? "pesados" : "pesadas") + " nas últimas semanas. Que tal um dia de descanso?";
+    }
+    return "";
   }
   function renderStats(){
     var s = sums();
@@ -3538,6 +3687,37 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     for (var i = 0; i < trips.length; i++) if (trips[i].id === id) { found = trips[i]; old = found.note; found.note = text.trim().slice(0, 200); }
     if (!found) { cb(false); return; }
     saveTrips([found], [], function(ok){ if (!ok) found.note = old; cb(ok); });
+  }
+  /* esforço da atividade: 1 leve, 2 bom, 3 pesado; tocar de novo no escolhido desmarca */
+  var FEEL = ["", "Leve", "Bom", "Pesado"], feelPend = Object.create(null), feelErr = false;
+  function setFeel(id, v, cb){
+    var r = tripById(id); if (!r) { cb(false); return; }
+    /* toques rápidos: se a gravação falhar, volta ao último valor que foi mesmo salvo */
+    var q = feelPend[id] || (feelPend[id] = {n:0, saved:r.feel}), nv = r.feel === v ? undefined : v;
+    function put(x){ if (x) r.feel = x; else delete r.feel; }
+    q.n++; put(nv);
+    saveTrips([r], [], function(ok){
+      q.n--; if (ok) q.saved = nv;
+      if (!q.n) { if (!ok) put(q.saved); delete feelPend[id]; }
+      tabDirty.prog = 1; feelShow(); cb(ok);
+    });
+  }
+  function feelFill(seg, r, tap){
+    if (!seg.firstChild) [1, 2, 3].forEach(function(v){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = FEEL[v];
+      b.addEventListener("click", function(){ tap(v); }); seg.appendChild(b);
+    });
+    for (var i = 0; i < 3; i++) seg.children[i].setAttribute("aria-pressed", r && r.feel === i + 1 ? "true" : "false");
+  }
+  function feelShow(){
+    feelFill($("feelSeg"), lastTripId ? tripById(lastTripId) : null, function(v){
+      if (!lastTripId) return;
+      setFeel(lastTripId, v, function(ok){
+        if (!ok) setMsg("Não foi possível salvar o esforço. " + SPACE_FULL, true); else if (feelErr) setMsg("Esforço salvo.", false);
+        feelErr = !ok;
+      });
+      feelShow();
+    });
   }
   /* lista ordenada guardada para o "Mostrar mais" acrescentar só as próximas linhas; miniaturas do mapa em cache por id */
   var histSorted = [], thumbCache = Object.create(null);
@@ -3700,7 +3880,16 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     var p1 = document.createElement("p"); p1.textContent = histLine(r);
     hd.appendChild(h); hd.appendChild(p1);
     var ex = histExtra(r); if (ex) { var p2 = document.createElement("p"); p2.textContent = ex; hd.appendChild(p2); }
-    box.appendChild(hd);
+    var fl = document.createElement("p"), fs = document.createElement("div");
+    fs.className = "seg"; fs.style.margin = "4px 0 6px"; fs.setAttribute("role", "group"); fs.setAttribute("aria-label", "Como foi o esforço?");
+    function feelUpd(){ fl.textContent = r.feel ? "Esforço: " + FEEL[r.feel].toLowerCase() : "Como foi o esforço?"; feelFill(fs, r, feelTap); }
+    function feelTap(v){
+      var done = false;
+      setFeel(r.id, v, function(ok){ done = true; feelUpd(); if (!ok) { fl.textContent = "Não foi possível salvar o esforço."; histMsg("Não foi possível salvar o esforço. " + SPACE_FULL, true); } else histMsg(""); });
+      if (!done) feelUpd();
+    }
+    feelUpd(); hd.appendChild(fl);
+    box.appendChild(hd); box.appendChild(fs);
     box.appendChild(sheetItem("", "Ver a fera", "O animal que esta atividade acordou", function(){ closeSheet(true); feraOpen(r); }));
     var ks = ["run","walk","bike"], nx = ks[(ks.indexOf(r.act)+1) % 3];
     if (r.route && r.route.length > 1) box.appendChild(sheetItem("", "Salvar GPX", "Arquivo do percurso para outros apps", function(){ closeSheet(); exportGpx(r); }));
@@ -4814,10 +5003,10 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   }
   function exportCsv(){
     if (!trips.length) { dataMsg("Ainda não há atividades para exportar.", true); return; }
-    var rows = ["data;atividade;km;duracao_segundos;ritmo_min_km;velocidade_kmh;calorias;tenis;nota"];
+    var rows = ["data;atividade;km;duracao_segundos;ritmo_min_km;velocidade_kmh;calorias;tenis;nota;esforco"];
     trips.slice().sort(function(a,b){ return a.ts - b.ts; }).forEach(function(r){
       var pace = r.km > 0 ? (r.sec/60/r.km) : 0, speed = r.sec > 0 ? r.km/(r.sec/3600) : 0, shoe = r.shoe ? shoeById(r.shoe) : null;
-      rows.push([ymd(new Date(r.ts)) + " " + pad(new Date(r.ts).getHours()) + ":" + pad(new Date(r.ts).getMinutes()), actNm(r) || "", r.km.toFixed(3).replace(".", ","), r.sec, pace.toFixed(2).replace(".", ","), speed.toFixed(1).replace(".", ","), r.cal || "", csvText(shoe ? shoe.name : ""), csvText(r.note || "")].join(";"));
+      rows.push([ymd(new Date(r.ts)) + " " + pad(new Date(r.ts).getHours()) + ":" + pad(new Date(r.ts).getMinutes()), actNm(r) || "", r.km.toFixed(3).replace(".", ","), r.sec, pace.toFixed(2).replace(".", ","), speed.toFixed(1).replace(".", ","), r.cal || "", csvText(shoe ? shoe.name : ""), csvText(r.note || ""), r.feel ? FEEL[r.feel].toLowerCase() : ""].join(";"));
     });
     download("cromo-run-historico.csv", new Blob(["\ufeff" + rows.join("\r\n")], {type:"text/csv;charset=utf-8"}));
     dataMsg("Planilha exportada.", false);
@@ -4846,6 +5035,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     if (typeof r.shoe === "string") t.shoe = r.shoe.slice(0, 40);
     if (num(r.cal) && r.cal > 0 && r.cal < 20000) t.cal = Math.round(+r.cal);
     if (typeof r.note === "string") t.note = r.note.slice(0, 200);
+    if (r.feel === 1 || r.feel === 2 || r.feel === 3) t.feel = r.feel; /* esforço: leve, bom, pesado */
     if (r.sa === "bike" || r.sa === "run" || r.sa === "walk") t.sa = r.sa; /* tipo na gravação das parciais */
     if (r.tm) { t.tm = 1; if (Array.isArray(r.sp)) t.sp = r.sp.slice(0, 300).filter(function(p){ return Array.isArray(p) && num(p[0]) && num(p[1]) && p[0] >= 0 && p[1] > 0 && p[1] <= 30; }).map(function(p){ return [+p[0], +p[1]]; }); }
     if (r.src === "strava") t.src = "strava"; /* veio de um arquivo exportado do Strava */
@@ -5511,10 +5701,14 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     $("cdOn").checked = settings.countdown;
     $("apOn").checked = settings.autoPause;
     $("tpIn").value = settings.targetPace ? fmtPaceSec(settings.targetPace) : "";
+    $("backOn").checked = settings.back.on;
+    $("backKm").value = String(settings.back.km).replace(".", ",");
     $("ivOn").checked = settings.interval.on;
     $("ivRun").value = settings.interval.runSec;
     $("ivWalk").value = settings.interval.walkSec;
     $("ivN").value = settings.interval.rounds;
+    $("waterOn").checked = settings.water.on;
+    $("waterMin").value = settings.water.min;
     $("wIn").value = settings.weight ? String(settings.weight).replace(".", ",") : "";
     renderShoeSelect();
     applySun(); xSync();
@@ -5633,6 +5827,8 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   bindInt("ivRun", 5, 3600, function(v){ settings.interval.runSec = v; });
   bindInt("ivWalk", 0, 3600, function(v){ settings.interval.walkSec = v; });
   bindInt("ivN", 1, 50, function(v){ settings.interval.rounds = v; });
+  bindCheck("waterOn", function(v){ settings.water.on = v; waterSync(); saveDraft(); });
+  bindInt("waterMin", 5, 120, function(v){ settings.water.min = v; waterSync(); saveDraft(); });
   $("plAdd").addEventListener("click", function(){
     var c = cleanPl({name:$("plName").value, url:$("plUrl").value}), m = $("plMsg");
     m.hidden = false;
@@ -5646,6 +5842,12 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     var v = parsePace($("tpIn").value);
     if (v < 0) { $("tpMsg").hidden = false; }
     else { $("tpMsg").hidden = true; settings.targetPace = v; saveSettings(); if (!v) $("paceHint").hidden = true; renderMusic(); }
+    syncInputs();
+  });
+  bindCheck("backOn", function(v){ settings.back.on = v; backSync(); });
+  $("backKm").addEventListener("change", function(){
+    var v = Math.round(parseFloat($("backKm").value.replace(",", "."))*100)/100;
+    if (backKmOk(v) && v !== settings.back.km) { settings.back.km = v; saveSettings(); backSync(); }
     syncInputs();
   });
   $("wIn").addEventListener("change", function(){
@@ -5671,7 +5873,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     if (!lastTripId) return;
     setNote(lastTripId, $("noteIn").value, function(ok){
     if (!ok) { setMsg("Não foi possível salvar a nota. " + SPACE_FULL, true); return; }
-    $("noteBox").hidden = true; renderHistory();
+    $("noteBox").hidden = true; $("feelBox").hidden = true; renderHistory();
     setMsg("Nota salva.", false);
     });
   });
@@ -5786,6 +5988,11 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
 
   try { if (localStorage.getItem("cromorun.onb.v1") !== "1") $("obBox").hidden = false; } catch(e) { $("obBox").hidden = false; }
   function obDone(){ try { localStorage.setItem("cromorun.onb.v1", "1"); } catch(e) {} $("obBox").hidden = true; }
+  document.querySelectorAll("#progNav button").forEach(function(b){ b.addEventListener("click", function(){
+    document.body.setAttribute("data-pg", b.getAttribute("data-pg"));
+    document.querySelectorAll("#progNav button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    try { window.scrollTo(0, 0); } catch(e) {}
+  }); });
   document.querySelectorAll("#tabbar button").forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-go")); }); });
   /* ao voltar da política de privacidade, cai no Perfil, onde a pessoa estava */
   (function(){
@@ -5874,7 +6081,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   $("obBike").addEventListener("click", function(){ setAct("bike"); obDone(); });
   $("obTm").addEventListener("click", function(){ tmOn(true); obDone(); });
   $("obZero").addEventListener("click", function(){ settings.plan = {on:true, week:1, session:1}; settings.voice = true; saveSettings(); syncInputs(); setAct("run"); renderPlan(); obDone(); setMsg("Plano ativo. Liguei o aviso por voz para dizer quando correr e quando caminhar. Toque em Iniciar para o primeiro treino.", false); });
-  $("locOk").addEventListener("click", function(){ try { localStorage.setItem("cromorun.loc.v1", "1"); } catch(e) {} $("locBox").hidden = true; start(); try { var mb = document.querySelector('#controls [data-role="main"]'); if (mb) mb.focus(); } catch(e) {} });
+  $("locOk").addEventListener("click", function(){ locOkNow = true; try { localStorage.setItem("cromorun.loc.v1", "1"); } catch(e) {} $("locBox").hidden = true; start(); try { var mb = document.querySelector('#controls [data-role="main"]'); if (mb) mb.focus(); } catch(e) {} });
   $("locNo").addEventListener("click", function(){ $("locBox").hidden = true; setMsg("Sem a localização o app não consegue medir a distância nem desenhar o percurso. Quando quiser, toque em Iniciar de novo. Se preferir, registre a atividade em Histórico > \"Adicionar atividade manualmente\".", false); });
   $("resClose").addEventListener("click", function(){ $("resBox").hidden = true; });
   $("sumOk").addEventListener("click", function(){ try { localStorage.setItem("cromorun.sum.v1", ymd(mondayOf(new Date()))); } catch(e) {} $("sumBox").hidden = true; });
@@ -6180,7 +6387,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     var list = (settings.monthMedals || []).slice().reverse();
     box.textContent = "";
     box.appendChild(mkEl("h3", "mmh", "Medalhas cromo do mês"));
-    if (!list.length) { box.appendChild(mkEl("p", "msg", "Complete o desafio do mês (lá em cima, em Desafios) para ganhar a sua primeira medalha cromo. Cada mês tem cor e emblema próprios.")); return; }
+    if (!list.length) { box.appendChild(mkEl("p", "msg", "Complete o desafio do mês para ganhar a sua primeira medalha cromo. Cada mês tem cor e emblema próprios.")); return; }
     function add(parent, x){
       var p = mmParse(x.k), it = mkEl("div", "mmi");
       it.appendChild(mmSvg(p.m, true));
@@ -6696,7 +6903,9 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     padrao: {
       start:["Já!"], km:["Quilômetro {n}. Ritmo de {p} por quilômetro."], kmBike:["Quilômetro {n}. Velocidade de {v} quilômetros por hora."],
       fast:["Desacelere um pouco."], slow:["Acelere um pouco."],
+      back:["Metade do caminho. Hora de voltar."],
       ivWarm:["Aquecimento. Caminhe."], ivRun:["Ciclo {n}. Corra."], ivWalk:["Caminhe."], ivCool:["Desaquecimento. Caminhe."], ivDone:["Treino completo. Bom trabalho."],
+      water:["Hora de beber água."],
       autoPause:["Pausa automática."], autoResume:["Retomando."],
       record:["Recorde! {w}"], goal:["Meta da semana batida!"], sample:["Quilômetro 1. Ritmo de 6 minutos por quilômetro."]
     },
@@ -6706,11 +6915,13 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       kmBike:["Quilômetro {n}! Velocidade de {v} quilômetros por hora. Bora, tá voando!", "Mais um! Quilômetro {n}, a {v} quilômetros por hora. Segue assim!", "Quilômetro {n} na conta. {v} quilômetros por hora. Mandou bem!"],
       fast:["Calma, segura um pouquinho. Desacelere um pouco.", "Tá rápido! Desacelere um pouco pra guardar energia."],
       slow:["Bora, acelere um pouco!", "Vamos lá, acelere um pouco. Você consegue!"],
+      back:["Metade do caminho! Hora de voltar. Bora pra casa!", "Já foi metade! Hora de voltar. Mandou bem!"],
       ivWarm:["Aquecimento. Caminhe, sem pressa.", "Começando com calma. Aquecimento: caminhe."],
       ivRun:["Ciclo {n}. Corra! Bora!", "Ciclo {n}. Corra, no seu ritmo!"],
       ivWalk:["Caminhe. Respira e recupera.", "Caminhe. Boa! Agora recupera andando."],
       ivCool:["Desaquecimento. Caminhe, tá quase.", "Desaquecimento. Caminhe e solta o corpo."],
       ivDone:["Treino completo. Mandou muito bem!", "Treino completo! Arrasou hoje."],
+      water:["Hora de beber água. Dá um golinho aí!", "Bora hidratar! Hora de beber água."],
       autoPause:["Pausa automática. Respira aí.", "Pausa automática."], autoResume:["Retomando. Bora!", "Retomando, vamos nessa!"],
       pause:["Pausado. Descansa aí.", "Pausado. Te espero aqui."], resume:["Retomando. Bora!", "Voltamos! Retomando."],
       finish:["Fechou! {k} quilômetros em {d}. Mandou bem!", "Atividade salva: {k} quilômetros em {d}. Arrasou!"],
@@ -6723,11 +6934,13 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       kmBike:["Olha aí! Mais um quilômetro! Quilômetro {n}, a {v} quilômetros por hora!", "Que fase! Quilômetro {n} na conta! Velocidade de {v} quilômetros por hora!", "Lá vai! Quilômetro {n}! {v} quilômetros por hora, que categoria!"],
       fast:["Segura a emoção! Desacelere um pouco!", "Calma, que a partida é longa! Desacelere um pouco!"],
       slow:["É agora! Acelere um pouco!", "A torcida pede mais! Acelere um pouco!"],
+      back:["Fim do primeiro tempo! Metade do caminho, hora de voltar!", "Metade do caminho! Vira o jogo, é hora de voltar!"],
       ivWarm:["Começa o aquecimento! Caminhe!", "Aquecimento no gramado! Caminhe!"],
       ivRun:["Ciclo {n}! Corra! Lá vai!", "Começa o ciclo {n}! Corra!"],
       ivWalk:["Caminhe! Hora de recuperar o fôlego!", "Intervalo de jogo! Caminhe!"],
       ivCool:["Reta final! Desaquecimento. Caminhe!", "Desaquecimento! Caminhe, que o jogo tá acabando!"],
       ivDone:["Fim de jogo! Treino completo! Que atuação!", "Apita o árbitro! Treino completo!"],
+      water:["Parada para hidratação! Hora de beber água!", "Olha a água! Hora de beber água, craque!"],
       autoPause:["Parou a partida! Pausa automática.", "Pausa automática! Jogo parado."], autoResume:["Recomeça a partida! Retomando!", "Bola rolando de novo! Retomando!"],
       pause:["Tempo técnico! Pausado.", "Jogo parado! Pausado."], resume:["Volta o jogo! Retomando!", "Bola rolando! Retomando!"],
       finish:["Termina a partida! {k} quilômetros em {d}! Que atuação!", "Fim de jogo! {k} quilômetros em {d}!"],
