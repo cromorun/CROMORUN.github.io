@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-faqbcDRUzZR5j5C3vkxusm6ORkdhdOU/f6Z+pJhwoyE=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-c+gvxibBiq52K6q2qdT4Zrc0ORaOjMdjcOP9DEoZiJQ=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-6EDGRp0IZM4d5ltnass4hk/erIZCJn5bYHt7rW+Ilhs=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-JcpWRP+EHR6kEaKK9q61a54jdDUxfre+uTZKs+1wxXA=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -496,7 +496,9 @@ body.active .controls .btn.danger{overflow-wrap:normal;font-size:clamp(14px,4.6v
 /* compartilhar: escolha do estilo da imagem (Neon, Pôster, Recibo, Fera, Rastro) */
 #shareBox .seg.styles{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:8px}
 #shareBox .seg.styles button{grid-column:span 2}
-#shareBox .seg.styles button:nth-child(n+4){grid-column:span 3}
+/* Sem fundo: só na prévia do app, uma cor escura lisa para dar para ver os números brancos */
+.shtheme[hidden]{display:none}
+.sharePrev.vazado{background:#0B1C2B;box-shadow:none}
 #shareBox .seg.styles button{min-height:44px;padding:10px 2px}
 .shtheme{display:block;margin-top:10px}.shtheme select{margin-top:6px;width:100%}
 /* v32: minha prova, retrospectiva do ano e medalha cromo do mês */
@@ -1286,11 +1288,13 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
       <button type="button" data-style="receipt" aria-pressed="false">Recibo</button>
       <button type="button" data-style="fera" aria-pressed="false">Fera</button>
       <button type="button" data-style="rastro" aria-pressed="false">Rastro</button>
+      <button type="button" data-style="limpo" aria-pressed="false">Sem fundo</button>
     </div>
     <label class="shtheme">Tema da imagem<select id="shareTheme"><option value="auto">Automático, pela data</option><option value="none">Sem tema</option><option value="natal">Natal</option><option value="reveillon">Ano Novo</option><option value="carnaval">Carnaval</option><option value="pascoa">Páscoa</option><option value="junina">Festa Junina</option><option value="criancas">Dia das Crianças</option></select></label>
     <label class="check"><input type="checkbox" id="shareHide" checked> Esconder início e fim do percurso</label>
     <p class="msg">Protege o lugar de onde você saiu, que costuma ser a sua casa.</p>
-    <div class="row"><button type="button" class="btn primary" id="shareGo">Compartilhar</button><button type="button" class="btn" id="shareClose">Fechar</button></div>
+    <p class="msg" id="shareTip" hidden>Salve a imagem e coloque por cima da sua foto ou vídeo no app de edição que você usa.</p>
+    <div class="row"><button type="button" class="btn primary" id="shareGo">Compartilhar</button><button type="button" class="btn" id="shareSave" hidden>Salvar imagem</button><button type="button" class="btn" id="shareClose">Fechar</button></div>
   </section>
 
   <section class="banner" id="locBox" hidden data-tab="run" aria-label="Permissão de localização">
@@ -1871,7 +1875,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
         if (typeof sv.back.on === "boolean") settings.back.on = sv.back.on;
         if (backKmOk(sv.back.km)) settings.back.km = Math.round(sv.back.km*100)/100;
       }
-      if (sv.shareStyle === "neon" || sv.shareStyle === "poster" || sv.shareStyle === "receipt" || sv.shareStyle === "fera" || sv.shareStyle === "rastro") settings.shareStyle = sv.shareStyle;
+      if (sv.shareStyle === "neon" || sv.shareStyle === "poster" || sv.shareStyle === "receipt" || sv.shareStyle === "fera" || sv.shareStyle === "rastro" || sv.shareStyle === "limpo") settings.shareStyle = sv.shareStyle;
       if (sv.interval) {
         var iv = sv.interval;
         if (typeof iv.on === "boolean") settings.interval.on = iv.on;
@@ -4202,7 +4206,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   var SHARE_PAL = {run:[[166,242,13],[255,106,31]], walk:[[31,184,242],[166,242,13]], bike:[[255,46,148],[255,106,31]]};
   /* tinta do carimbo do Recibo: mais escura, para ler no papel claro */
   var SHARE_INK = {run:"#D9480B", walk:"#0A7FB0", bike:"#D3166F"};
-  var SHARE_STYLES = {neon:"Neon", poster:"Pôster", receipt:"Recibo", fera:"Fera", rastro:"Rastro"};
+  var SHARE_STYLES = {neon:"Neon", poster:"Pôster", receipt:"Recibo", fera:"Fera", rastro:"Rastro", limpo:"Sem fundo"};
   /* enfeites de época do cartão (share-<época>.svg): faixa do alto, frase, pendentes, dois desenhos e o chapéu, cada um num lugar fixo da folha */
   var SHARE_TH = {
     natal:{msg:"FELIZ NATAL E BOAS CORRIDAS!", cols:["#FFFFFF", "#DDF1FF"], k:"dot"},
@@ -4847,7 +4851,50 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       x.fillText(when.toLocaleDateString("pt-BR", {day:"numeric", month:"long", year:"numeric"}) + "   ·   cromorun.com.br", W/2, L.url); spaced(0);
     }
 
-    if (style === "fera") drawFera(); else if (style === "rastro") drawRastro(); else if (style === "poster") drawPoster(); else if (style === "receipt") drawReceipt(); else drawNeon();
+    /* ---------- Sem fundo: só o percurso e os números, para pôr em cima de uma foto ou vídeo ---------- */
+    function drawLimpo(){
+      var y = 40;
+      /* nada atrás: sem sombra, sem contorno e sem caixa */
+      function put(t, px, py, fill){ x.fillStyle = fill; x.fillText(t, px, py); }
+      x.textBaseline = "alphabetic"; x.lineCap = "round"; x.lineJoin = "round";
+      if (route.length > 1) {
+        /* o percurso como pista de atletismo: faixa na cor da atividade com duas raias brancas */
+        var bh = story ? 800 : 470, lw = story ? 26 : 22, pts = project(60, y, W - 120, bh, 40), t0 = 1/0, b0 = -1/0;
+        pts.forEach(function(p){ t0 = Math.min(t0, p[1]); b0 = Math.max(b0, p[1]); });
+        var up = t0 - y - 40; pts.forEach(function(p){ p[1] -= up; }); b0 -= up;
+        strokeRoute(pts, lw, 1);
+        x.beginPath(); pts.forEach(function(p, k){ if (!k || p[2]) x.moveTo(p[0], p[1]); else x.lineTo(p[0], p[1]); });
+        x.lineWidth = lw*0.42; x.strokeStyle = "#FFFFFF"; x.stroke();
+        strokeRoute(pts, lw*0.42 - 6, 1);
+        var e = pts[pts.length - 1];
+        x.fillStyle = WHITE; x.beginPath(); x.arc(e[0], e[1], lw*0.7, 0, 7); x.fill();
+        x.fillStyle = acol(1); x.beginPath(); x.arc(e[0], e[1], lw*0.36, 0, 7); x.fill();
+        y = b0 + (story ? 90 : 60);
+      }
+      /* números limpos: retos, brancos e leves, com bastante espaço */
+      var NW = "600", kmTxt = fmtKmCut(r.km), ns = fit(kmTxt, NW, story ? 290 : 240, 760, 120), nf = x.font;
+      spaced(-ns*0.03); var w1 = x.measureText(kmTxt).width; spaced(0);
+      var uf = "500 " + Math.round(ns*0.2) + "px " + FONT; x.font = uf; var uw = x.measureText("km").width, sx = (W - w1 - uw - 22)/2; y += ns*0.74;
+      x.textAlign = "left"; x.font = nf; spaced(-ns*0.03); put(kmTxt, sx, y, "#FFFFFF"); spaced(0);
+      x.font = uf; put("km", sx + w1 + 22, y, "#FFFFFF");
+      /* tempo, ritmo e calorias */
+      var stats = [[fmtTime(r.sec), "Tempo"], [paceOrSpeed(r.km, r.sec, r.act), r.act === "bike" ? "km/h" : "Ritmo /km"]];
+      if (r.cal > 0) stats.push([calTxt, "kcal"]);
+      y += story ? 150 : 128; var cw = Math.min(300, (W - 160)/stats.length), x0 = (W - cw*stats.length)/2;
+      x.textAlign = "center";
+      stats.forEach(function(t, k){
+        var cx = x0 + cw*(k + 0.5); fit(t[0], NW === "300" ? "400" : "600", story ? 70 : 62, cw - 30, 30); put(t[0], cx, y, "#FFFFFF");
+        x.font = "500 " + (story ? 30 : 27) + "px " + FONT; put(t[1], cx, y + (story ? 46 : 42), "#FFFFFF");
+      });
+      /* assinatura */
+      y += story ? 150 : 128; x.textAlign = "left"; x.font = "italic 800 " + (story ? 40 : 36) + "px " + FONT;
+      var a = x.measureText("CROMO ").width, z = x.measureText("RUN").width;
+      put("CROMO ", (W - a - z)/2, y, "#FFFFFF"); put("RUN", (W - a - z)/2 + a, y, "#A6F20D");
+      /* corta a sobra de baixo, para a figura ficar fácil de arrastar na foto */
+      var o = document.createElement("canvas"); o.width = W; o.height = Math.min(H, Math.ceil(y + 50)); o.getContext("2d").drawImage(c, 0, 0); c = o;
+    }
+
+    if (style === "limpo") drawLimpo(); else if (style === "fera") drawFera(); else if (style === "rastro") drawRastro(); else if (style === "poster") drawPoster(); else if (style === "receipt") drawReceipt(); else drawNeon();
     return c;
   }
   /* tela da Fera: desenha o percurso, ele vira o contorno do animal e a fera acorda */
@@ -4939,20 +4986,22 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   function syncShareStyle(){
     var cur = shareStyle();
     document.querySelectorAll("#shareBox [data-style]").forEach(function(o){ o.setAttribute("aria-pressed", o.getAttribute("data-style") === cur ? "true" : "false"); });
+    /* Sem fundo: a pessoa salva para pôr na foto dela; o tema de época não entra nesse estilo */
+    var lp = cur === "limpo"; $("shareSave").hidden = !lp; $("shareTip").hidden = !lp; $("shareTheme").parentNode.hidden = lp;
   }
   function renderSharePrev(){
     var st = shareState, r = st.r; if (!r) return;
-    st.file = null; st.blob = null; $("shareGo").disabled = true;
+    st.file = null; st.blob = null; $("shareGo").disabled = true; $("shareSave").disabled = true;
     var hide = $("shareHide").checked, fmt = st.fmt, style = shareStyle();
     var tid = shareThemeId(r);
     function stale(){ return st.r !== r || st.fmt !== fmt || shareStyle() !== style || $("shareHide").checked !== hide || shareThemeId(r) !== tid; }
     loadShareTheme(tid, function(th){ if (stale()) return;
     drawShare(r, fmt, hide, style, th).toBlob(function(blob){
       if (!blob || stale()) return;
-      st.blob = blob; $("shareGo").disabled = false;
+      st.blob = blob; $("shareGo").disabled = false; $("shareSave").disabled = false;
       try { st.file = new File([blob], "cromo-run-" + ymd(new Date(r.ts)) + ".png", {type:"image/png"}); } catch(e) { st.file = null; }
       if (st.url) { try { URL.revokeObjectURL(st.url); } catch(e) {} }
-      st.url = URL.createObjectURL(blob); $("sharePrev").src = st.url;
+      st.url = URL.createObjectURL(blob); $("sharePrev").src = st.url; $("sharePrev").classList.toggle("vazado", style === "limpo");
     }, "image/png"); });
   }
   function shareTrip(r){
@@ -6069,6 +6118,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   $("shareHide").addEventListener("change", renderSharePrev);
   $("shareTheme").addEventListener("change", renderSharePrev);
   $("shareGo").addEventListener("click", shareGo);
+  $("shareSave").addEventListener("click", function(){ var st = shareState; if (st.r && st.blob) download("cromo-run-sem-fundo-" + ymd(new Date(st.r.ts)) + ".png", st.blob); });
   $("shareClose").addEventListener("click", closeShare);
   $("feraClose").addEventListener("click", feraClose);
   $("feraBox").addEventListener("close", function(){ cancelAnimationFrame(feraRaf); feraTrip = null; });
