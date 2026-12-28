@@ -16,38 +16,26 @@
   ],
   "icons": [
     {
-      "src": "logo-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "logo-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "logo-1024.png",
-      "sizes": "1024x1024",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "logo-maskable-192.png",
+      "src": "icon-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "logo-maskable-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "logo-maskable-1024.png",
-      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "maskable"
     }
@@ -63,7 +51,7 @@
       "url": "./?act=run",
       "icons": [
         {
-          "src": "logo-96.png",
+          "src": "icon-96.png",
           "sizes": "96x96",
           "type": "image/png"
         }
@@ -75,7 +63,7 @@
       "url": "./?act=walk",
       "icons": [
         {
-          "src": "logo-96.png",
+          "src": "icon-96.png",
           "sizes": "96x96",
           "type": "image/png"
         }
@@ -87,7 +75,7 @@
       "url": "./?act=bike",
       "icons": [
         {
-          "src": "logo-96.png",
+          "src": "icon-96.png",
           "sizes": "96x96",
           "type": "image/png"
         }

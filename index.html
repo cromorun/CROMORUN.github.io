@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0ELqeHU4qG1YkQ/niGwNX5BRQMKOYB8btkrudT9R324=' 'sha256-NqdAR+wIiRwhHfB+MwNTxs27xZJlNL6V2SRhMzjb4PY=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-ZU3iexxhz4epjvWBW4ZJnCgg8KkjxunUFL3+m2uuArg=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-DmTc0mJNC590+SszKsUR4NP+/Ax1PFCbvHxTIKQjTAk=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-Q8xTX/Ec99gWwUf2q9f2rfjvb5eOwmzfceYWD8sX+lM=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -17,15 +17,15 @@
 <meta property="og:title" content="Cromo Run: app de corrida, caminhada e pedal">
 <meta property="og:description" content="Registre os quilômetros da sua corrida, caminhada ou pedal com GPS. Sem conta, sem anúncios, dados só no seu celular.">
 <meta property="og:url" content="https://www.cromorun.com.br/">
-<meta property="og:image" content="https://www.cromorun.com.br/og-logo.png">
+<meta property="og:image" content="https://www.cromorun.com.br/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo do Cromo Run">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-title" content="Cromo Run">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
-<link rel="apple-touch-icon" href="logo-apple-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 /* Layout: one-column phone app. Live panel on top, then totals, weekly chart, goals, history, records, achievements, shoes. */
 :root{
@@ -1232,35 +1232,6 @@ body.sun #obBox details{border:0}
 #locBox .lcbt{margin-top:auto;display:flex;flex-direction:column;gap:10px}#locBox .lcbt .btn{flex:none;width:100%;min-height:54px}
 @media (max-height:700px){#locBox .lcmap{display:none}}
 #locBox .btn.lcno{background:transparent;border-color:transparent;box-shadow:none;min-height:48px}
-/* v61: tema branco (escolha em Perfil > Tela). Parte do modo sol, com contornos leves e as cores da logo clara */
-#splash.claro{background:#FFFFFF}
-body.sun.claro{--bg:#FFFFFF;--surface:#FFFFFF;--surface2:#F3F6FA;--fg:#141B3C;--muted:#4C5872;--line:#DCE3EC;--line2:#8593AB;--hair:#E4E9F0;
- --accent:#1467CF;--accent-fg:#FFFFFF;--cool:#0B7FB8;--hot:#C94700;--pink:#D3006A;--ok:#2E7D00;--warn:#C94700;--bad:#D0213A;--dot:#8593AB}
-body.sun.claro .brand{color:#141B3C}
-body.sun.claro .emblem{border-radius:0}
-body.sun.claro .panel,body.sun.claro .banner,body.sun.claro .result,body.sun.claro details,body.sun.claro .rec,body.sun.claro #history li,body.sun.claro .chal .ch,body.sun.claro .badge.on,body.sun.claro .group,body.sun.claro .totals,body.sun.claro .season,body.sun.claro .race-top,body.sun.claro .retrocard,body.sun.claro .mm,body.sun.claro .mmi{border:1px solid #DCE3EC}
-body.sun.claro .panel.live{background:#fff;border:1px solid #DCE3EC;box-shadow:0 10px 30px rgba(20,27,60,.08)}
-body.sun.claro .group details,body.sun.claro #obBox details{border:0}
-body.sun.claro .badge{box-shadow:inset 0 0 0 1px #DCE3EC}
-body.sun.claro details.inner,body.sun.claro .reschips div,body.sun.claro .resbadges li{background:#F3F6FA;border:0}
-body.sun.claro .gps{border:0;background:#F3F6FA}
-body.sun.claro .seg{background:#EEF2F7}
-body.sun.claro .seg button[aria-pressed="true"],body.sun.claro #livePanel .seg button[aria-pressed="true"]{background:#fff;color:#141B3C;box-shadow:0 1px 4px rgba(20,27,60,.16)}
-body.sun.claro .btn,body.sun.claro .panel .btn,body.sun.claro .banner .btn{border:1.5px solid #B4BFD0;color:#141B3C}
-body.sun.claro .btn.primary,body.sun.claro .panel .btn.primary,body.sun.claro .banner .btn.primary{background:#A6F20D;border-color:#A6F20D;color:#141B3C}
-body.sun.claro .btn.primary.go{box-shadow:0 8px 20px rgba(120,180,0,.28)}
-body.sun.claro .btn.danger,body.sun.claro .panel .btn.danger{background:#D0213A;border-color:#D0213A;color:#fff}
-body.sun.claro .weekdots .ball i{background:linear-gradient(135deg,#0CC8F5,#A6F20D)}
-body.sun.claro .weekdots .ball.none i{background:transparent}
-body.sun.claro .weekdots .ball.future i{background:#C3CCD9}
-body.sun.claro .bar{background:#EEF2F7;border:0}
-body.sun.claro .tabbar{border-top:1px solid #DCE3EC}
-body.sun.claro .chart .bar-day{fill:#0CB4E6}
-body.sun.claro .chart .bar-today{fill:#1467CF}
-body.sun.claro.active .controls{border-top:1px solid #DCE3EC}
-body.sun.claro dialog.sheet{border-top:0}
-body.sun.claro:not([class*="season-"]){--sa:#0CC8F5;--sb:#A6F20D;--sc:#FF6A1F;--sd:#FF2E94}
-body.sun.claro .emblem,body.sun.claro #locBox .lctop img{content:url(emblema-claro.png)}
 </style>
 </head>
 <body data-tab="run">
@@ -1282,11 +1253,6 @@ body.sun.claro .emblem,body.sun.claro #locBox .lctop img{content:url(emblema-cla
     var df = Math.round((Date.UTC(y, mo, day) - Date.UTC(y, Math.floor(n/31) - 1, n % 31 + 1)) / 864e5);
     return df >= -51 && df <= -46 ? "carnaval" : df >= -7 && df <= 1 ? "pascoa" : "";
   }
-  /* tema branco: abertura branca com a logo clara (o corredor fica no mesmo lugar, para os enfeites de época encaixarem) */
-  try {
-    var ts = JSON.parse(localStorage.getItem("cromorun.settings.v1") || "{}") || {}, sol = ts.sun === true && ts.sunRun !== true;
-    if (!sol && (ts.theme === "claro" || (ts.theme === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches))) { s.classList.add("claro"); s.querySelector("img").src = "abertura-clara.jpg"; }
-  } catch (e) {}
   try { var q = new URLSearchParams(location.search).get("abertura"); if (ids.indexOf(q) >= 0) { id = q; s.setAttribute("data-demo", "1"); } } catch (e) {}
   if (!id) {
     try { var sv = JSON.parse(localStorage.getItem("cromorun.settings.v1") || "{}"); if (sv && sv.themes === false) on = false; } catch (e) {}
@@ -1295,7 +1261,7 @@ body.sun.claro .emblem,body.sun.claro #locBox .lctop img{content:url(emblema-cla
   if (!id) return;
   var im = new Image(720, 1280);
   im.alt = ""; im.onerror = function () { im.remove(); };
-  im.src = "splash-" + id + ".svg" + (s.classList.contains("claro") ? "#claro" : "");
+  im.src = "splash-" + id + ".svg";
   s.setAttribute("data-season", id); s.appendChild(im);
 })();
 </script>
@@ -1584,7 +1550,6 @@ body.sun.claro .emblem,body.sun.claro #locBox .lctop img{content:url(emblema-cla
   <section aria-label="Tela" data-tab="perfil">
     <h2>Tela</h2>
     <div class="sunbox group">
-      <label>Tema do app<select id="themeSel"><option value="escuro">Escuro</option><option value="claro">Branco</option><option value="auto">Igual ao celular</option></select></label>
       <label class="check"><input type="checkbox" id="sunOn"> Modo sol (tela clara, mais fácil de ler no sol forte)</label>
       <label>Usar o modo sol<select id="sunWhen"><option value="always">Sempre</option><option value="run">Só durante a atividade</option></select></label>
       <label class="check"><input type="checkbox" id="thOn"> Temas de datas especiais (Carnaval, Páscoa, Festa Junina, Natal, Ano Novo)</label>
@@ -1946,7 +1911,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   /* precisa vir antes da leitura dos ajustes: cleanPl usa esta lista */
   var MUSIC_HOSTS = ["open.spotify.com", "music.youtube.com", "www.youtube.com", "youtube.com", "youtu.be", "www.deezer.com", "deezer.com", "link.deezer.com", "music.apple.com", "soundcloud.com", "on.soundcloud.com", "tidal.com", "listen.tidal.com", "music.amazon.com", "music.amazon.com.br", "spotify.link", "m.youtube.com"];
   var settings = {voice:false, countdown:true, autoPause:false, targetPace:0,
-    interval:{on:false, runSec:60, walkSec:120, rounds:6, warm:0, cool:0}, weight:0, shoes:[], shoe:null, playlists:[], goalWeek:10, goalMonth:40, plan:{on:false, week:1, session:1}, lastAct:"run", lastBackup:0, sun:false, sunRun:false, theme:"escuro"};
+    interval:{on:false, runSec:60, walkSec:120, rounds:6, warm:0, cool:0}, weight:0, shoes:[], shoe:null, playlists:[], goalWeek:10, goalMonth:40, plan:{on:false, week:1, session:1}, lastAct:"run", lastBackup:0, sun:false, sunRun:false};
   /* valida os ajustes vindos do aparelho ou de um backup; com merge, junta tênis e playlists em vez de trocar */
   function applySettings(sv, merge){
     if (!sv || typeof sv !== "object") return;
@@ -2002,7 +1967,6 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       if (typeof sv.goalMonth === "number" && sv.goalMonth > 0 && sv.goalMonth <= 100000) settings.goalMonth = sv.goalMonth;
       if (typeof sv.sun === "boolean") settings.sun = sv.sun;
       if (typeof sv.sunRun === "boolean") settings.sunRun = sv.sunRun;
-      if (sv.theme === "escuro" || sv.theme === "claro" || sv.theme === "auto") settings.theme = sv.theme;
       if (sv.voiceStyle === "padrao" || sv.voiceStyle === "parceiro" || sv.voiceStyle === "narrador") settings.voiceStyle = sv.voiceStyle;
       if (typeof sv.themes === "boolean") settings.themes = sv.themes;
       if (typeof sv.fera === "boolean") settings.fera = sv.fera;
@@ -3902,22 +3866,14 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       return li;
   }
   /* ---------- modo sol: tela clara e de alto contraste para usar no sol forte ---------- */
-  var lightMq = null; try { lightMq = window.matchMedia("(prefers-color-scheme: light)"); } catch(e) {}
-  function phoneLight(){ return !!(lightMq && lightMq.matches); }
   function applySun(){
-    var sunNow = !!settings.sun && (!settings.sunRun || isActive());
-    /* tema branco: usa a base clara do modo sol; com o modo sol ligado, vale o contraste forte dele */
-    var white = !sunNow && (settings.theme === "claro" || (settings.theme === "auto" && phoneLight()));
-    var on = sunNow || white;
-    try { document.body.classList.toggle("sun", on); document.body.classList.toggle("claro", white); } catch(e) {}
+    var on = !!settings.sun && (!settings.sunRun || isActive());
+    try { document.body.classList.toggle("sun", on); } catch(e) {}
     try { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", on ? "#FFFFFF" : "#0B1C2B"); } catch(e) {}
     var c = $("sunOn"), w = $("sunWhen");
-    if ($("themeSel")) $("themeSel").value = settings.theme;
     if (c) c.checked = !!settings.sun;
     if (w) { w.value = settings.sunRun ? "run" : "always"; w.disabled = !settings.sun; }
   }
-  $("themeSel").addEventListener("change", function(){ settings.theme = $("themeSel").value; saveSettings(); applySun(); });
-  if (lightMq && lightMq.addEventListener) lightMq.addEventListener("change", function(){ if (settings.theme === "auto") applySun(); });
   $("sunOn").addEventListener("change", function(){ settings.sun = $("sunOn").checked; saveSettings(); applySun(); });
   $("sunWhen").addEventListener("change", function(){ settings.sunRun = $("sunWhen").value === "run"; saveSettings(); applySun(); });
   /* ---------- histórico: linha compacta e menu "Mais opções" (folha que sobe da parte de baixo) ---------- */

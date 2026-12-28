@@ -1,24 +1,22 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
 /* O APK do Android também se atualiza por este arquivo: ele lê o número da versão aqui e baixa os arquivos listados em SHELL e EXTRA.
    Aumente o número a cada versão, nunca diminua, e escreva os nomes dos arquivos por inteiro. */
-var CACHE = "cromo-run-v62";
+var CACHE = "cromo-run-v63";
 var PREFIX = "cromo-run-";
 var SHELL = [
   "./",
   "index.html",
   "privacy.html",
   "manifest.webmanifest",
-  "logo-96.png",
-  "logo-192.png",
-  "logo-512.png",
-  "logo-maskable-192.png",
-  "logo-maskable-512.png",
-  "logo-apple-180.png",
+  "icon-96.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-192.png",
+  "icon-maskable-512.png",
+  "apple-touch-icon.png",
   "emblem.png",
   "emblem-s.png",
-  "splash.jpg",
-  "abertura-clara.jpg",
-  "emblema-claro.png"
+  "splash.jpg"
 ];
 /* artes de época: ficam num cache próprio, que não é baixado de novo a cada versão e pode falhar sem travar a atualização */
 var EXTRA = [
@@ -35,7 +33,7 @@ var EXTRA = [
   "splash-criancas.svg",
   "share-criancas.svg"
 ];
-var EXTRA_CACHE = PREFIX + "epoca-2"; /* mude o número só quando um desses arquivos mudar */
+var EXTRA_CACHE = PREFIX + "epoca-3"; /* mude o número só quando um desses arquivos mudar */
 function extras() {
   return caches.open(EXTRA_CACHE).then(function (c) {
     return Promise.all(EXTRA.map(function (u) {
