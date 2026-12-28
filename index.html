@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-DmTc0mJNC590+SszKsUR4NP+/Ax1PFCbvHxTIKQjTAk=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-bbrdpGGAVrsH1ItgLgr0Ysp9vNGMokSoQAXjv8jsAR8=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-06Z/I14mb+YO82zpB7JsD6PLa78qeM3laRYW/WMqsZM=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-8oEYL4SEooYBwrgZaJnGi9a6Vab4MHz1OddEU97LIBs=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1063,12 +1063,6 @@ body.active .szdeco{display:none}
 @media print{.szdeco{display:none}}
 /* v33b: gorro/chapéu de época em cima do número de km (desenho parado, sem custo de bateria) */
 .km::before{content:none}
-body[class*="season-"]:not(.active) #km{padding-top:.16em}
-body.season-natal #km::before{content:"";display:inline-block;width:.62em;height:.47em;margin-right:-.62em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18' width='22' height='16.5' class='szhat'%3E%3Cpath d='M20.5 13C20.2 6.5 16.6 2.6 12.3 3c-3.6.4-6.1 2.4-7.8 4.8 2.6-.4 5 .6 6 2.6-.6.9-1.3 1.8-1.7 2.6z' fill='%23E0283C'/%3E%3Cpath d='M12.3 3c2.4.4 4.6 3.6 5 9.6l3.2.4C20.2 6.5 16.6 2.6 12.3 3z' fill='%23A8102A'/%3E%3Crect x='7.3' y='11.6' width='14.4' height='4.8' rx='2.4' fill='%23F7F4EE'/%3E%3Ccircle cx='4.4' cy='8' r='2.6' fill='%23F7F4EE'/%3E%3Cpath d='M8.6 13.2h12' stroke='%23D9D3C8' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(-.02em,-.30em) rotate(-16deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
-body.season-reveillon #km::before{content:"";display:inline-block;width:.44em;height:.44em;margin-right:-.44em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' width='17' height='17'%3E%3Cpath d='M10 2.5 16 17H4z' fill='%23F2C14E'/%3E%3Cpath d='M8.2 6.9 11.4 5.6l.8 2-5 2.1zM6.4 11.3l6.9-2.8.9 2.1-8.8 3.6zM4.6 15.7l10.7-4.3.8 2-12 4.7z' fill='%23E8EEF3'/%3E%3Cpath d='M3.4 16.6h13.2' stroke='%23C99A2E' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M10 .2l.9 1.6 1.7.4-1.2 1.2.2 1.8-1.6-.8-1.6.8.2-1.8L7.4 2.2l1.7-.4z' fill='%23FFE6A8'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.04em,-.34em) rotate(-12deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
-body.season-carnaval #km::before{content:"";display:inline-block;width:.42em;height:.42em;margin-right:-.42em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' width='16' height='16'%3E%3Cpath d='M9 16.5C6 12 3.5 8.5 1.5 3c4 1.6 6.8 5.4 8.6 11.6z' fill='%23FF2E94'/%3E%3Cpath d='M10 16.5c-.4-5.4.4-10.4 3-15 1.4 5 .4 10.2-1.6 15z' fill='%23FFD23F'/%3E%3Cpath d='M10.8 16.6c2.2-4.6 4.8-7.6 8.2-9.4-.8 4.2-3.6 7.8-7.2 10z' fill='%231FB8F2'/%3E%3Crect x='6.4' y='15.4' width='7.8' height='3.2' rx='1.6' fill='%23B66BFF'/%3E%3Ccircle cx='10.3' cy='17' r='1' fill='%23FFE6A8'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.06em,-.36em) rotate(-10deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
-body.season-pascoa #km::before{content:"";display:inline-block;width:.5em;height:.46em;margin-right:-.5em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20' width='23' height='21'%3E%3Cg transform='rotate(-24 7 19)'%3E%3Cpath d='M7 19.5C4.4 15 4.2 6 6.4 1.6 8.8 6 9.6 15 7.6 19.5z' fill='%23F7F4EE' stroke='%238796A3' stroke-width='.7'/%3E%3Cpath d='M6.8 16c-1-3.6-1-8 .1-11.2 1 3.2 1 7.6.3 11.2z' fill='%23FFB3C7'/%3E%3C/g%3E%3Cg transform='rotate(-6 13 19)'%3E%3Cpath d='M13 19.5c-2.6-4.4-2.6-12.6-.3-16.6 2.4 4 2.8 12 .9 16.6z' fill='%23F7F4EE' stroke='%238796A3' stroke-width='.7'/%3E%3Cpath d='M12.8 16.2c-1-3.4-1-7.4.1-10.2 1 2.8 1 6.8.3 10.2z' fill='%23FFB3C7'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:translate(.02em,-.38em) rotate(-8deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
-body.season-junina #km::before{content:"";display:inline-block;width:.66em;height:.38em;margin-right:-.66em;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14' width='20' height='12'%3E%3Cellipse cx='12' cy='10.6' rx='11' ry='2.8' fill='%23E2B862' stroke='%239A6A24' stroke-width='.8'/%3E%3Cpath d='M6.2 10.2C6.4 4.4 8.6 2 12 2s5.6 2.4 5.8 8.2z' fill='%23EDCB7A' stroke='%239A6A24' stroke-width='.8'/%3E%3Cpath d='M6.4 8.4c3.6 1 7.6 1 11.2 0l.2 1.8c-3.8 1-7.8 1-11.6 0z' fill='%23E0283C'/%3E%3Crect x='13.2' y='3.8' width='2.8' height='2.6' rx='.4' fill='%231FB8F2' transform='rotate(14 14.6 5.1)'/%3E%3Cpath d='M2.4 11.6l1.4-1M20.2 11.8l1.4-1.2M9 12.8l.6-1.2M15 12.8l-.4-1.2' stroke='%239A6A24' stroke-width='.6'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(-.04em,-.24em) rotate(-10deg);pointer-events:none;filter:drop-shadow(0 .03em .04em rgba(0,0,0,.35))}
 
 /* Modo bolso: tela preta e travada; o app segue aberto, então o GPS continua */
 #pkBtn{align-self:stretch;flex:none;min-height:52px}
@@ -7221,7 +7215,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     junina:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="s1" d="M14 2.5c1 4 6 6.4 6 12a6 6 0 0 1-12 0c0-3 1.6-4.6 2.8-6.2.4 2 1.2 3 2.2 3.4-.6-3.4.2-6.6 1-9.2z"/><path class="s2" d="M14 11.5c.8 2 3.2 3.2 3.2 5.6a3.2 3.2 0 0 1-6.4 0c0-1.6 1-2.4 1.8-3.4.2 1 .6 1.4 1 1.6-.2-1.4 0-2.6.4-3.8z"/><path class="sl s4" d="M5 25.5l18-4M5 21.5l18 4" style="stroke-width:2.6"/></svg>',
     criancas:'<svg viewBox="0 0 28 28" aria-hidden="true"><path class="sl s4" d="M11 17.5c-.6 3 1.6 4.4.6 8M19 15.5c.4 3.4-1.4 5 .2 9.5"/><ellipse class="s1" cx="10.6" cy="10.6" rx="5.6" ry="6.6"/><ellipse class="s3" cx="18.8" cy="9" rx="4.8" ry="5.8"/><path class="s1" d="M9.8 17.1h1.6l-.8 1.4z"/><path class="s3" d="M18.2 14.7h1.4l-.6 1.2z"/></svg>'
   };
-  var SEASON_ORN = {natal:1, reveillon:1, carnaval:1, junina:1};
+  var SEASON_ORN = {}; /* v65: menos enfeite no topo, sem o desenho extra ao lado do nome */
   function seasonFor(d){
     var y = d.getFullYear(), mo = d.getMonth(), day = d.getDate();
     var now = new Date(y, mo, day).getTime(), DAY = 864e5;
@@ -7259,10 +7253,9 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   function szQ(p0, c, p2, t){ var u = 1 - t; return [u*u*p0[0] + 2*u*t*c[0] + t*t*p2[0], u*u*p0[1] + 2*u*t*c[1] + t*t*p2[1]]; }
   function szF(n){ return Math.round(n * 10) / 10; }
   function szRail(id, L){
-    var W = L.W, y = L.ry, x0 = L.x0, xe = W - 3, hand = L.hand, out = [], i, k;
+    var W = L.W, y = L.ry, x0 = 3, xe = W - 3, out = [], i, k;
     var n = Math.max(2, Math.round((xe - x0) / 46)), w = (xe - x0) / n, sag = 6;
-    var drop = "M" + szF(hand[0]) + " " + szF(hand[1]) + "C" + szF(hand[0] + 4) + " " + szF(hand[1] + (y - hand[1]) * .55) + " " + szF(x0 - 1) + " " + szF(y - 2) + " " + szF(x0) + " " + szF(y);
-    var path = drop, segs = [];
+    var path = "M" + szF(x0) + " " + szF(y), segs = [];
     for (i = 0; i < n; i++) {
       var a = [x0 + i*w, y], b = [x0 + (i + 1)*w, y], c = [x0 + (i + .5)*w, y + sag*2];
       segs.push([a, c, b]); path += "Q" + szF(c[0]) + " " + szF(c[1]) + " " + szF(b[0]) + " " + szF(b[1]);
@@ -7271,8 +7264,8 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     if (id === "natal" || id === "reveillon") {
       var cols = id === "natal" ? ["#FF4B5C", "#FFC83D", "#3DD68C", "#4FC3F7"] : ["#F2C14E", "#E8EEF3", "#FFE6A8", "#C9D3DC"];
       var pts = [], j = 0;
-      if (y - hand[1] > 30) pts.push([hand[0] + 4.4, hand[1] + (y - hand[1]) * .5]);
-      segs.forEach(function(s){ pts.push(szQ(s[0], s[1], s[2], .3)); pts.push(szQ(s[0], s[1], s[2], .7)); });
+      
+      segs.forEach(function(s){ pts.push(szQ(s[0], s[1], s[2], .5)); });
       out.push(wire);
       pts.forEach(function(p){
         var col = cols[j % cols.length], d = (j * .37 % 1.6).toFixed(2), px = szF(p[0]), py = szF(p[1]);
@@ -7284,7 +7277,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       out.push('<path class="szstr" d="' + path + '" stroke="#FF2E94"/><path class="szstr" d="' + path + '" stroke="#FFD23F" stroke-dasharray="5 5"/>');
       var cc = ["#1FB8F2", "#B66BFF", "#FFD23F", "#FF2E94"];
       segs.forEach(function(s, i){
-        [s[0], szQ(s[0], s[1], s[2], .5)].forEach(function(p, m){
+        [szQ(s[0], s[1], s[2], .5)].forEach(function(p, m){
           var d = "M0 0", t;
           for (t = 1; t <= 12; t++) d += "L" + szF(2.4 * Math.sin(t * .95)) + " " + szF(t * 1.15);
           out.push('<g transform="translate(' + szF(p[0]) + ' ' + szF(p[1]) + ')"><path class="szcurl" d="' + d + '" stroke="' + cc[(i*2 + m) % 4] + '" style="animation-delay:' + ((i*2 + m) * .23 % 1.2).toFixed(2) + 's"/></g>');
@@ -7294,19 +7287,19 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       var fc = ["#E0283C", "#FFC83D", "#1FB8F2", "#3DD68C", "#FF2E94", "#FF6A1F"], q = 0;
       out.push(wire);
       segs.forEach(function(s){
-        for (k = 0; k < 5; k++) {
-          var p = szQ(s[0], s[1], s[2], .1 + k * .2), px = szF(p[0]), py = szF(p[1]);
+        for (k = 0; k < 3; k++) {
+          var p = szQ(s[0], s[1], s[2], .2 + k * .3), px = szF(p[0]), py = szF(p[1]);
           out.push('<path class="szflag" d="M' + szF(p[0] - 3.4) + " " + py + "h6.6v7.6l-3.3-2.3-3.3 2.3z" + '" fill="' + fc[q % fc.length] + '" style="animation-delay:' + (q * .11 % 1.4).toFixed(2) + 's"/>');
           q++;
         }
       });
     } else if (id === "pascoa") {
       var eggs = [["#FFB3C7", "#fff"], ["#9EE6C8", "#5B3DB0"], ["#7A4A2A", "#F2C14E"], ["#C7B3FF", "#fff"], ["#FFE08A", "#FF6A8A"]];
-      var top = L.sy, xs = [], lim = L.W - 8, base = L.x0 + 10, xx;
-      xs = [base, base + 9, base + 18.5];
-      for (xx = base + 56; xx < lim - 8; xx += 52) xs.push(xx);
+      var top = L.sy, xs = [], lim = L.W - 8, base = 20, xx;
+      xs = [];
+      for (xx = base; xx < lim - 8; xx += 52) xs.push(xx);
       xs.forEach(function(x, i){
-        var h = x + 9 < L.gL ? 11 : Math.min(11, L.gap), ew = h * .76;
+        var h = Math.min(8, L.gap), ew = h * .76;
         if (h < 6) return;
         var e = eggs[i % eggs.length], cx = szF(x + ew/2), rx = szF(ew/2), by = szF(top + .4), hh = szF(h);
         out.push('<g transform="translate(' + cx + ' ' + by + ')"><g class="szegg" style="animation-delay:' + (i * .3 % 1.8).toFixed(1) + 's"><path d="M0 ' + (-hh) + 'C' + rx + ' ' + (-hh) + ' ' + rx + ' ' + szF(-h*.2) + ' ' + rx + ' ' + szF(-h*.36) + 'C' + rx + ' ' + szF(-h*.08) + ' ' + szF(ew*.3) + ' 0 0 0S' + (-rx) + ' ' + szF(-h*.08) + ' ' + (-rx) + ' ' + szF(-h*.36) + 'C' + (-rx) + ' ' + szF(-h*.2) + ' ' + (-rx) + ' ' + (-hh) + ' 0 ' + (-hh) + 'z" fill="' + e[0] + '"/>' +
@@ -7316,22 +7309,6 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       });
     }
     return '<svg class="szrail" width="' + szF(W) + '" height="' + szF(y + 22) + '" viewBox="0 0 ' + szF(W) + ' ' + szF(y + 22) + '" aria-hidden="true">' + out.join("") + "</svg>";
-  }
-  var SZ_P = {
-    natal:{n:9, cls:["szsnow", "szdot"]},
-    reveillon:{n:8, cls:["szspark", "szdot szgold"]},
-    carnaval:{n:11, cls:["szconf c0", "szconf c1", "szconf c2", "szconf c3", "szconf c4 round"]},
-    pascoa:{n:6, cls:["szpet p0", "szpet p1", "szpet p2"]}
-  };
-  var SZ_SNOW = '<svg viewBox="0 0 10 10"><path d="M5 .6v8.8M1.2 2.8l7.6 4.4M1.2 7.2l7.6-4.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>';
-  var SZ_STAR = '<svg viewBox="0 0 10 10"><path d="M5 0l1.3 3.7L10 5 6.3 6.3 5 10 3.7 6.3 0 5l3.7-1.3z" fill="currentColor"/></svg>';
-  function szBurst(c1, c2){
-    var s = '<svg viewBox="-14 -14 28 28">', i;
-    for (i = 0; i < 10; i++) {
-      var a = i * Math.PI / 5, ca = Math.cos(a), sa = Math.sin(a), col = i % 2 ? c2 : c1;
-      s += '<path d="M' + szF(ca*4) + " " + szF(sa*4) + "L" + szF(ca*9.5) + " " + szF(sa*9.5) + '" stroke="' + col + '" stroke-width="1.3" stroke-linecap="round"/><circle cx="' + szF(ca*12) + '" cy="' + szF(sa*12) + '" r="1.1" fill="' + col + '"/>';
-    }
-    return s + "</svg>";
   }
   var seasonCur = "", seasonTimer = null, szKey = "", szPlayT = null, szInit = false;
   function seasonPlay(){
@@ -7356,7 +7333,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     var key = id + [L.W, L.ex, L.ey, L.ew, L.sy, L.gL].map(Math.round).join(",");
     if (key === szKey && !force) return;
     szKey = key;
-    var h = "", R = szRnd(7 + id.length * 31), P = SZ_P[id], i;
+    var h = ""; /* v65: sem partículas nem fogos em volta do nome */
     if (id !== "criancas") h += szRail(id, L);
     if (SZ_HEAD[id]) h += '<span class="szhead szh-' + id + '" style="left:' + szF(L.head[0]) + 'px;top:' + szF(L.head[1]) + 'px">' + SZ_HEAD[id] + "</span>";
     if (id === "criancas") {
@@ -7364,20 +7341,6 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
       h += '<span class="szhead szballoons" style="left:' + szF(L.hand[0]) + 'px;top:' + szF(L.hand[1]) + 'px"><svg width="34" height="34" viewBox="-17 -30 34 34">';
       bc.forEach(function(b, i){ h += '<g class="szbal" style="animation-delay:' + (i*.4) + 's"><path d="M0 0Q' + (b[1]*.3) + " " + (b[2]*.5) + " " + b[1] + " " + (b[2] + 5) + '" fill="none" stroke="#8796A3" stroke-width=".7"/><ellipse cx="' + b[1] + '" cy="' + b[2] + '" rx="4" ry="5" fill="' + b[0] + '"/><path d="M' + (b[1] - .9) + " " + (b[2] + 5.4) + "h1.8l-.9-1.2z" + '" fill="' + b[0] + '"/><ellipse cx="' + (b[1] - 1.4) + '" cy="' + (b[2] - 2) + '" rx="1" ry="1.6" fill="#fff" opacity=".5"/></g>'; });
       h += "</svg></span>";
-    }
-    if (id === "reveillon") {
-      var bx = bR ? bR.left - hr.left : L.ex + L.ew + 8, bw = bR ? bR.width : 120;
-      [[bx + bw*.2, L.ey - 3, "#F2C14E", "#FFE6A8", 0], [bx + bw*.72, L.ey - 1, "#E8EEF3", "#F2C14E", .9], [L.ex + L.ew*.28, L.ey - 5, "#FFE6A8", "#C9D3DC", 1.7]].forEach(function(f){
-        h += '<span class="szfw" style="left:' + szF(f[0]) + "px;top:" + szF(f[1]) + "px;animation-delay:" + f[4] + 's">' + szBurst(f[2], f[3]) + "</span>";
-      });
-    }
-    if (P) {
-      var x1 = L.ex + 4, x2 = Math.min(L.W - 12, L.ex + L.ew + (bR ? bR.width : 140) + 10);
-      for (i = 0; i < P.n; i++) {
-        var px = x1 + (x2 - x1) * ((i + R() * .8) / P.n), py = L.ey - 4 + R() * L.eh * .5, fy = L.ry + 26 - py;
-        var cl = P.cls[i % P.cls.length], inner = /szsnow/.test(cl) ? SZ_SNOW : /szspark/.test(cl) ? SZ_STAR : "";
-        h += '<span class="szp ' + cl + '" style="left:' + szF(px) + "px;top:" + szF(py) + "px;--fy:" + szF(fy) + "px;--fx:" + szF((R() - .5) * 22) + "px;--r:" + Math.round((R() - .5) * 720) + "deg;animation-duration:" + (4 + R() * 1.5).toFixed(2) + "s;animation-delay:" + (R() * 4.5).toFixed(2) + 's">' + inner + "</span>";
-      }
     }
     d.innerHTML = h;
   }
