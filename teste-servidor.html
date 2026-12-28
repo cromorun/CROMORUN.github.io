@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cromo Run Teste</title>
+<style>
+  :root { --fundo:#f4f5f2; --cartao:#fff; --texto:#1b211d; --suave:#5d675f; --linha:#d5dad4; --cor:#176b43; --erro:#a32a1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo:#121613; --cartao:#1c221e; --texto:#edf1ed; --suave:#a3ada5; --linha:#353e37; --cor:#2b8a5b; --erro:#ff9a8c; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px; background:var(--fundo); color:var(--texto); font:17px/1.5 system-ui,sans-serif; }
+  main { max-width:440px; margin:auto; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  h2 { font-size:1.15rem; margin:0 0 12px; }
+  p { margin:0 0 16px; color:var(--suave); }
+  section { background:var(--cartao); border:1px solid var(--linha); border-radius:12px; padding:18px; margin-bottom:16px; }
+  label { display:block; margin-bottom:12px; }
+  input { display:block; width:100%; margin-top:4px; padding:12px; font:inherit; color:inherit; background:var(--fundo); border:1px solid var(--linha); border-radius:8px; }
+  button { width:100%; padding:13px; margin-top:6px; font:inherit; font-weight:600; border-radius:8px; border:1px solid var(--cor); background:var(--cor); color:#fff; cursor:pointer; }
+  button.leve { background:transparent; color:var(--texto); border-color:var(--linha); }
+  button:disabled { opacity:.55; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { padding:12px 0; border-top:1px solid var(--linha); }
+  li:first-child { border-top:0; }
+  #aviso { min-height:1.5em; color:var(--texto); }
+  #aviso.erro { color:var(--erro); }
+  [hidden] { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cromo Run Teste</h1>
+  <p>Página de teste do servidor. Separada do aplicativo.</p>
+  <p id="aviso" role="status"></p>
+
+  <section id="entrada">
+    <h2>Sua conta</h2>
+    <form id="formConta">
+      <label>E-mail <input id="email" type="email" autocomplete="email" required></label>
+      <label>Senha (6 letras ou números, no mínimo) <input id="senha" type="password" minlength="6" autocomplete="current-password" required></label>
+      <button type="submit" value="criar">Criar conta</button>
+      <button type="submit" value="entrar" class="leve">Já tenho conta, entrar</button>
+    </form>
+  </section>
+
+  <div id="dentro" hidden>
+    <section>
+      <h2>Salvar uma corrida de mentira</h2>
+      <form id="formCorrida">
+        <label>Distância em km <input id="km" inputmode="decimal" value="5" required></label>
+        <label>Tempo em minutos <input id="min" inputmode="decimal" value="30" required></label>
+        <button type="submit">Salvar corrida</button>
+      </form>
+    </section>
+    <section>
+      <h2>Minhas corridas</h2>
+      <ul id="lista"></ul>
+    </section>
+    <button id="sair" class="leve" type="button">Sair</button>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  function avisar(texto, erro) { $('aviso').textContent = texto; $('aviso').className = erro ? 'erro' : ''; }
+  function traduzir(e) {
+    const m = (e && e.message) || '';
+    if (/not confirmed/i.test(m)) return 'Falta confirmar o e-mail. Abra a mensagem que chegou e toque no link.';
+    if (/invalid login/i.test(m)) return 'E-mail ou senha não batem.';
+    if (/already registered/i.test(m)) return 'Esse e-mail já tem conta. Toque em entrar.';
+    if (/rate limit/i.test(m)) return 'Muitos e-mails enviados agora. Tente de novo daqui a uma hora.';
+    if (/fetch/i.test(m)) return 'Não consegui falar com o servidor. Confira a internet e abra a página no navegador.';
+    return 'Deu erro: ' + m;
+  }
+
+  if (!window.supabase) {
+    avisar('A página não carregou inteira. Abra no navegador, com internet.', true);
+  } else {
+    // Chave pública: pode ficar na página. Quem protege os dados são as regras do banco.
+    const banco = supabase.createClient('https://xiikerqkbkrmheuzejmh.supabase.co', 'sb_publishable_TLQjAzKHkpkDn4YELiN-vA_56mDBMcO');
+
+    async function listar() {
+      const { data, error } = await banco.from('corridas').select('distancia_m,duracao_s,iniciada_em').order('iniciada_em', { ascending: false });
+      if (error) return avisar(traduzir(error), true);
+      $('lista').replaceChildren(...(data.length ? data : [null]).map(c => {
+        const li = document.createElement('li');
+        li.textContent = c
+          ? (c.distancia_m / 1000).toLocaleString('pt-BR') + ' km em ' + Math.round(c.duracao_s / 60) + ' min, ' + new Date(c.iniciada_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+          : 'Nenhuma corrida ainda.';
+        return li;
+      }));
+    }
+    function mostrar(sessao) {
+      $('entrada').hidden = !!sessao;
+      $('dentro').hidden = !sessao;
+      if (sessao) listar(); else $('lista').replaceChildren();
+    }
+
+    $('formConta').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const criar = !ev.submitter || ev.submitter.value === 'criar';
+      const dados = { email: $('email').value.trim(), password: $('senha').value };
+      avisar('Um instante...');
+      const { data, error } = criar ? await banco.auth.signUp(dados) : await banco.auth.signInWithPassword(dados);
+      if (error) return avisar(traduzir(error), true);
+      if (!data.session) return avisar('Conta criada. Abra seu e-mail, toque no link de confirmação, volte aqui e toque em entrar.');
+      avisar('Você entrou como ' + data.user.email + '.');
+      mostrar(data.session);
+    });
+
+    $('formCorrida').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const km = parseFloat($('km').value.replace(',', '.')), min = parseFloat($('min').value.replace(',', '.'));
+      if (!(km > 0 && min > 0)) return avisar('Coloque a distância e o tempo em números.', true);
+      const { error } = await banco.from('corridas').insert({ distancia_m: Math.round(km * 1000), duracao_s: Math.round(min * 60) });
+      if (error) return avisar(traduzir(error), true);
+      avisar('Corrida salva no servidor.');
+      listar();
+    });
+
+    $('sair').addEventListener('click', async () => { await banco.auth.signOut(); avisar('Você saiu.'); mostrar(null); });
+    banco.auth.getSession().then(({ data }) => mostrar(data.session));
+  }
+</script>
+</body>
+</html>
