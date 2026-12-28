@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyauvhq8GBROxRwUjDHPF+KTd7ynV6LAa0R7UxnGB7k=' 'sha256-g/CoYcPRIcxKr8SOKJRzU7Xtzn6cKNAH0BUnYdJFd68=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo='; style-src 'sha256-e49gvDDijYkOS1M+c/A3QqthAAObN0qwEWnibF6AL1c=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://xiikerqkbkrmheuzejmh.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyauvhq8GBROxRwUjDHPF+KTd7ynV6LAa0R7UxnGB7k=' 'sha256-g/CoYcPRIcxKr8SOKJRzU7Xtzn6cKNAH0BUnYdJFd68=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo='; style-src 'sha256-GJt7v9u+LqSKLthjHcs+nEpp0XpGvmRN2mBYdXlFVmA=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://xiikerqkbkrmheuzejmh.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run (cópia de teste)</title>
@@ -1205,6 +1205,10 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
 #locBox .lcbt{margin-top:auto;display:flex;flex-direction:column;gap:10px}#locBox .lcbt .btn{flex:none;width:100%;min-height:54px}
 @media (max-height:700px){#locBox .lcmap{display:none}}
 #locBox .btn.lcno{background:transparent;border-color:transparent;box-shadow:none;min-height:48px}
+/* v64: nome com a letra da logo */
+.brand .nome{height:31px;width:auto;display:block}
+@media (max-width:359px){.brand .nome{height:26px}}
+body.sun .brand .nome{content:url(nome-claro.png)}
 </style>
 </head>
 <body data-tab="run">
@@ -1244,7 +1248,7 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   <header>
     <div class="brandwrap">
       <img class="emblem" src="emblem-s.png" alt="" width="65" height="40">
-      <h1 class="brand">Cromo <span>Run</span></h1>
+      <h1 class="brand"><img class="nome" src="nome-escuro.png" alt="Cromo Run Sportivo" width="128" height="31"></h1>
     </div>
     <div class="gps"><span class="dot" id="gpsDot"></span><span id="gpsText">Pronto para iniciar</span><span class="sr" id="gpsSr" role="status"></span></div>
   </header>
