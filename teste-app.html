@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyauvhq8GBROxRwUjDHPF+KTd7ynV6LAa0R7UxnGB7k=' 'sha256-g/CoYcPRIcxKr8SOKJRzU7Xtzn6cKNAH0BUnYdJFd68=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo='; style-src 'sha256-wo0WVePiykBIuGGzJM38UvAa1LdKCDXNpSfgKUjPc0w=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://xiikerqkbkrmheuzejmh.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyauvhq8GBROxRwUjDHPF+KTd7ynV6LAa0R7UxnGB7k=' 'sha256-g/CoYcPRIcxKr8SOKJRzU7Xtzn6cKNAH0BUnYdJFd68=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo='; style-src 'sha256-e49gvDDijYkOS1M+c/A3QqthAAObN0qwEWnibF6AL1c=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://xiikerqkbkrmheuzejmh.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run (cópia de teste)</title>
@@ -20,7 +20,7 @@
   /* Cores da marca: fundo azul-marinho do logo, ciano, verde-limão, laranja e rosa. Tema escuro único. */
   --bg:#0B1C2B; --surface:#112638; --fg:#F2F7FB; --muted:#B5C7D6; --line:#203A50; --line2:#5B7A93;
   --accent:#A6F20D; --accent-fg:#0B1C2B; --cool:#1FB8F2; --hot:#FF6A1F; --pink:#FF2E94;
-  --ok:#A6F20D; --warn:#FF6A1F; --bad:#FF5C9A;
+  --ok:#A6F20D; --warn:#FF6A1F; --bad:#FF5468; --dot:#8FB0C8;
   --display:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   --body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   color-scheme:dark;
@@ -292,8 +292,8 @@ body.active #route{height:96px}
 .weekdots .wd{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .weekdots .ball{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .weekdots .ball i{display:block;border-radius:50%;background:linear-gradient(135deg,#1FB8F2,#A6F20D)}
-.weekdots .ball.none i{width:10px;height:10px;background:transparent;border:2px solid var(--line2)}
-.weekdots .ball.future i{width:8px;height:8px;background:var(--line);border:0}
+.weekdots .ball.none i{width:10px;height:10px;background:transparent;border:2px solid var(--dot)}
+.weekdots .ball.future i{width:8px;height:8px;background:var(--line2);border:0}
 .weekdots .today .ball{box-shadow:0 0 0 2px var(--accent)}
 .weekdots small{color:var(--muted);font:700 12px var(--body)}
 .weekdots .today small{color:var(--accent)}
@@ -447,7 +447,7 @@ body.active section[aria-label="Música"]:has(#myLists:empty){display:none}
 }
 
 /* modo sol: fundo claro, texto quase preto, bordas fortes (contraste AA) */
-body.sun{--bg:#FFFFFF;--surface:#F0F3F6;--fg:#0A1620;--muted:#34495A;--line:#6B7C8A;--line2:#1E2D38;--accent:#2E6A00;--accent-fg:#FFFFFF;--cool:#00609A;--hot:#A33A00;--pink:#AD005B;--ok:#2E6A00;--warn:#A33A00;--bad:#B0003C;color-scheme:light}
+body.sun{--bg:#FFFFFF;--surface:#F0F3F6;--fg:#0A1620;--muted:#34495A;--line:#6B7C8A;--line2:#1E2D38;--accent:#2E6A00;--accent-fg:#FFFFFF;--cool:#00609A;--hot:#A33A00;--pink:#AD005B;--ok:#2E6A00;--warn:#A33A00;--bad:#B0003C;--dot:#1E2D38;color-scheme:light}
 html:has(body.sun){background:#FFFFFF}
 body.sun .panel,body.sun .banner,body.sun .result,body.sun details,body.sun .rec,body.sun #history li,body.sun .chal .ch{border-width:2px}
 body.sun .panel.live{background:var(--surface);box-shadow:none;border-color:var(--line2)}
