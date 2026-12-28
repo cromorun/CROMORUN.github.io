@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-6EDGRp0IZM4d5ltnass4hk/erIZCJn5bYHt7rW+Ilhs=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-JcpWRP+EHR6kEaKK9q61a54jdDUxfre+uTZKs+1wxXA=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4p/UbtqeBk5Ao14T4rRmFUDnXfIG0qsV6T04LqfU/mk=' 'sha256-cMf4MIXJhTLtF32l74U+BQkl7/6Wvfqme2ackFVZojU=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo=' 'sha256-AZkd4BQngTpNcMAoFZjpxn73EiZ2YTMfPlJvOWWnoHI='; style-src 'sha256-h+aMWHtoXhwWL0EYfk53+I023bP8Y2eV+nnGSuhVljs=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run</title>
@@ -1190,6 +1190,29 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   body[data-tab="prog"][data-pg="treino"] section[data-pgs]:not([data-pgs="treino"]),
   body[data-tab="prog"][data-pg="medalhas"] section[data-pgs]:not([data-pgs="medalhas"]){display:none}
 }
+/* v56: enquadramento de números e textos */
+.tot b,.rec b,.weekmini b,.reschips b,.stat b{white-space:nowrap}
+.rec small,.badge b,.badge small,.resk,.rc-t small,#history .li-main div{text-wrap:pretty}
+.result .resk{text-wrap:balance}
+.badge div{flex:1 1 0}
+.badge b,.badge small{overflow-wrap:break-word;hyphens:auto}
+.rc-head{flex-wrap:wrap}
+.rc-t{flex:1 1 118px;min-width:min-content;padding-right:0}
+body.active .controls .btn[data-role="fin"]{padding-left:6px;padding-right:6px;overflow-wrap:normal;font-size:clamp(15px,5.4vw,21px)}
+body.active .controls .btn[data-role="fin"].danger{font-size:clamp(14px,4.6vw,19px)}
+/* a vírgula do número grande não é mais cortada nem encosta na palavra "quilômetros" */
+#km{padding-bottom:.1em}
+body.active .unit{margin-top:0}
+/* modo sol: o aviso de saúde não ganha borda colada no texto */
+body.sun #obBox details{border:0}
+@media (max-width:345px){
+  .tot b{font-size:17px}.tot small{letter-spacing:.02em}
+  .rec{padding-left:12px;padding-right:12px}.rec b{font-size:20px}
+  .badge{padding:10px;gap:8px}.badge .medal{width:34px;height:34px;font-size:14px}.badge b{font-size:13px}
+  .reschips b{font-size:18px}
+  #livePanel .seg{flex-wrap:nowrap;gap:2px}
+  #livePanel .seg button{font-size:13px;padding-left:2px;padding-right:2px}
+}
 </style>
 </head>
 <body data-tab="run">
@@ -1997,6 +2020,8 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   function pad(n){ return n < 10 ? "0" + n : "" + n; }
   var NF = {};
   function fmtKm(km, d){ var f = NF[d] || (NF[d] = new Intl.NumberFormat("pt-BR", {minimumFractionDigits:d, maximumFractionDigits:d})); return f.format(km); }
+  /* total em espaço estreito: a partir de 1.000 km, sem casa decimal, para caber na coluna */
+  function fmtTot(km){ return fmtKm(km, km >= 999.95 ? 0 : 1); }
   /* distância para compartilhar: corta em duas casas, sem arredondar para cima (42,195 vira 42,19) */
   function fmtKmCut(km){ return fmtKm(Math.floor(km * 100 + 1e-6) / 100, 2); }
   function fmtTime(sec){
@@ -2363,7 +2388,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     for (var i = run.splits.length - 1; i >= 0; i--) {
       var li = document.createElement("li");
       var a = document.createElement("span"); a.textContent = "Km " + (i + 1);
-      var b = document.createElement("b"); b.textContent = act === "bike" ? fmtKm(3600/run.splits[i], 1) + " km/h" : fmtTime(run.splits[i]);
+      var b = document.createElement("b"); b.textContent = act === "bike" ? fmtKm(3600/run.splits[i], 1) + "\u00a0km/h" : fmtTime(run.splits[i]);
       li.appendChild(a); li.appendChild(b);
       if (act !== "bike" && run.splits.length > 1) {
         var diff = Math.round(run.splits[i] - avg), sm = document.createElement("small");
@@ -2911,7 +2936,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     $("resTime").textContent = fmtTime(t.sec);
     $("resPace").textContent = paceOrSpeed(t.km, t.sec, t.act);
     $("resPaceL").textContent = t.act === "bike" ? "km/h" : "/km";
-    $("resCal").textContent = t.cal ? String(t.cal) : "—";
+    $("resCal").textContent = t.cal ? fmtKm(t.cal, 0) : "—";
     $("resRoute").innerHTML = t.route && t.route.length > 1 ? '<rect width="300" height="150" fill="none"/>' + routeSvg(t.route, 300, 150, 18, 4.5, true) : t.tm && t.sp && t.sp.length ? tmSvg(t.sp, t.sec, false) : '<text x="150" y="80" text-anchor="middle" fill="#B5C7D6" font-size="13">Sem percurso gravado</text>';
     var ul = $("resBadges"); ul.textContent = "";
     var hasRec = false;
@@ -3150,7 +3175,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     var pct = goal > 0 ? Math.min(100, km/goal*100) : 0;
     barEl.style.width = pct.toFixed(1) + "%";
     try { barEl.parentNode.className = "bar" + (goal > 0 && km >= goal ? " over" : ""); } catch(e) {}
-    textEl.textContent = fmtKm(km, 1) + " de " + fmtKm(goal, goal % 1 ? 1 : 0) + " km" + (km >= goal ? " · meta batida" : "");
+    textEl.textContent = fmtKm(km, 1) + " de " + fmtKm(goal, goal % 1 ? 1 : 0) + "\u00a0km" + (km >= goal ? " · meta batida" : "");
   }
   function renderChart(){
     var svg = $("chart"), days = [], map = {}, now = new Date(), i;
@@ -3219,14 +3244,14 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       var c = document.createElement("small"); c.textContent = sub;
       d.appendChild(a); d.appendChild(b); d.appendChild(c); box.appendChild(d);
     }
-    tile("Maior distância", rec.dist ? fmtKm(rec.dist.km, 2) + " km" : "—", rec.dist ? (actNm(rec.dist) || "") + " · " + shortDate(rec.dist.ts) : "Sem atividades");
+    tile("Maior distância", rec.dist ? fmtKm(rec.dist.km, 2) + "\u00a0km" : "—", rec.dist ? (actNm(rec.dist) || "") + " · " + shortDate(rec.dist.ts) : "Sem atividades");
     tile("Maior duração", rec.time ? fmtTime(rec.time.sec) : "—", rec.time ? (actNm(rec.time) || "") + " · " + shortDate(rec.time.ts) : "");
     if (rec.hasRun) {
       tile("Melhor km", rec.km1 ? fmtTime(rec.km1.v) : "—", rec.km1 ? shortDate(rec.km1.r.ts) : "Corra 1 km com GPS");
       tile("Melhor 5 km", rec.k5 ? fmtTime(rec.k5.v) : "—", rec.k5 ? shortDate(rec.k5.r.ts) : "Corra 5 km com GPS");
       tile("Melhor 10 km", rec.k10 ? fmtTime(rec.k10.v) : "—", rec.k10 ? shortDate(rec.k10.r.ts) : "Corra 10 km com GPS");
     }
-    if (rec.bike) tile("Maior velocidade média", fmtKm(rec.bike.v, 1) + " km/h", shortDate(rec.bike.r.ts));
+    if (rec.bike) tile("Maior velocidade média", fmtKm(rec.bike.v, 1) + "\u00a0km/h", shortDate(rec.bike.r.ts));
     var pr = predictions(rec);
     if (pr) {
       var w = document.createElement("div"); w.className = "rec wide";
@@ -3324,7 +3349,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
       var b = document.createElement("b"); b.textContent = s.name;
       var d = document.createElement("div"); d.className = "shoe-km" + (km >= SHOE_LIMIT ? " warn" : "");
       var left = Math.round(SHOE_LIMIT - km);
-      d.textContent = fmtKm(km, 1) + " km" + (km >= SHOE_LIMIT ? " · chegou ao limite de " + SHOE_LIMIT + " km, hora de trocar" : left < 1 ? " · falta menos de 1 km para " + SHOE_LIMIT + " km" : left === 1 ? " · falta 1 km para " + SHOE_LIMIT + " km" : " · faltam " + fmtKm(left, 0) + " km para " + SHOE_LIMIT + " km");
+      d.textContent = fmtKm(km, 1) + "\u00a0km" + (km >= SHOE_LIMIT ? " · chegou ao limite de " + SHOE_LIMIT + "\u00a0km, hora de trocar" : left < 1 ? " · falta menos de 1 km para " + SHOE_LIMIT + "\u00a0km" : left === 1 ? " · falta 1 km para " + SHOE_LIMIT + "\u00a0km" : " · faltam " + fmtKm(left, 0) + "\u00a0km para " + SHOE_LIMIT + "\u00a0km");
       top.appendChild(b); top.appendChild(d);
       var bar = document.createElement("div"); bar.className = "bar" + (km >= SHOE_LIMIT ? " over" : "");
       var fill = document.createElement("i"); fill.style.width = Math.min(100, km / SHOE_LIMIT * 100).toFixed(1) + "%"; bar.appendChild(fill);
@@ -3437,7 +3462,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     var sug = Math.max(1, Math.round(avg * 1.1 * 2) / 2);
     if (Math.abs(sug - settings.goalWeek) >= 0.5) {
       line("Meta sugerida para a semana: " + fmtKm(sug,1) + " km (sua média recente mais 10%).");
-      var b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.textContent = "Usar " + fmtKm(sug,1) + " km";
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.textContent = "Usar " + fmtKm(sug,1) + "\u00a0km";
       b.addEventListener("click", function(){ settings.goalWeek = sug; saveSettings(); syncInputs(); renderStats(); });
       box.appendChild(b);
     }
@@ -3486,7 +3511,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   }
   function renderWeekMini(s){
     var g = settings.goalWeek, ws = weekStreak();
-    $("wmKm").textContent = fmtKm(s.w, 1);
+    $("wmKm").textContent = fmtTot(s.w);
     $("wmGoal").textContent = g > 0 ? Math.round(Math.min(s.w / g, 9.99) * 100) + "%" : "—";
     $("wmStreak").textContent = String(ws.cur);
     $("wmStreakL").textContent = ws.cur === 1 ? "semana seguida" : "semanas seguidas";
@@ -3543,7 +3568,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     var hT = Math.max(5, Math.ceil(p.sec / 3600 * 1.1));
     var nT = Math.min(30, Math.max(8, p.n + 2));
     return [
-      {id:"km", ico:"KM", t:"Distância a pé", goal:kmT, val:c.foot, fmt:function(v){ return fmtKm(v, 1) + " km"; }, unit:"km"},
+      {id:"km", ico:"KM", t:"Distância a pé", goal:kmT, val:c.foot, fmt:function(v){ return fmtKm(v, 1) + "\u00a0km"; }, unit:"km"},
       {id:"h", ico:"H", t:"Tempo em movimento", goal:hT * 3600, val:c.sec, fmt:function(v){ var h = Math.floor(v/3600), mi = Math.floor(v%3600/60); return h ? h + "h" + pad(mi) : mi + " min"; }, unit:"h"},
       {id:"n", ico:"#", t:"Atividades", goal:nT, val:c.n, fmt:function(v){ return String(v); }, unit:""}
     ].map(function(x){ x.done = x.val >= x.goal; return x; });
@@ -3665,8 +3690,8 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   function renderStats(){
     var s = sums();
     renderWeekMini(s);
-    $("tToday").textContent = fmtKm(s.t,1); $("tWeek").textContent = fmtKm(s.w,1);
-    $("tMonth").textContent = fmtKm(s.m,1); $("tAll").textContent = fmtKm(s.a,1);
+    $("tToday").textContent = fmtTot(s.t); $("tWeek").textContent = fmtTot(s.w);
+    $("tMonth").textContent = fmtTot(s.m); $("tAll").textContent = fmtTot(s.a);
     renderGoal(s.w, settings.goalWeek, $("gwText"), $("gwBar"));
     renderGoal(s.m, settings.goalMonth, $("gmText"), $("gmBar"));
     stripeWeek = s.w; stripeUpd();
@@ -3763,7 +3788,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
         li.appendChild(th);
       }
       var main = document.createElement("div"); main.className = "li-main";
-      var b = document.createElement("b"); b.textContent = fmtKm(r.km, 2) + " km";
+      var b = document.createElement("b"); b.textContent = fmtKm(r.km, 2) + "\u00a0km";
       var ty = document.createElement("span"); ty.className = "hact"; ty.textContent = actNm(r) || "Atividade";
       var d = document.createElement("div");
       d.textContent = histLine(r, true);
@@ -3816,13 +3841,13 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   function tripById(id){ for (var i = 0; i < trips.length; i++) if (trips[i].id === id) return trips[i]; return null; }
   function histLine(r, short){
     var dt = new Date(r.ts), date = short ? dt.getDate() + " " + DF_MON.format(dt).replace(".", "") : DF_LONG.format(dt);
-    var sp = r.act === "bike" ? paceOrSpeed(r.km, r.sec, r.act) + " km/h" : paceOrSpeed(r.km, r.sec, r.act) + " /km";
+    var sp = r.act === "bike" ? paceOrSpeed(r.km, r.sec, r.act) + "\u00a0km/h" : paceOrSpeed(r.km, r.sec, r.act) + "\u00a0/km";
     return date + " · " + fmtTime(r.sec) + " · " + sp;
   }
   function histExtra(r){
     var x = [];
     if (r.act !== "bike" && r.sa !== "bike" && r.splits && r.splits.length) x.push("melhor km " + fmtPaceSec(Math.min.apply(null, r.splits)));
-    if (r.cal) x.push("cerca de " + r.cal + " kcal");
+    if (r.cal) x.push("cerca de " + fmtKm(r.cal, 0) + "\u00a0kcal");
     var shoe = r.shoe ? shoeById(r.shoe) : null;
     if (shoe) x.push(shoe.name);
     return x.join(" · ");
@@ -6234,7 +6259,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     var now = new Date(), top = mkEl("div", "race-top");
     top.appendChild(mkEl("span", "race-k", s.custom ? "Minha prova" : "Minha prova · " + s.city));
     top.appendChild(mkEl("b", "race-name", s.name));
-    top.appendChild(mkEl("span", "race-meta", raceWhen(s) + " · " + fmtRaceKm(s.km) + " km"));
+    top.appendChild(mkEl("span", "race-meta", raceWhen(s) + " · " + fmtRaceKm(s.km) + "\u00a0km"));
     var days = s.approx ? null : dayDiff(now, s.date), cd;
     if (s.approx) {
       var mo = s.month.getFullYear() * 12 + s.month.getMonth() - (now.getFullYear() * 12 + now.getMonth());
@@ -6273,7 +6298,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     box.appendChild(tips);
     var g = mkEl("div", "race-goal");
     g.appendChild(mkEl("span", "", "Meta sugerida para esta semana"));
-    g.appendChild(mkEl("b", "", goal + " km"));
+    g.appendChild(mkEl("b", "", goal + "\u00a0km"));
     box.appendChild(g);
     var row = mkEl("div", "row");
     if (settings.goalWeek !== goal) row.appendChild(mkBtnP("Usar " + goal + " km como meta da semana", "primary", function(){ settings.goalWeek = goal; saveSettings(); syncInputs(); renderStats(); }));
@@ -6424,7 +6449,7 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
     var tw = mkEl("div");
     tw.appendChild(mkEl("span", "mmk", "Medalha cromo de " + MONTHS[c.m]));
     tw.appendChild(mkEl("b", "", mmTitle(c)));
-    var unit = c.t === "days" ? function(v){ return plural(Math.round(v), "dia", "dias"); } : function(v){ return fmtKm(v, 1) + " km"; };
+    var unit = c.t === "days" ? function(v){ return plural(Math.round(v), "dia", "dias"); } : function(v){ return fmtKm(v, 1) + "\u00a0km"; };
     if (c.done) tw.appendChild(mkEl("small", "ok", "Conquistada! A medalha de " + MONTHS[c.m] + " é sua."));
     else tw.appendChild(mkEl("small", "", (c.t === "long" ? "Maior até agora: " + unit(c.val) : unit(c.val) + " de " + unit(c.g)) + (left === 1 ? " · falta 1 dia" : " · faltam " + left + " dias")));
     tw.appendChild(mkEl("small", "", "Medalha exclusiva deste mês. A meta acompanha a sua média dos últimos 3 meses."));
@@ -6577,12 +6602,12 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   var RGRAD = '<defs><linearGradient id="rbA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FB8F2"/><stop offset="1" stop-color="#1FB8F2" stop-opacity=".45"/></linearGradient><linearGradient id="rbB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6F20D"/><stop offset="1" stop-color="#FF6A1F"/></linearGradient><linearGradient id="rbC" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="0"><stop offset="0" stop-color="#1FB8F2"/><stop offset=".4" stop-color="#A6F20D"/><stop offset=".72" stop-color="#FF6A1F"/><stop offset="1" stop-color="#FF2E94"/></linearGradient></defs>';
   /* colunas inclinadas, como as faixas do logo */
   function retroCols(vals, labs, best, H, fmt){
-    var max = Math.max.apply(null, vals.concat([0.001])), W = 320, slot = (W - 18) / vals.length, bw = slot * 0.7, out = RGRAD;
+    var max = Math.max.apply(null, vals.concat([0.001])), W = 320, slot = (W - Math.max(18, (H - 46) * 0.12)) / vals.length, bw = slot * 0.7, out = RGRAD;
     vals.forEach(function(v, i){
       var h = v > 0 ? Math.max(5, v / max * (H - 46)) : 3, x = i * slot + (slot - bw) / 2, y1 = H - 22, y0 = y1 - h, d = h * 0.12, on = i === best && v > 0;
       out += '<path class="up" d="M' + x.toFixed(1) + " " + y1 + "h" + bw.toFixed(1) + "l" + d.toFixed(1) + " " + (-h).toFixed(1) + "h" + (-bw).toFixed(1) + 'z" fill="' + (on ? "url(#rbB)" : v > 0 ? "url(#rbA)" : "rgba(255,255,255,.2)") + '"/>';
       out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle"' + (on ? ' class="v"' : "") + ">" + labs.charAt(i) + "</text>";
-      if (on) out += '<text class="v" x="' + (x + d + bw / 2).toFixed(1) + '" y="' + (y0 - 7).toFixed(1) + '" text-anchor="middle">' + fmt(v) + "</text>";
+      if (on) out += '<text class="v" x="' + Math.min(x + d + bw / 2, W - 2 - String(fmt(v)).length * 4.4).toFixed(1) + '" y="' + (y0 - 7).toFixed(1) + '" text-anchor="middle">' + fmt(v) + "</text>";
     });
     return out;
   }
