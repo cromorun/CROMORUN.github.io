@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyauvhq8GBROxRwUjDHPF+KTd7ynV6LAa0R7UxnGB7k=' 'sha256-SD0WgtXW/MNAei3cv6RVuFYpfX/7UUNFNLmscj41zMk=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo='; style-src 'sha256-ACmOKEN9OjJ1RF96j8rs45F47vRiYTifpCd/2QHibXE=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://xiikerqkbkrmheuzejmh.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyauvhq8GBROxRwUjDHPF+KTd7ynV6LAa0R7UxnGB7k=' 'sha256-jJWLwK481Fbt7rQ9qqZQf+0NDwPKW1Z8e+fth4//7Nc=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo='; style-src 'sha256-wo0WVePiykBIuGGzJM38UvAa1LdKCDXNpSfgKUjPc0w=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://xiikerqkbkrmheuzejmh.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run (cópia de teste)</title>
@@ -1143,7 +1143,6 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
   body:not(.active) .wrap>#sumBox{grid-row:7}
   body:not(.active) .wrap>#resBox{grid-row:8}
   body:not(.active) .wrap>#shareBox{grid-row:9}
-  body:not(.active) .wrap>#locBox{grid-row:10}
   body:not(.active) .wrap>#heatBox{grid-row:11}
   body:not(.active) .wrap>#obBox{grid-row:12}
   body:not(.active) .wrap>section[aria-label="Música"]{grid-row:13}
@@ -1186,6 +1185,26 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
 .group>.ctp{padding:var(--s4) 0}.group>.ctp+.msg{border:0;padding-bottom:var(--s2)}
 #ctIn .msg{border:0;padding-bottom:var(--s3)}
 .testbar{margin:0;padding:8px 12px;border-radius:10px;background:var(--hot);color:#0B1C2B;font-weight:700;font-size:14px;text-align:center}
+/* tela de permissão */
+#locBox{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--fg);overflow:auto}
+#locBox:not([open]){display:none}
+#locBox .lcb{box-sizing:border-box;max-width:520px;min-height:100%;margin:0 auto;padding:max(24px,env(safe-area-inset-top,0px)) 24px max(20px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px}
+#locBox .lctop{display:flex;align-items:center;gap:10px}#locBox .lctop img{height:40px;width:auto}
+#locBox .lctop b{font:italic 800 24px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}#locBox .lctop span{color:var(--accent)}
+#locBox .lcst{height:4px;flex:none;margin-top:-8px;border-radius:2px;background:linear-gradient(90deg,var(--cool),var(--accent),var(--hot),var(--pink))}
+#locBox .lcmap{width:100%;height:auto;max-height:24vh;flex:none;fill:none;stroke-linecap:round}
+#locBox .lcg{stroke:var(--line);stroke-width:2}#locBox .lcr{stroke:var(--hot);stroke-width:7}
+#locBox .lca{stroke:var(--cool);stroke-width:5;fill:var(--bg)}#locBox .lcz{fill:var(--accent)}
+#locBox.no .lcr{stroke:var(--line2);stroke-width:5;stroke-dasharray:2 14}#locBox.no .lca,#locBox.no .lcz{stroke:var(--line2);stroke-width:4;fill:var(--bg)}
+#locBox h2{margin:0;outline:0;font:800 28px/1.18 var(--display);color:var(--fg);letter-spacing:-.01em;text-transform:none;text-wrap:balance}
+#locBox ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}#locBox ul[hidden],#locBox li[hidden]{display:none}
+#locBox li{display:flex;gap:14px;align-items:flex-start}#locBox li b{font-size:18px;line-height:1.3}
+#locBox li p,#locWhy{margin:0;font-size:16px;line-height:1.45;color:var(--muted)}
+#locBox i{flex:none;width:44px;height:44px;border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:center}
+#locBox i svg{width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#locBox i.n svg{stroke:var(--cool)}
+#locBox .lcbt{margin-top:auto;display:flex;flex-direction:column;gap:10px}#locBox .lcbt .btn{flex:none;width:100%;min-height:54px}
+@media (max-height:700px){#locBox .lcmap{display:none}}
+#locBox .btn.lcno{background:transparent;border-color:transparent;box-shadow:none;min-height:48px}
 </style>
 </head>
 <body data-tab="run">
@@ -1299,11 +1318,17 @@ body.tm:not(.active) :is(.readout,.stats,.weekmini,.weekdots){display:none}
     <div class="row"><button type="button" class="btn primary" id="shareGo">Compartilhar</button><button type="button" class="btn" id="shareClose">Fechar</button></div>
   </section>
 
-  <section class="banner" id="locBox" hidden data-tab="run" aria-label="Permissão de localização">
-    <h2 id="locHead" tabindex="-1">Antes de começar</h2>
-    <p id="locMsg">O Cromo Run vai pedir a sua localização. Ela é usada só enquanto a atividade está em andamento, para medir a distância e desenhar o percurso. A localização e o mapa ficam só no seu celular.</p>
-    <div class="row"><button type="button" class="btn primary" id="locOk">Continuar</button><button type="button" class="btn" id="locNo">Agora não</button></div>
-  </section>
+  <dialog id="locBox" aria-labelledby="locHead"><div class="lcb">
+    <div class="lctop"><img src="emblem.png" alt=""><b>Cromo <span>Run</span></b></div><div class="lcst"></div>
+    <svg class="lcmap" viewBox="0 0 342 170" aria-hidden="true"><path class="lcg" d="M0 42H342M0 92H342M0 142H342M52 0V170M128 0V170M204 0V170M280 0V170"/><path class="lcr" d="M34 142H110Q128 142 128 124V110Q128 92 146 92H186Q204 92 204 74V60Q204 42 222 42H282"/><circle class="lca" cx="34" cy="142" r="9"/><circle class="lcz" cx="282" cy="42" r="11"/></svg>
+    <h2 id="locHead" tabindex="-1">Pra contar sua corrida, preciso de:</h2>
+    <ul id="locAsk">
+      <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.2 7-11.8a7 7 0 0 0-14 0c0 5.6 7 11.8 7 11.8z"/><circle cx="12" cy="9.7" r="2.5"/></svg></i><div><b>Localização</b><p id="locMsg">Mede a distância e o ritmo. Só uso durante a atividade.</p></div></li>
+      <li id="locNot" hidden><i class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></i><div><b>Notificação</b><p>Mostra a corrida em andamento na tela do celular.</p></div></li>
+    </ul>
+    <p id="locWhy" hidden></p>
+    <div class="lcbt"><button type="button" class="btn primary" id="locOk">Permitir e correr</button><button type="button" class="btn" id="locTm" hidden>Usar na esteira</button><button type="button" class="btn lcno" id="locNo">Agora não</button></div>
+  </div></dialog>
 
   <aside class="heat" id="heatBox" hidden data-tab="run" aria-label="Dica de horário"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><p id="heatText">Horário quente: se puder, corra antes das 10h ou depois das 17h. Leve água.</p><button type="button" class="heatx" id="heatOk" aria-label="Dispensar a dica de horário quente por hoje">Ok</button></aside>
   <section class="panel" id="livePanel" aria-label="Atividade atual" data-tab="run">
@@ -1648,7 +1673,8 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   /* versão nova já baixada pelo app: mostra o mesmo aviso do site */
   window.__crUpd = function(){ var b = document.getElementById("updBox"); if (b) b.hidden = false; };
   var g = document.getElementById("updGo"); if (g) g.addEventListener("click", function(){ A.reload(); });
-  var lp = document.getElementById("locMsg"); if (lp) lp.textContent = "O Cromo Run vai usar a sua localização, inclusive com a tela desligada ou com o app minimizado, só enquanto uma atividade estiver em andamento. Serve para medir a distância e desenhar o percurso, e um aviso fica nas notificações. A localização e o mapa ficam só no seu celular.";
+  var lp = document.getElementById("locMsg"); if (lp) lp.textContent = "Mede a distância e o ritmo. Só uso durante a atividade, inclusive com a tela apagada ou o app minimizado.";
+  var ln = document.getElementById("locNot"); if (ln) ln.hidden = false;
   var tip = document.getElementById("locTip"); if (tip) tip.textContent = "Seus dados ficam só neste celular. Durante a atividade com GPS você pode desligar a tela.";
 })();
 /* só na cópia de teste: GPS de mentira (8 m/s dando voltas) e três corridas de exemplo na primeira abertura */
@@ -2542,7 +2568,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
         setMsg("O acesso à localização foi negado e sua atividade ficou em pausa. Libere a localização (" + (inApp() ? "Configurações do celular > Apps > Cromo Run > Permissões" : "toque no ícone à esquerda do endereço do site, abra Permissões e ative Localização") + ") e toque em Retomar, ou toque em Finalizar para salvar o que já foi feito.", true);
       } else {
         setMsg("Sem a localização não dá para medir a atividade. " + (inApp() ? "Abra as configurações do celular, vá em Apps > Cromo Run > Permissões > Localização e escolha Permitir durante o uso." : "Toque no ícone à esquerda do endereço do site, abra Permissões e ative Localização.") + " Ou registre a atividade em Histórico > \"Adicionar atividade manualmente\".", true);
-        stopWatch(); run.state = "idle"; run.acc = 0; renderControls(); renderLive();
+        stopWatch(); run.state = "idle"; run.acc = 0; renderControls(); renderLive(); locShow("neg");
       }
     } else if (run.state === "auto" || run.state === "paused") {
       return; /* mantém "Pausa automática" / "Em pausa" no cabeçalho */
@@ -2756,11 +2782,25 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
   }
   var lastFinishAt = -99999, startPrev = "";
   var locOkNow = false; /* aceito agora; vale mesmo se o celular estiver sem espaço para guardar */
-  function locSeen(){ if (locOkNow) return true; try { return localStorage.getItem("cromoteste.loc.v1") === "1"; } catch(e) { return true; } }
+  function locSeen(){ if (locOkNow) return true; try { return localStorage.getItem("cromoteste.loc.v2") === "1"; } catch(e) { return true; } }
   function inApp(){ if (window.CromoApp) return true; try { return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); } catch(e) { return false; } }
+  /* tela de permissão: "" pede; "nao" quando a pessoa tocou em Agora não; "neg" quando o celular negou */
+  function locShow(m){
+    var d = $("locBox"), neg = m === "neg";
+    d.classList.toggle("no", !!m);
+    $("locHead").textContent = m ? "Sem localização, não consigo medir os km" : "Pra contar sua corrida, preciso de:";
+    $("locAsk").hidden = !!m; $("locWhy").hidden = !m; $("locTm").hidden = !m;
+    $("locWhy").textContent = !m ? "" : neg ? (inApp() ? "Para liberar, abra Configurações do celular > Apps > Cromo Run > Permissões > Localização e escolha Permitir durante o uso." : "Para liberar, toque no ícone à esquerda do endereço do site, abra Permissões e ative Localização.") + " Ou use na esteira, que não precisa de GPS." : "Você pode permitir agora ou usar na esteira, que não precisa de GPS.";
+    $("locOk").textContent = !m ? "Permitir e correr" : neg ? "Já liberei, tentar de novo" : "Permitir e correr";
+    $("locNo").textContent = m ? "Voltar" : "Agora não";
+    d.setAttribute("data-m", m);
+    if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute("open", ""); } }
+    try { d.scrollTop = 0; $("locHead").focus({preventScroll:true}); } catch(e) {}
+  }
+  function locHide(){ var d = $("locBox"); try { d.close(); } catch(e) { d.removeAttribute("open"); } }
   function start(){
     if (mono() - lastFinishAt < 900) return;
-    if (!tm && !locSeen()) { $("locBox").hidden = false; try { window.scrollTo(0, 0); $("locHead").focus(); } catch(e) {} return; }
+    if (!tm && !locSeen()) { locShow(""); return; }
     if (recovering || commitBusy) return; /* atividade anterior ainda sendo gravada */
     var dr = readDraft(), prevMsg = startPrev; startPrev = "";
     if (dr && draftRecent(dr) && !$("draftBox").hidden) { showDraftBox(); setMsg("Antes de começar: continue, salve ou descarte a atividade anterior no aviso acima.", true); try { $("draftCont").focus(); window.scrollTo(0, 0); } catch(e) {} return; }
@@ -6136,8 +6176,11 @@ function animal(x,k,S,t,o){o=o||{};if(k=='leao')S*=.88;if(k=='harpia')S*=.91;let
   $("obBike").addEventListener("click", function(){ setAct("bike"); obDone(); });
   $("obTm").addEventListener("click", function(){ tmOn(true); obDone(); });
   $("obZero").addEventListener("click", function(){ settings.plan = {on:true, week:1, session:1}; settings.voice = true; saveSettings(); syncInputs(); setAct("run"); renderPlan(); obDone(); setMsg("Plano ativo. Liguei o aviso por voz para dizer quando correr e quando caminhar. Toque em Iniciar para o primeiro treino.", false); });
-  $("locOk").addEventListener("click", function(){ locOkNow = true; try { localStorage.setItem("cromoteste.loc.v1", "1"); } catch(e) {} $("locBox").hidden = true; start(); try { var mb = document.querySelector('#controls [data-role="main"]'); if (mb) mb.focus(); } catch(e) {} });
-  $("locNo").addEventListener("click", function(){ $("locBox").hidden = true; setMsg("Sem a localização o app não consegue medir a distância nem desenhar o percurso. Quando quiser, toque em Iniciar de novo. Se preferir, registre a atividade em Histórico > \"Adicionar atividade manualmente\".", false); });
+  $("locOk").addEventListener("click", function(){ locOkNow = true; try { localStorage.setItem("cromoteste.loc.v2", "1"); } catch(e) {} locHide(); start(); try { var mb = document.querySelector('#controls [data-role="main"]'); if (mb) mb.focus(); } catch(e) {} });
+  $("locNo").addEventListener("click", function(){ if ($("locBox").getAttribute("data-m")) locHide(); else locShow("nao"); });
+  $("locTm").addEventListener("click", function(){ locHide(); tmOn(true); });
+  /* só na cópia de teste: mostra a linha de notificação também no navegador */
+  $("locNot").hidden = false;
   $("resClose").addEventListener("click", function(){ $("resBox").hidden = true; });
   $("sumOk").addEventListener("click", function(){ try { localStorage.setItem("cromoteste.sum.v1", ymd(mondayOf(new Date()))); } catch(e) {} $("sumBox").hidden = true; });
   $("mDate").max = ymd(new Date());
