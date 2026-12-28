@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyauvhq8GBROxRwUjDHPF+KTd7ynV6LAa0R7UxnGB7k=' 'sha256-jJWLwK481Fbt7rQ9qqZQf+0NDwPKW1Z8e+fth4//7Nc=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo='; style-src 'sha256-wo0WVePiykBIuGGzJM38UvAa1LdKCDXNpSfgKUjPc0w=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://xiikerqkbkrmheuzejmh.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyauvhq8GBROxRwUjDHPF+KTd7ynV6LAa0R7UxnGB7k=' 'sha256-g/CoYcPRIcxKr8SOKJRzU7Xtzn6cKNAH0BUnYdJFd68=' 'sha256-ZUyqsg5/Dk8ZsFHRC6FlV8GPv2xxtL6q1LOcEqPRrBo='; style-src 'sha256-wo0WVePiykBIuGGzJM38UvAa1LdKCDXNpSfgKUjPc0w=' 'sha256-zrGBc2uiFev5n4eaNLd0aJIMTER91oRKNrP1ASlxgQA='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://xiikerqkbkrmheuzejmh.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B1C2B">
 <title>Cromo Run (cópia de teste)</title>
@@ -4039,6 +4039,15 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     if (!r) return;
     if (t.hasAttribute("data-share")) shareTrip(r); else openSheet(r);
   });
+  /* YouTube no Android: pede direto o aplicativo (o link comum às vezes abre no navegador); sem o aplicativo, abre o site.
+     No APK fica o link comum: ele só abre https. */
+  function openUrl(url){
+    if (window.CromoApp || navigator.brave || !/Android/i.test(navigator.userAgent)) return url;
+    var u; try { u = new URL(url); } catch(e) { return url; }
+    var pkg = u.hostname === "music.youtube.com" ? "com.google.android.apps.youtube.music" : /^((www|m)\.)?youtube\.com$|^youtu\.be$/.test(u.hostname) ? "com.google.android.youtube" : "";
+    if (!pkg) return url;
+    return "intent://" + u.host + u.pathname + u.search + "#Intent;scheme=https;action=android.intent.action.VIEW;package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent(url) + ";end";
+  }
   function spUrl(q){ return "https://open.spotify.com/search/" + encodeURIComponent(q) + "/playlists"; }
   function bpmFor(sec){ return sec <= 270 ? 180 : sec <= 330 ? 172 : sec <= 390 ? 165 : sec <= 480 ? 155 : 145; }
   function musicText(){
@@ -4053,7 +4062,7 @@ document.addEventListener("touchmove", function(e){ if (e.touches.length > 1 && 
     var mine = $("myLists"); mine.textContent = "";
     settings.playlists.forEach(function(p, i){
       var wrap = document.createElement("span"); wrap.className = "mine";
-      var a = document.createElement("a"); a.textContent = "♪ " + p.name; a.href = p.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      var a = document.createElement("a"); a.textContent = "♪ " + p.name; a.href = openUrl(p.url); a.target = "_blank"; a.rel = "noopener noreferrer";
       var x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remover " + p.name);
       x.addEventListener("click", function(){ settings.playlists.splice(i, 1); saveSettings(); renderMusic(); });
       wrap.appendChild(a); wrap.appendChild(x); mine.appendChild(wrap);
