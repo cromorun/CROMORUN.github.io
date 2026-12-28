@@ -1,19 +1,19 @@
 /* Cromo Run service worker: guarda os arquivos do app para abrir sem internet. */
 /* O APK do Android também se atualiza por este arquivo: ele lê o número da versão aqui e baixa os arquivos listados em SHELL e EXTRA.
    Aumente o número a cada versão, nunca diminua, e escreva os nomes dos arquivos por inteiro. */
-var CACHE = "cromo-run-v61";
+var CACHE = "cromo-run-v62";
 var PREFIX = "cromo-run-";
 var SHELL = [
   "./",
   "index.html",
   "privacy.html",
   "manifest.webmanifest",
-  "icon-96.png",
-  "icon-192.png",
-  "icon-512.png",
-  "icon-maskable-192.png",
-  "icon-maskable-512.png",
-  "apple-touch-icon.png",
+  "logo-96.png",
+  "logo-192.png",
+  "logo-512.png",
+  "logo-maskable-192.png",
+  "logo-maskable-512.png",
+  "logo-apple-180.png",
   "emblem.png",
   "emblem-s.png",
   "splash.jpg",
